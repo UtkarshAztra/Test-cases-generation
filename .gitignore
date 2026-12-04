@@ -236,6 +236,9 @@ load-test-runs/
 *.mp3
 *.wav
 
+# Local scratch folders
+My_docs/imagerrors/
+
 # Archives
 *.zip
 
