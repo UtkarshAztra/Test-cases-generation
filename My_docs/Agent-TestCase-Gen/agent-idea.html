@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TestCase-Gen Agent Idea</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --card: #ffffff; --line: #e4e1da;
+    --accent: #2f5d8a; --accent-soft: #e8eff6; --ok: #2f6b3a; --ok-soft: #e6f2e8;
+    --warn: #8a5a12; --warn-soft: #fbf1df; --code: #f3f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ecebe7; --muted: #a09e98; --card: #1f1f1d; --line: #33322f;
+      --accent: #8fb6dc; --accent-soft: #1e2a36; --ok: #8fcf9a; --ok-soft: #1b2a1e;
+      --warn: #e2b46a; --warn-soft: #2e2416; --code: #262523; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 920px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .bar h1 { font-size: 18px; margin: 0; flex: 1; }
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .toggle button { border: 0; background: transparent; color: var(--fg); padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .toggle button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+  nav { max-width: 920px; margin: 0 auto; padding: 0 16px 10px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+  nav a { color: var(--accent); text-decoration: none; }
+  main { max-width: 920px; margin: 0 auto; padding: 20px 16px 64px; }
+  section { margin: 0 0 40px; }
+  h2 { font-size: 22px; margin: 0 0 10px; }
+  h3 { font-size: 17px; margin: 20px 0 6px; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .lead { font-size: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+  .note { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin: 12px 0; }
+  .good { background: var(--ok-soft); color: var(--ok); border-radius: 8px; padding: 10px 14px; font-size: 14px; margin: 12px 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; vertical-align: middle; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tablewrap { overflow-x: auto; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  pre { background: var(--code); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: 0.92em; }
+  /* pipeline diagram */
+  section { scroll-margin-top: 150px; }
+  .pipe { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 10px; counter-reset: s; margin-top: 18px; }
+  @media (max-width: 640px) { .pipe { grid-template-columns: 1fr; } }
+  .pipe .node { position: relative; background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .pipe .node b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .pipe .node::before { counter-increment: s; content: counter(s); position: absolute; top: -12px; left: 10px; background: var(--accent); color: var(--bg); border-radius: 999px; width: 22px; height: 22px; font-size: 12px; display: grid; place-items: center; }
+  .pipe .node.human { border-top-color: var(--warn); }
+  .io { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; margin: 12px 0; }
+  .io .arrow { align-self: center; color: var(--muted); font-size: 22px; }
+  @media (max-width: 640px) { .io { grid-template-columns: 1fr; } .io .arrow { transform: rotate(90deg); justify-self: center; } }
+  ul.tight li { margin: 2px 0; }
+  [data-lang="en"] .hi { display: none; }
+  [data-lang="hi"] .en { display: none; }
+</style>
+</head>
+<body>
+<style>
+  .pipe .node.reflect { border-top-color: var(--ok); }
+  .pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+  .pill.in { background: var(--ok-soft); color: var(--ok); }
+  .pill.out { background: var(--warn-soft); color: var(--warn); }
+  .kb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .kb { grid-template-columns: 1fr; } }
+  .kb .card { margin: 0; }
+  .kb h3 { margin-top: 0; }
+</style>
+<header>
+  <div class="bar">
+    <h1><span class="en">Idea: TestCase-Gen Agent</span><span class="hi">Idea: TestCase-Gen Agent</span></h1>
+    <div class="toggle" role="group" aria-label="Language">
+      <button type="button" data-set="en" aria-pressed="true">English</button>
+      <button type="button" data-set="hi" aria-pressed="false">Hinglish</button>
+    </div>
+  </div>
+  <nav>
+    <a href="#what"><span class="en">What</span><span class="hi">Kya hai</span></a>
+    <a href="#io"><span class="en">Input / Output</span><span class="hi">Input / Output</span></a>
+    <a href="#flow"><span class="en">How it works</span><span class="hi">Kaise kaam karta hai</span></a>
+    <a href="#knowledge"><span class="en">Knowledge</span><span class="hi">Knowledge</span></a>
+    <a href="#types"><span class="en">UI test types</span><span class="hi">UI test types</span></a>
+    <a href="#playbook"><span class="en">Playbook</span><span class="hi">Playbook</span></a>
+    <a href="#format"><span class="en">Output format</span><span class="hi">Output format</span></a>
+    <a href="#example"><span class="en">Example</span><span class="hi">Example</span></a>
+    <a href="#build"><span class="en">Build plan</span><span class="hi">Build plan</span></a>
+    <a href="#open"><span class="en">To check later</span><span class="hi">Baad mein check</span></a>
+  </nav>
+</header>
+
+<main>
+  <p class="meta">
+    <span class="en">Draft, updated 30 Nov 2026. Product: <b>Aurora</b> (a web UI). The plain-text version of this plan is <code>agent-idea.md</code>; Phase 0 data is in <code>phase0/</code>.</span>
+    <span class="hi">Draft, 30 Nov 2026 ko update kiya. Product: <b>Aurora</b> (ek web UI). Is plan ka plain-text version <code>agent-idea.md</code> hai; Phase 0 ka data <code>phase0/</code> mein hai.</span>
+  </p>
+
+  <!-- WHAT -->
+  <section id="what">
+    <h2><span class="en">What the agent does</span><span class="hi">Agent kya karta hai</span></h2>
+    <p class="lead en">You give it <b>one Jira story</b> for Aurora. It writes <b>every UI test case that applies</b> to that story, in QMetry's format, and saves them as an Excel file that is ready to import.</p>
+    <p class="lead hi">Aap isko Aurora ki <b>ek Jira story</b> do. Yeh us story ke <b>saare lagu hone wale UI test cases</b> likhta hai, QMetry ke format mein, aur unhe ek import-ready Excel file mein save karta hai.</p>
+    <ul class="en">
+      <li><b>UI testing only.</b> It tests what a user sees and does on screen. It never needs the app's code, and it doesn't write security, backend, API or performance tests.</li>
+      <li><b>Story level only, for now.</b> Feature-level and increment-level test cases come later.</li>
+      <li><b>No fixed number of cases.</b> It writes as many as the story needs, and every acceptance criterion gets at least one case.</li>
+      <li><b>Detailed steps.</b> Someone who has never seen Aurora can follow every step exactly.</li>
+    </ul>
+    <ul class="hi">
+      <li><b>Sirf UI testing.</b> User screen pe jo dekhta aur karta hai, wahi test hota hai. App ka code nahi chahiye, aur security, backend, API ya performance tests nahi likhta.</li>
+      <li><b>Abhi sirf story level.</b> Feature-level aur increment-level test cases baad mein.</li>
+      <li><b>Cases ki koi fixed ginti nahi.</b> Story ko jitne chahiye utne likhta hai, aur har acceptance criterion ka kam se kam ek case hota hai.</li>
+      <li><b>Detailed steps.</b> Jisne Aurora kabhi nahi dekha, woh bhi har step exactly follow kar sake.</li>
+    </ul>
+  </section>
+
+  <!-- IO -->
+  <section id="io">
+    <h2><span class="en">Input and output</span><span class="hi">Input aur output</span></h2>
+    <div class="io">
+      <div class="card">
+        <h3 style="margin-top:0"><span class="en">Input</span><span class="hi">Input</span></h3>
+        <ul class="tight en">
+          <li><b>Jira story (JSON)</b>, required: the story text ("As a …, I want …, so that …") and its acceptance criteria.</li>
+          <li><b>Figma screens</b>, optional. When given, the agent adds "screen matches the Figma design" cases.</li>
+        </ul>
+        <ul class="tight hi">
+          <li><b>Jira story (JSON)</b>, zaroori: story text ("As a …, I want …, so that …") aur uske acceptance criteria.</li>
+          <li><b>Figma screens</b>, optional. Mile toh agent "screen Figma design jaisi hai" wale cases bhi banata hai.</li>
+        </ul>
+      </div>
+      <div class="arrow">→</div>
+      <div class="card">
+        <h3 style="margin-top:0"><span class="en">Output</span><span class="hi">Output</span></h3>
+        <ul class="tight en">
+          <li><b><code>&lt;story&gt;-testcases.xlsx</code></b>: all cases in QMetry's Excel import layout, one row per step.</li>
+          <li><b><code>&lt;story&gt;-testcases.json</code></b>: the same cases as JSON.</li>
+          <li><b><code>&lt;story&gt;-review.md</code></b>: the reviewer's report (acceptance-criteria coverage, UI type coverage, open flags, assumptions).</li>
+        </ul>
+        <ul class="tight hi">
+          <li><b><code>&lt;story&gt;-testcases.xlsx</code></b>: saare cases QMetry ke Excel import layout mein, har step ki ek row.</li>
+          <li><b><code>&lt;story&gt;-testcases.json</code></b>: wahi cases JSON mein.</li>
+          <li><b><code>&lt;story&gt;-review.md</code></b>: reviewer ki report (acceptance-criteria coverage, UI type coverage, open flags, assumptions).</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note"><span class="en">There is no direct "Push to QMetry" for now, because we have no QMetry access yet. A person imports the Excel file into QMetry.</span><span class="hi">Abhi direct "Push to QMetry" nahi hai, kyunki QMetry ka access abhi nahi hai. Excel file koi insaan QMetry mein import karega.</span></p>
+  </section>
+
+  <!-- FLOW -->
+  <section id="flow">
+    <h2><span class="en">How it works</span><span class="hi">Kaise kaam karta hai</span></h2>
+    <p class="en">Six steps. Steps 1–4 are done by the generator, step 5 by a separate reviewer agent, and step 6 ends with a person's review.</p>
+    <p class="hi">Chhe steps. Step 1–4 generator karta hai, step 5 ek alag reviewer agent, aur step 6 ke end mein insaan review karta hai.</p>
+    <div class="pipe">
+      <div class="node"><b><span class="en">Read the story</span><span class="hi">Story padho</span></b><span class="en">Jira JSON → story input (AC1…ACn) + page model from the UI docs.</span><span class="hi">Jira JSON → story input (AC1…ACn) + UI docs se page model.</span></div>
+      <div class="node"><b><span class="en">Map the UI</span><span class="hi">UI map banao</span></b><span class="en">Path to the page, its elements; every guess written as A1, A2…</span><span class="hi">Page tak ka raasta, uske elements; har guess A1, A2… likho.</span></div>
+      <div class="node"><b><span class="en">Plan</span><span class="hi">Plan karo</span></b><span class="en">Pick the UI test types that apply; at least one case per acceptance criterion. No cap.</span><span class="hi">Lagu hone wale UI test types chuno; har acceptance criterion ka kam se kam ek case. Koi limit nahi.</span></div>
+      <div class="node"><b><span class="en">Write</span><span class="hi">Likho</span></b><span class="en">Detailed cases, styled like the 2–3 most similar previous test cases.</span><span class="hi">Detailed cases, 2–3 sabse milte-julte purane test cases ke style mein.</span></div>
+      <div class="node reflect"><b><span class="en">Reflect (reviewer agent)</span><span class="hi">Reflect (reviewer agent)</span></b><span class="en">Checks quality and flags missing <i>UI</i> test types; the generator fixes them (max 2 rounds).</span><span class="hi">Quality check karta hai aur missing <i>UI</i> test types flag karta hai; generator unhe fix karta hai (max 2 rounds).</span></div>
+      <div class="node human"><b><span class="en">Export + human review</span><span class="hi">Export + human review</span></b><span class="en">Excel + review report; a person checks them and imports into QMetry as "New".</span><span class="hi">Excel + review report; insaan check karke QMetry mein "New" status se import karta hai.</span></div>
+    </div>
+
+    <h3><span class="en">The page model (from step 1)</span><span class="hi">Page model (step 1 se)</span></h3>
+<pre>{
+  "story": "AUR-101",
+  "page": "Supply Protection",
+  "path": "Left menu > Supply Protection",
+  "fields": [
+    {"name": "Plan name", "type": "text", "required": true, "max_length": 50},
+    {"name": "Protection level", "type": "number", "required": true, "min": 0, "max": 10,
+     "whole_number": true, "error": "Enter a whole number from 0 to 10"}
+  ],
+  "actions": [{"name": "Save", "disabled_until": ["Plan name", "Protection level"], "success": "Plan saved"}],
+  "other_elements": ["Saved plans panel (right side)"],
+  "figma": ["https://www.figma.com/design/DEMO0000/Aurora-UI?node-id=101-1"]
+}</pre>
+
+    <h3><span class="en">What the reviewer agent checks</span><span class="hi">Reviewer agent kya check karta hai</span></h3>
+    <ul class="en">
+      <li>Every acceptance criterion has at least one case.</li>
+      <li>Every <b>UI</b> test type that applies has at least one case. It flags <b>only missing UI types</b>, never security, integration, performance or other out-of-scope types.</li>
+      <li>Every case passes the quality rules.</li>
+    </ul>
+    <ul class="hi">
+      <li>Har acceptance criterion ka kam se kam ek case hai.</li>
+      <li>Har lagu hone wale <b>UI</b> test type ka kam se kam ek case hai. Yeh <b>sirf missing UI types</b> flag karta hai, security, integration, performance ya doosre out-of-scope types kabhi nahi.</li>
+      <li>Har case quality rules pass karta hai.</li>
+    </ul>
+<pre>{
+  "story": "AUR-101",
+  "ac_coverage": {"AC1": ["TC1"], "AC2": ["TC4"], "AC3": ["TC5", "TC6"], "AC4": ["TC7", "TC8", "TC9", "TC10"], ...},
+  "ui_type_coverage": [
+    {"type": "Boundary value", "applies": true,  "why": "Protection level 0–10; Plan name max 50", "cases": ["TC6", "TC7", "TC8"]},
+    {"type": "Visual / layout", "applies": true,  "why": "Figma link given", "cases": []},
+    {"type": "Responsive",      "applies": false, "why": "No screen sizes in story or settings", "cases": []}
+  ],
+  "flags": [
+    {"type": "Visual / layout", "reason": "Figma given but no case compares the page with it",
+     "fix": "Add: Supply Protection page matches the Figma design"}
+  ]
+}</pre>
+  </section>
+
+  <!-- KNOWLEDGE -->
+  <section id="knowledge">
+    <h2><span class="en">Knowledge (local folders for now)</span><span class="hi">Knowledge (abhi local folders mein)</span></h2>
+    <div class="kb">
+      <div class="card">
+        <h3><span class="en">UI docs</span><span class="hi">UI docs</span> <span class="tag"><span class="en">to confirm</span><span class="hi">confirm karna hai</span></span></h3>
+        <p class="en">One folder per page: a text description (<code>page.md</code>: path, fields, buttons, messages) plus optional screenshots. They become the page model. Without them, the agent uses only the story and Figma, and writes down its guesses.</p>
+        <p class="hi">Har page ka ek folder: text description (<code>page.md</code>: raasta, fields, buttons, messages) aur optional screenshots. Inse page model banta hai. Na hon toh agent sirf story aur Figma use karta hai, aur apne guesses likh deta hai.</p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Previous test cases</span><span class="hi">Purane test cases</span> <span class="tag">demo</span></h3>
+        <p class="en">From a QMetry export. The agent picks the 2–3 most similar and uses them as <b>few-shot examples</b> of naming, step detail and priority. There are 8 demo cases in <code>phase0/knowledge/previous_test_cases/</code>.</p>
+        <p class="hi">QMetry export se. Agent 2–3 sabse milte-julte cases chunta hai aur unhe naming, step detail aur priority ke <b>few-shot examples</b> ki tarah use karta hai. 8 demo cases <code>phase0/knowledge/previous_test_cases/</code> mein hain.</p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Playbook</span><span class="hi">Playbook</span></h3>
+        <p class="en">The rules for writing UI test cases: the UI test types, field and page patterns, quality rules and priority rules. It can be packaged as a Claude Code skill.</p>
+        <p class="hi">UI test cases likhne ke rules: UI test types, field aur page patterns, quality rules aur priority rules. Ise Claude Code skill bana sakte hain.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- UI TEST TYPES -->
+  <section id="types">
+    <h2><span class="en">UI testing types (what counts as UI testing)</span><span class="hi">UI testing types (kya UI testing maana jaata hai)</span></h2>
+    <p class="en"><b>Only the types in the first table count as UI testing.</b> The agent picks from this list only, and the reviewer checks coverage against this list only. The "Applies when" column is the rule both agents use.</p>
+    <p class="hi"><b>Sirf pehli table ke types UI testing maane jaate hain.</b> Agent sirf isi list se chunta hai, aur reviewer coverage bhi sirf isi list se check karta hai. "Kab lagta hai" column hi dono agents ka rule hai.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>#</th><th><span class="en">UI test type</span><span class="hi">UI test type</span></th><th><span class="en">What it checks</span><span class="hi">Kya check karta hai</span></th><th><span class="en">Applies when</span><span class="hi">Kab lagta hai</span></th><th><span class="en">Example</span><span class="hi">Example</span></th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Smoke <span class="pill in">UI</span></td><td><span class="en">The page opens and its main parts are there</span><span class="hi">Page khulta hai aur main cheezein dikhti hain</span></td><td><span class="en">Always</span><span class="hi">Hamesha</span></td><td><span class="en">Both fields and Save are visible</span><span class="hi">Dono fields aur Save dikhte hain</span></td></tr>
+        <tr><td>2</td><td>Functional (UI behaviour) <span class="pill in">UI</span></td><td><span class="en">Each action does what the story says, as seen on screen</span><span class="hi">Har action story ke hisaab se screen pe kaam karta hai</span></td><td><span class="en">Every action or acceptance criterion</span><span class="hi">Har action ya acceptance criterion</span></td><td><span class="en">Saving shows "Plan saved"</span><span class="hi">Save karne pe "Plan saved" dikhe</span></td></tr>
+        <tr><td>3</td><td>Form validation <span class="pill in">UI</span></td><td><span class="en">Required fields, formats, error messages</span><span class="hi">Required fields, formats, error messages</span></td><td><span class="en">Any input field with a rule</span><span class="hi">Rule wala koi bhi input field</span></td><td><span class="en">Save disabled while Plan name is empty</span><span class="hi">Plan name khaali ho toh Save disabled</span></td></tr>
+        <tr><td>4</td><td>Negative input <span class="pill in">UI</span></td><td><span class="en">Wrong or unexpected input is handled</span><span class="hi">Galat ya unexpected input sahi se handle ho</span></td><td><span class="en">Any input field</span><span class="hi">Koi bhi input field</span></td><td><span class="en">"abc" or 2.5 in Protection level is rejected</span><span class="hi">Protection level mein "abc" ya 2.5 reject</span></td></tr>
+        <tr><td>5</td><td>Boundary value <span class="pill in">UI</span></td><td><span class="en">Values at and just past the limits</span><span class="hi">Limit pe aur limit ke thoda bahar ki values</span></td><td><span class="en">A field has a min/max or length limit</span><span class="hi">Field ki min/max ya length limit ho</span></td><td><span class="en">0 and 10 accepted; −1 and 11 rejected</span><span class="hi">0 aur 10 accept; −1 aur 11 reject</span></td></tr>
+        <tr><td>6</td><td>Equivalence partitioning <span class="pill in">UI</span></td><td><span class="en">One value from each group that behaves the same</span><span class="hi">Ek jaisa behave karne wale har group se ek value</span></td><td><span class="en">A field has a range or categories</span><span class="hi">Field ki range ya categories hon</span></td><td><span class="en">−5 rejected, 5 accepted, 18 rejected</span><span class="hi">−5 reject, 5 accept, 18 reject</span></td></tr>
+        <tr><td>7</td><td>UI flow <span class="pill in">UI</span></td><td><span class="en">A journey across pages, tabs or dialogs</span><span class="hi">Pages, tabs ya dialogs ke beech journey</span></td><td><span class="en">The story moves the user between screens</span><span class="hi">Story user ko ek screen se doosri pe le jaaye</span></td><td><span class="en">Dashboard card → Saved Plans with the filter set (AUR-106)</span><span class="hi">Dashboard card → Saved Plans, filter laga hua (AUR-106)</span></td></tr>
+        <tr><td>8</td><td>UI states and messages <span class="pill in">UI</span></td><td><span class="en">Empty states, disabled buttons, dialogs, tooltips, success/error messages</span><span class="hi">Empty states, disabled buttons, dialogs, tooltips, success/error messages</span></td><td><span class="en">The story mentions a message, dialog or state</span><span class="hi">Story mein message, dialog ya state ka zikr ho</span></td><td><span class="en">"No plans match your search" (AUR-103)</span><span class="hi">"No plans match your search" (AUR-103)</span></td></tr>
+        <tr><td>9</td><td>Visual / layout (incl. Figma) <span class="pill in">UI</span></td><td><span class="en">Elements are placed and look as designed</span><span class="hi">Elements design ke hisaab se jagah pe aur dikhne mein sahi</span></td><td><span class="en">Figma given, or the story describes position or look</span><span class="hi">Figma mila ho, ya story position/look batati ho</span></td><td><span class="en">Page matches the Figma frame</span><span class="hi">Page Figma frame jaisa hai</span></td></tr>
+        <tr><td>10</td><td>Accessibility <span class="pill in">UI</span></td><td><span class="en">Keyboard use, focus order, labels, messages tied to fields</span><span class="hi">Keyboard use, focus order, labels, field se jude messages</span></td><td><span class="en">Always (at least one case per page)</span><span class="hi">Hamesha (har page ka kam se kam ek case)</span></td><td><span class="en">Fill and save with the keyboard only</span><span class="hi">Sirf keyboard se bharo aur save karo</span></td></tr>
+        <tr><td>11</td><td>Responsive <span class="pill in">UI</span></td><td><span class="en">Layout at different screen widths</span><span class="hi">Alag screen widths pe layout</span></td><td><span class="en">Screen sizes or devices are listed</span><span class="hi">Screen sizes ya devices di gayi hon</span></td><td><span class="en">Cards in a 2 + 1 layout at 768 px (AUR-106)</span><span class="hi">768 px pe cards 2 + 1 layout mein (AUR-106)</span></td></tr>
+        <tr><td>12</td><td>Cross-browser <span class="pill in">UI</span></td><td><span class="en">Same behaviour in each supported browser</span><span class="hi">Har supported browser mein same behaviour</span></td><td><span class="en">The project lists supported browsers</span><span class="hi">Project mein supported browsers ki list ho</span></td><td><span class="en">Save works in Chrome and Edge</span><span class="hi">Chrome aur Edge dono mein Save chale</span></td></tr>
+        <tr><td>13</td><td>Display formats / localization <span class="pill in">UI</span></td><td><span class="en">Date, number and language display</span><span class="hi">Date, number aur language ka display</span></td><td><span class="en">The story mentions a format or language</span><span class="hi">Story mein format ya language ka zikr ho</span></td><td><span class="en">"Last updated" shows 30-Nov-2026 16:45</span><span class="hi">"Last updated" mein 30-Nov-2026 16:45 dikhe</span></td></tr>
+        <tr><td>14</td><td>Usability <span class="pill in">UI</span></td><td><span class="en">The page is clear and easy to use</span><span class="hi">Page clear aur use karne mein aasaan hai</span></td><td><span class="en">New or redesigned page</span><span class="hi">Naya ya redesign hua page</span></td><td><span class="en">Checklist only (not flagged)</span><span class="hi">Sirf checklist (flag nahi hota)</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3><span class="en">Not UI testing: out of scope</span><span class="hi">UI testing nahi: scope se bahar</span></h3>
+    <p class="en">The agent doesn't plan these, and the reviewer never flags them as missing.</p>
+    <p class="hi">Agent inhe plan nahi karta, aur reviewer inhe kabhi missing flag nahi karta.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th><span class="en">Type</span><span class="hi">Type</span></th><th><span class="en">Why it is out</span><span class="hi">Kyun bahar hai</span></th></tr></thead>
+      <tbody>
+        <tr><td>Security <span class="pill out">out</span></td><td><span class="en">Access control, injection, session timeout: not UI testing</span><span class="hi">Access control, injection, session timeout: UI testing nahi</span></td></tr>
+        <tr><td>Integration / backend / API <span class="pill out">out</span></td><td><span class="en">Tests the systems behind the screen</span><span class="hi">Screen ke peeche ke systems test karta hai</span></td></tr>
+        <tr><td>Performance / load <span class="pill out">out</span></td><td><span class="en">Needs tools and timings, not manual UI steps</span><span class="hi">Tools aur timing chahiye, manual UI steps nahi</span></td></tr>
+        <tr><td>Regression, sanity <span class="pill out">out</span></td><td><span class="en">Re-runs of existing cases, picked at release time by label</span><span class="hi">Purane cases dobara chalana, release ke time label se chune jaate hain</span></td></tr>
+        <tr><td>Data-driven <span class="pill out">out</span></td><td><span class="en">A way of running tests; values are already in the boundary and equivalence cases</span><span class="hi">Test chalane ka tareeka; values boundary aur equivalence cases mein aa jaati hain</span></td></tr>
+        <tr><td>Exploratory, UAT <span class="pill out">out</span></td><td><span class="en">Unscripted or business-user activities</span><span class="hi">Bina script ke ya business users ka kaam</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="good"><span class="en">If an acceptance criterion asks for something on screen that sounds like security (e.g. AUR-102: "account locked" message after 5 failed attempts), it is still covered as a UI case. The agent tests what the user <b>sees</b>, and doesn't add extra security testing.</span><span class="hi">Agar koi acceptance criterion screen pe kuch maangta hai jo security jaisa lagta hai (jaise AUR-102: 5 galat attempts ke baad "account locked" message), toh woh UI case ki tarah cover hota hai. Agent sirf woh test karta hai jo user ko <b>dikhta</b> hai, extra security testing nahi.</span></p>
+  </section>
+
+  <!-- PLAYBOOK -->
+  <section id="playbook">
+    <h2><span class="en">The rest of the playbook</span><span class="hi">Playbook ke baaki parts</span></h2>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th><span class="en">Part</span><span class="hi">Part</span></th><th><span class="en">What it contains</span><span class="hi">Ismein kya hai</span></th></tr></thead>
+      <tbody>
+        <tr><td><span class="en">Field patterns</span><span class="hi">Field patterns</span></td><td><span class="en">Ready scenarios per field type. Number: valid, empty, min, max, min − 1, max + 1, decimal, text. Text: empty, only spaces, max length, max + 1. Also email, date, dropdown, toggle, search box, and the Save button (disabled until valid, double click, no changes).</span><span class="hi">Har field type ke ready scenarios. Number: valid, empty, min, max, min − 1, max + 1, decimal, text. Text: empty, sirf spaces, max length, max + 1. Saath mein email, date, dropdown, toggle, search box, aur Save button (valid hone tak disabled, double click, bina change).</span></td></tr>
+        <tr><td><span class="en">Page patterns</span><span class="hi">Page patterns</span></td><td><span class="en">Login (8 cases: empty fields, invalid email, wrong credentials, show/hide password, Enter key…), form/settings page, list with search and filter, delete with confirmation, dashboard cards.</span><span class="hi">Login (8 cases: khaali fields, galat email format, galat credentials, password show/hide, Enter key…), form/settings page, search aur filter wali list, confirmation ke saath delete, dashboard cards.</span></td></tr>
+        <tr><td><span class="en">Quality rules</span><span class="hi">Quality rules</span></td><td><span class="en">One goal per case; preconditions stated; steps use the on-screen names; exact test data; each expected outcome names the exact message or state; no "works", "correctly", "as expected"; independent; lists the acceptance criteria it covers.</span><span class="hi">Har case ka ek goal; preconditions likhe hon; steps mein screen pe dikhne wale naam; exact test data; har expected outcome exact message ya state bataye; "works", "correctly", "as expected" jaise words nahi; independent; kaunse acceptance criteria cover karta hai woh likha ho.</span></td></tr>
+        <tr><td><span class="en">Priority rules</span><span class="hi">Priority rules</span></td><td><span class="en">Critical = main purpose (page opens, main action works); High = each acceptance criterion's main check, data kept after save; Medium = validation, boundaries, negative input, messages; Low = layout, Figma match, cosmetic.</span><span class="hi">Critical = main kaam (page khule, main action chale); High = har acceptance criterion ka main check, save ke baad data rahe; Medium = validation, boundaries, negative input, messages; Low = layout, Figma match, cosmetic.</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- FORMAT -->
+  <section id="format">
+    <h2><span class="en">Output format (QMetry Excel import)</span><span class="hi">Output format (QMetry Excel import)</span></h2>
+    <p class="en">The <b>minimum</b> needed is name, description, priority and detailed steps. The other fields are filled when they can be. The column template is in <code>My_docs/qmerty-demo-settings/qmetry-import-template.xlsx</code>.</p>
+    <p class="hi"><b>Kam se kam</b> chahiye: name, description, priority aur detailed steps. Baaki fields jab ho sake tab bharte hain. Column template <code>My_docs/qmerty-demo-settings/qmetry-import-template.xlsx</code> mein hai.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>QMetry field</th><th><span class="en">Filled with</span><span class="hi">Kya bharte hain</span></th><th><span class="en">Needed</span><span class="hi">Zaroori</span></th></tr></thead>
+      <tbody>
+        <tr><td>Summary</td><td><span class="en">Short name, one goal</span><span class="hi">Chhota naam, ek goal</span></td><td><span class="en">Yes</span><span class="hi">Haan</span></td></tr>
+        <tr><td>Description</td><td><span class="en">Goal, preconditions, ACs covered, assumptions</span><span class="hi">Goal, preconditions, kaunse ACs cover hue, assumptions</span></td><td><span class="en">Yes</span><span class="hi">Haan</span></td></tr>
+        <tr><td>Priority</td><td><span class="en">From the priority rules</span><span class="hi">Priority rules se</span></td><td><span class="en">Yes</span><span class="hi">Haan</span></td></tr>
+        <tr><td>Steps</td><td><span class="en">One row per step: Step Description, Input Data, Expected Outcome</span><span class="hi">Har step ki ek row: Step Description, Input Data, Expected Outcome</span></td><td><span class="en">Yes</span><span class="hi">Haan</span></td></tr>
+        <tr><td>Labels</td><td><span class="en">Page label (from Jira) + UI test type</span><span class="hi">Page label (Jira se) + UI test type</span></td><td>Optional</td></tr>
+        <tr><td>Status</td><td>New</td><td>Optional</td></tr>
+        <tr><td>Test Case Category</td><td><span class="en">From the project list</span><span class="hi">Project ki list se</span></td><td>Optional</td></tr>
+        <tr><td>Estimated Time (In Minutes)</td><td><span class="en">About 1 minute per step</span><span class="hi">Har step lagbhag 1 minute</span></td><td>Optional</td></tr>
+        <tr><td>Module / Requirement ID</td><td><span class="en">Jira component / Jira story key (e.g. AUR-101)</span><span class="hi">Jira component / Jira story key (jaise AUR-101)</span></td><td>Optional</td></tr>
+        <tr><td>Owner</td><td><span class="en">Left empty for the Testing Lead</span><span class="hi">Khaali, Testing Lead bharega</span></td><td>—</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <h3><span class="en">One case (JSON)</span><span class="hi">Ek case (JSON)</span></h3>
+<pre>{
+  "id": "TC8",
+  "summary": "Protection level of -1 and 11 is rejected",
+  "priority": "High",
+  "labels": ["supply-protection", "boundary", "negative"],
+  "status": "New",
+  "category": "Functional",
+  "estimated_minutes": 5,
+  "module": "Supply Protection",
+  "requirement_id": "AUR-101",
+  "description": "Goal: values just outside 0–10 are rejected.\nCovers: AC4.\nPreconditions: user is logged in to Aurora.\nAssumptions: A1, A2.",
+  "steps": [
+    {"step": "In the left menu, click \"Supply Protection\".", "input": "",
+     "expected": "The Supply Protection page opens with empty Plan name and Protection level fields."},
+    {"step": "Click in the Plan name field and type a name.", "input": "Boundary test plan",
+     "expected": "The name is shown in the field."},
+    {"step": "Click in the Protection level field, type the value, then press Tab.", "input": "-1",
+     "expected": "\"Enter a whole number from 0 to 10\" is shown under Protection level. Save stays disabled."},
+    {"step": "Clear the Protection level field, type the value, then press Tab.", "input": "11",
+     "expected": "\"Enter a whole number from 0 to 10\" is shown under Protection level. Save stays disabled."},
+    {"step": "Look at the Saved plans panel.", "input": "",
+     "expected": "No plan named \"Boundary test plan\" is listed."}
+  ]
+}</pre>
+  </section>
+
+  <!-- EXAMPLE -->
+  <section id="example">
+    <h2><span class="en">Example: AUR-101 "Save a supply protection plan"</span><span class="hi">Example: AUR-101 "Save a supply protection plan"</span></h2>
+    <p class="note"><span class="en">Synthetic story (Phase 0 data). <b>Story:</b> As a planner, I want to save my supply protection plan, so that I can reuse it later. <b>ACs:</b> AC1 Save visible at bottom right · AC2 Save disabled until both fields filled · AC3 Plan name required, max 50 characters · AC4 Protection level whole numbers 0–10, otherwise an error message · AC5 "Plan saved" and the plan goes to the top of the Saved plans panel · AC6 still listed after refresh.</span><span class="hi">Synthetic story (Phase 0 data). <b>Story:</b> As a planner, I want to save my supply protection plan, so that I can reuse it later. <b>ACs:</b> AC1 Save neeche right mein dikhe · AC2 dono fields bharne tak Save disabled · AC3 Plan name zaroori, max 50 characters · AC4 Protection level sirf 0–10 ke whole numbers, warna error message · AC5 "Plan saved" aur plan Saved plans panel mein sabse upar · AC6 refresh ke baad bhi list mein.</span></p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>#</th><th>Summary</th><th><span class="en">UI test type</span><span class="hi">UI test type</span></th><th>Priority</th><th><span class="en">Covers</span><span class="hi">Cover karta hai</span></th></tr></thead>
+      <tbody>
+        <tr><td>TC1</td><td><span class="en">Page opens with both fields and Save</span><span class="hi">Page dono fields aur Save ke saath khulta hai</span></td><td>Smoke</td><td>Critical</td><td>AC1</td></tr>
+        <tr><td>TC2</td><td><span class="en">Save a plan with valid values</span><span class="hi">Valid values ke saath plan save karo</span></td><td>Functional</td><td>Critical</td><td>AC5</td></tr>
+        <tr><td>TC3</td><td><span class="en">Saved plan still listed after refresh</span><span class="hi">Refresh ke baad bhi saved plan list mein</span></td><td>Functional</td><td>High</td><td>AC6</td></tr>
+        <tr><td>TC4</td><td><span class="en">Save disabled until both fields are filled</span><span class="hi">Dono fields bharne tak Save disabled</span></td><td>Form validation, UI states</td><td>High</td><td>AC2</td></tr>
+        <tr><td>TC5</td><td><span class="en">Plan name with only spaces is treated as empty</span><span class="hi">Sirf spaces wala Plan name khaali maana jaaye</span></td><td>Negative input</td><td>Medium</td><td>AC2, AC3</td></tr>
+        <tr><td>TC6</td><td><span class="en">50 characters accepted; 51st can't be typed</span><span class="hi">50 characters accept; 51st type nahi hota</span></td><td>Boundary value</td><td>Medium</td><td>AC3</td></tr>
+        <tr><td>TC7</td><td><span class="en">Protection level 0 and 10 accepted</span><span class="hi">Protection level 0 aur 10 accept</span></td><td>Boundary value</td><td>Medium</td><td>AC4</td></tr>
+        <tr><td>TC8</td><td><span class="en">Protection level -1 and 11 rejected</span><span class="hi">Protection level -1 aur 11 reject</span></td><td>Boundary value</td><td>High</td><td>AC4</td></tr>
+        <tr><td>TC9</td><td><span class="en">-5, 5 and 18: only 5 accepted</span><span class="hi">-5, 5 aur 18: sirf 5 accept</span></td><td>Equivalence partitioning</td><td>Medium</td><td>AC4</td></tr>
+        <tr><td>TC10</td><td><span class="en">"abc" and 2.5 rejected</span><span class="hi">"abc" aur 2.5 reject</span></td><td>Negative input</td><td>Medium</td><td>AC4</td></tr>
+        <tr><td>TC11</td><td><span class="en">Double click on Save saves once</span><span class="hi">Save pe double click se ek hi baar save</span></td><td>Functional</td><td>Medium</td><td>AC5</td></tr>
+        <tr><td>TC12</td><td><span class="en">Newest plan at the top of the panel</span><span class="hi">Sabse naya plan panel mein sabse upar</span></td><td>Functional</td><td>Medium</td><td>AC5</td></tr>
+        <tr><td>TC13</td><td><span class="en">Error message disappears after a valid value</span><span class="hi">Valid value daalne ke baad error message hat jaaye</span></td><td>UI states and messages</td><td>Medium</td><td>AC4</td></tr>
+        <tr><td>TC14</td><td><span class="en">Page matches the Figma design</span><span class="hi">Page Figma design jaisa hai</span></td><td>Visual / layout</td><td>Low</td><td>AC1, Figma</td></tr>
+        <tr><td>TC15</td><td><span class="en">Fill and save using the keyboard only</span><span class="hi">Sirf keyboard se bharo aur save karo</span></td><td>Accessibility</td><td>Medium</td><td>AC1–AC5</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="good"><span class="en">Reviewer result: all 6 ACs covered. 10 of 14 UI types apply and all are covered. TC14 was added after the first review flagged "Figma given but no visual case". UI flow, responsive, cross-browser and display formats don't apply to this story. No security case was written or flagged, because it is out of scope.</span><span class="hi">Reviewer result: saare 6 ACs cover hue. 14 mein se 10 UI types lagu hote hain aur sab cover hain. Pehle review ne "Figma diya hai par visual case nahi" flag kiya tha, uske baad TC14 joda gaya. UI flow, responsive, cross-browser aur display formats is story pe lagu nahi. Security ka koi case nahi likha gaya aur flag bhi nahi hua, kyunki woh scope se bahar hai.</span></p>
+  </section>
+
+  <!-- BUILD -->
+  <section id="build">
+    <h2><span class="en">Build plan</span><span class="hi">Build plan</span></h2>
+    <div class="card">
+      <h3 style="margin-top:0"><span class="en">Phase 0: Claude Code baseline</span><span class="hi">Phase 0: Claude Code baseline</span><span class="tag"><span class="en">now</span><span class="hi">abhi</span></span></h3>
+      <p class="en">No agent yet, and no Jira or QMetry access. Use Claude Code with the playbook, the <b>6 synthetic Aurora stories</b> and the <b>8 demo previous test cases</b> to write the test cases and run the reviewer check by hand. Result: one Excel file and one review report per story, a small "gold" set, and a tuned playbook.</p>
+      <p class="hi">Abhi agent nahi hai, aur Jira ya QMetry ka access bhi nahi. Claude Code ke saath playbook, <b>6 synthetic Aurora stories</b> aur <b>8 demo purane test cases</b> use karke test cases likho aur reviewer check haath se chalao. Result: har story ki ek Excel file aur ek review report, ek chhota "gold" set, aur behtar playbook.</p>
+<pre>phase0/
+├── jira-input/
+│   ├── aurora-jira-stories.json      # 6 synthetic stories, Jira REST API shape
+│   ├── story-input.schema.json       # cleaned story shape the agent reads
+│   └── jira-story-input-format.md    # field mapping + example
+└── knowledge/
+    ├── previous_test_cases/          # 8 demo cases, QMetry export (.xlsx + .json)
+    └── ui_docs/README.md             # proposed format (text + screenshots), to confirm</pre>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0"><span class="en">Phase 1: MVP agent</span><span class="hi">Phase 1: MVP agent</span></h3>
+      <p class="en">A Python agent that runs steps 1–6 on a Jira story JSON file. The generator and the reviewer are separate LLM calls. Output: Excel + JSON + review report per story.</p>
+      <p class="hi">Python agent jo Jira story JSON file pe step 1–6 chalata hai. Generator aur reviewer alag-alag LLM calls hain. Output: har story ka Excel + JSON + review report.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0"><span class="en">Phase 2: simple app</span><span class="hi">Phase 2: simple app</span></h3>
+      <p class="en">A UI: load stories (from a file now, from Jira later) → pick a story → <b>Generate test cases</b> → review and edit → <b>Download Excel</b>.</p>
+      <p class="hi">Ek UI: stories load karo (abhi file se, baad mein Jira se) → story chuno → <b>Generate test cases</b> → review aur edit → <b>Download Excel</b>.</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0"><span class="en">Phase 3: integrations (when access is given)</span><span class="hi">Phase 3: integrations (access milne pe)</span></h3>
+      <p class="en">Live Jira fetch. Direct <b>Push to QMetry</b> once the two checks below are done. Hand "Ready" cases to a UI automation agent (Stage 2).</p>
+      <p class="hi">Live Jira fetch. Neeche ke do checks ho jaane ke baad direct <b>Push to QMetry</b>. "Ready" cases UI automation agent (Stage 2) ko do.</p>
+    </div>
+
+    <h3><span class="en">How we'll know it works</span><span class="hi">Kaise pata chalega ki kaam kar raha hai</span></h3>
+    <ul class="en">
+      <li><b>Acceptance-criteria coverage:</b> every AC has at least one case. Target 100%.</li>
+      <li><b>UI type coverage:</b> no reviewer flags left open, or each one checked by a person.</li>
+      <li><b>Match with gold set:</b> ≥ 80% of the gold-set scenarios. <b>Quality:</b> ≥ 90% of cases pass all rules.</li>
+      <li><b>Acceptance</b> and <b>time saved</b>, tracked per story.</li>
+    </ul>
+    <ul class="hi">
+      <li><b>Acceptance-criteria coverage:</b> har AC ka kam se kam ek case. Target 100%.</li>
+      <li><b>UI type coverage:</b> koi reviewer flag open na rahe, ya har ek insaan ne check kiya ho.</li>
+      <li><b>Gold set se match:</b> gold set ke ≥ 80% scenarios. <b>Quality:</b> ≥ 90% cases saare rules pass karein.</li>
+      <li><b>Acceptance</b> aur <b>time saved</b>, har story ke liye track karo.</li>
+    </ul>
+  </section>
+
+  <!-- OPEN -->
+  <section id="open">
+    <h2><span class="en">To check later and open questions</span><span class="hi">Baad mein check karna hai aur open questions</span></h2>
+    <h3><span class="en">To check later (no QMetry access yet)</span><span class="hi">Baad mein check karna hai (abhi QMetry access nahi)</span></h3>
+    <ol class="en">
+      <li><b>QMetry version and API:</b> QMetry for Jira (QTM4J) or QMetry Test Management Cloud v8? The create-test-case payloads differ. In Cloud, priority, status and type are numeric IDs, so a push step has to map our labels to them.</li>
+      <li><b>Testing Type on API import:</b> cases created through the Automation API are marked <b>Automated</b>, but ours are manual. Confirm this before building a direct push. Until then, use Excel import, which marks them Manual.</li>
+    </ol>
+    <ol class="hi">
+      <li><b>QMetry version aur API:</b> QMetry for Jira (QTM4J) ya QMetry Test Management Cloud v8? Dono ke create-test-case payloads alag hain. Cloud mein priority, status aur type numeric IDs hote hain, isliye push step ko hamare labels unke IDs se map karne honge.</li>
+      <li><b>API import pe Testing Type:</b> Automation API se bane cases <b>Automated</b> mark hote hain, par hamare cases manual hain. Direct push banane se pehle yeh confirm karo. Tab tak Excel import use karo, jo unhe Manual mark karta hai.</li>
+    </ol>
+    <h3><span class="en">Open questions</span><span class="hi">Open questions</span></h3>
+    <ul class="en">
+      <li>UI docs: do they exist for Aurora, in what format, and do they include screenshots? (Proposed: text + screenshots per page.)</li>
+      <li>Previous test cases: where do the real ones come from (a QMetry export?), and what are the real export columns?</li>
+      <li>Which browsers and screen sizes does Aurora support? This decides when cross-browser and responsive apply.</li>
+      <li>How should coverage be scored: a pass/flag per UI type, or a percentage?</li>
+      <li>What are the real QMetry lists (priority, category, labels, user-defined fields), and who reviews the cases before import?</li>
+    </ul>
+    <ul class="hi">
+      <li>UI docs: kya Aurora ke UI docs hain, kis format mein, aur kya unmein screenshots hain? (Proposal: har page ka text + screenshots.)</li>
+      <li>Purane test cases: asli wale kahan se aayenge (QMetry export?), aur export ke asli columns kya hain?</li>
+      <li>Aurora kaunse browsers aur screen sizes support karta hai? Isi se pata chalega ki cross-browser aur responsive kab lagu honge.</li>
+      <li>Coverage kaise score karein: har UI type pe pass/flag, ya percentage?</li>
+      <li>QMetry ki asli lists (priority, category, labels, user-defined fields) kya hain, aur import se pehle cases kaun review karega?</li>
+    </ul>
+  </section>
+</main>
+
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll('.toggle button');
+    function setLang(lang) {
+      root.setAttribute('data-lang', lang);
+      root.setAttribute('lang', lang === 'hi' ? 'hi-Latn' : 'en');
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === lang)); });
+      try { localStorage.setItem('agent-idea-lang', lang); } catch (e) {}
+    }
+    buttons.forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.set); }); });
+    try { var saved = localStorage.getItem('agent-idea-lang'); if (saved) setLang(saved); } catch (e) {}
+  })();
+</script>
+</body>
+</html>

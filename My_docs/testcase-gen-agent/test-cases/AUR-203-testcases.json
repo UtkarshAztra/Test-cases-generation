@@ -1,0 +1,731 @@
+{
+  "story": "AUR-203",
+  "story_summary": "Review at-risk SKUs in the alerts panel, distribution panel and recommendations table",
+  "generated": "2 Dec 2026",
+  "note": "Phase 0 output. UI test cases only. Status New, owner empty. TEST_USER / TEST_PASSWORD are placeholders.",
+  "page_model": {
+    "story": "AUR-203",
+    "page": "Supply Protection",
+    "path": "Left menu > Plan > Supply Protection",
+    "fields": [],
+    "actions": [
+      {
+        "name": "Plan window / Flex window",
+        "default": "Plan window"
+      }
+    ],
+    "other_elements": [
+      "Alerts panel (max 6 items, \"N open\")",
+      "Distribution panel (4 Plan groups / 3 Flex groups)",
+      "Recommendations table (up to 200 rows, fixed order, no paging, search or sort)",
+      "Badges \"N critical\" / \"N warning\"",
+      "ZONE and DAYS COVER colour rules"
+    ],
+    "figma": []
+  },
+  "acceptance_criteria": {
+    "AC1": "Alerts panel: at most 6 items; Risk Alerts / Flex Alerts; \"N open\"; SKU name and vendor · DC; \"No open alerts.\"",
+    "AC2": "Days of Cover Distribution: 0-7d, 7-14d, 14-30d, 30+d with \"N SKUs\" and %",
+    "AC3": "Flex Outcome Distribution: auto-applied, escalated, blocked",
+    "AC4": "Planned Order Recommendations columns",
+    "AC5": "Flex Recommendations columns",
+    "AC6": "ZONE badge colours: liquid teal, slushy purple, others amber",
+    "AC7": "DAYS COVER \"Unknown\" (grey, empty bar)",
+    "AC8": "DAYS COVER colours and the \"N critical\" / \"N warning\" badges (ignored rows not counted)",
+    "AC9": "Revenue at Risk card and REV AT RISK cells show amounts (or \"—\")"
+  },
+  "test_cases": [
+    {
+      "id": "AUR-203-TC01",
+      "summary": "Risk Alerts panel shows at most 6 items with SKU name and vendor · DC",
+      "description": "Test ID: AUR-203-TC01\nGoal: the Plan window alerts panel has the right title, an \"N open\" badge and no more than 6 items, each with SKU name and vendor · DC.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC1\nAssumptions: SP alerts panel rules: the badge can count more than 6 rows",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC1"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the panel on the left under the summary cards.",
+          "input_data": "",
+          "expected_outcome": "The panel is titled \"Risk Alerts\" and has a badge on the right reading a number followed by \"open\" (for example \"10 open\")."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Count the items listed in the panel.",
+          "input_data": "",
+          "expected_outcome": "There are 6 items or fewer."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Look at each item.",
+          "input_data": "",
+          "expected_outcome": "Each item shows a SKU name on the first line and, on the second line, a vendor name and a DC name separated by \" · \"."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-203-TC02",
+      "summary": "Flex Alerts panel shows at most 6 items with SKU name and vendor · DC",
+      "description": "Test ID: AUR-203-TC02\nGoal: the Flex window alerts panel has the right title, an \"N open\" badge and no more than 6 items.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC1\nAssumptions: None",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC1"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Flex window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected. The table is titled \"Flex Recommendations\" and has rows."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look at the panel on the left under the summary cards.",
+          "input_data": "",
+          "expected_outcome": "The panel is titled \"Flex Alerts\" and has a badge reading a number followed by \"open\"."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Count the items and look at each one.",
+          "input_data": "",
+          "expected_outcome": "There are 6 items or fewer. Each item shows a SKU name (or SKU code) and, below it, a vendor and a DC separated by \" · \"."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-203-TC03",
+      "summary": "Alerts panel says \"No open alerts.\" when every row is ignored",
+      "description": "Test ID: AUR-203-TC03\nGoal: the empty state of the alerts panel is shown when there is nothing to show.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). The Flex window has 30 rows or fewer, so every IGNORE box can be ticked by hand.\nAcceptance criteria covered: AC1\nAssumptions: SP alerts panel rules: rows with an Ignore tick, even unsaved, are not shown in the panel\nNotes: No data is saved by this case.",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "ui-state"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 5,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC1"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Flex window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected. The table is titled \"Flex Recommendations\" and has rows."
+        },
+        {
+          "step_no": 3,
+          "step_description": "In the table, tick the IGNORE box of every row. Do not click Save.",
+          "input_data": "",
+          "expected_outcome": "Every row is shown faded."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Look at the \"Flex Alerts\" panel.",
+          "input_data": "",
+          "expected_outcome": "The panel shows the text \"No open alerts.\" and no items."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Refresh the browser (press F5) to throw the ticks away.",
+          "input_data": "",
+          "expected_outcome": "The page reloads with \"Plan window\" selected and the button above the table reads \"Save\" (greyed out). Nothing was saved."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-203-TC04",
+      "summary": "Days of Cover Distribution shows four groups with SKU counts and percentages",
+      "description": "Test ID: AUR-203-TC04\nGoal: the Plan window distribution panel has the right title and its four groups.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC2\nAssumptions: Team decision 9: the numbers themselves are not checked",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC2"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the panel on the right under the summary cards.",
+          "input_data": "",
+          "expected_outcome": "The panel is titled \"Days of Cover Distribution\" and a legend shows \"0-7d\", \"7-14d\", \"14-30d\" and \"30+d\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look at the bars in the panel, from top to bottom.",
+          "input_data": "",
+          "expected_outcome": "There are four bars labelled \"0-7d\", \"7-14d\", \"14-30d\" and \"30+d\", in that order. Next to each bar a count followed by \"SKUs\" and a percentage are shown (a group with 0 shows \"0 SKUs\" and \"0%\")."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-203-TC05",
+      "summary": "Flex Outcome Distribution shows auto-applied, escalated and blocked",
+      "description": "Test ID: AUR-203-TC05\nGoal: the Flex window distribution panel has the right title and its three groups.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC3\nAssumptions: Team decision 9: the numbers themselves are not checked",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC3"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Flex window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected. The table is titled \"Flex Recommendations\" and has rows."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look at the panel on the right under the summary cards.",
+          "input_data": "",
+          "expected_outcome": "The panel is titled \"Flex Outcome Distribution\" and a legend shows \"auto-applied\", \"escalated\" and \"blocked\"."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Look at the bars in the panel, from top to bottom.",
+          "input_data": "",
+          "expected_outcome": "There are three bars labelled \"auto-applied\", \"escalated\" and \"blocked\", each with a count followed by \"SKUs\" and a percentage."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-203-TC06",
+      "summary": "Planned Order Recommendations table has the Plan window columns",
+      "description": "Test ID: AUR-203-TC06\nGoal: the Plan window table has the right title and its 12 columns in order.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC4\nAssumptions: None",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Scroll down to the table and look at its title.",
+          "input_data": "",
+          "expected_outcome": "The table is titled \"Planned Order Recommendations\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Read the column headings from left to right (scroll the table sideways if needed).",
+          "input_data": "",
+          "expected_outcome": "The headings are, in this order: SKU, VENDOR, DC, ZONE, DAYS COVER, SS (Z*), ON HAND, ON ORDER, REC QTY, OVERRIDE, REV AT RISK, IGNORE."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-203-TC07",
+      "summary": "Flex Recommendations table has the Flex window columns",
+      "description": "Test ID: AUR-203-TC07\nGoal: the Flex window table has the right title and its 12 columns in order.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC5\nAssumptions: None",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC5"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Flex window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected. The table is titled \"Flex Recommendations\" and has rows."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Read the column headings from left to right (scroll the table sideways if needed).",
+          "input_data": "",
+          "expected_outcome": "The headings are, in this order: SKU, VENDOR, DC, DRIVER, DEVIATION, Q ORIGINAL, FLEX Δ, REVISED, OUTCOME, OVERRIDE, REV AT RISK, IGNORE."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-203-TC08",
+      "summary": "ZONE shows liquid in teal and slushy in purple",
+      "description": "Test ID: AUR-203-TC08\nGoal: the ZONE badge colour matches the zone for the two zones in the test data.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). The Plan window has at least one \"liquid\" row and one \"slushy\" row.\nAcceptance criteria covered: AC6\nAssumptions: SP A1",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "ui-state"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC6"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the ZONE column, find a row whose badge reads \"liquid\".",
+          "input_data": "",
+          "expected_outcome": "The \"liquid\" badge is teal (blue-green)."
+        },
+        {
+          "step_no": 3,
+          "step_description": "In the ZONE column, find a row whose badge reads \"slushy\".",
+          "input_data": "",
+          "expected_outcome": "The \"slushy\" badge is purple."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages",
+        "Equivalence partitioning"
+      ]
+    },
+    {
+      "id": "AUR-203-TC09",
+      "summary": "ZONE shows any other value, such as frozen, in amber",
+      "description": "Test ID: AUR-203-TC09\nGoal: a zone other than liquid or slushy is shown in an amber badge.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). The Plan window has at least one row whose zone is not \"liquid\" or \"slushy\" (for example \"frozen\"). The test data has the rows this case needs (see Preconditions); exact rows depend on the environment (SP A1). BLOCKED: this case can run only when the dev data has a row whose zone is not \"liquid\" or \"slushy\" (for example \"frozen\"); dev had none on 30 Nov 2026.\nAcceptance criteria covered: AC6\nAssumptions: SP A1; AUR-203 open question 3: amber for frozen is not confirmed as intended\nNotes: Blocked until dev has a row with another zone (decision 3, 2 Dec 2026); see the review report.",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "ui-state",
+        "blocked"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 2,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC6"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the ZONE column, find a row whose badge reads neither \"liquid\" nor \"slushy\".",
+          "input_data": "Example: frozen",
+          "expected_outcome": "The badge shows the zone text in amber (orange-yellow)."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages",
+        "Equivalence partitioning"
+      ]
+    },
+    {
+      "id": "AUR-203-TC10",
+      "summary": "DAYS COVER shows \"Unknown\" when a row has no value",
+      "description": "Test ID: AUR-203-TC10\nGoal: a row with no days-of-cover value shows \"Unknown\" with a grey, empty bar.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). The Plan window has at least one row with no days-of-cover value.\nAcceptance criteria covered: AC7\nAssumptions: SP A1",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "ui-state"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 2,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC7"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the DAYS COVER column, find a row that shows \"Unknown\".",
+          "input_data": "",
+          "expected_outcome": "The cell shows \"Unknown\" in grey instead of a number of days, and its small bar is empty (grey)."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-203-TC12",
+      "summary": "DAYS COVER colour for one value in each group",
+      "description": "Test ID: AUR-203-TC12\nGoal: one value from each days-of-cover group shows the colour of that group.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). The Plan window has a row with 0 to 7 days, one with 8 to 14 days and one with 15 days or more. The test data has the rows this case needs (see Preconditions); exact rows depend on the environment (SP A1). BLOCKED: this case can run only when the dev data has a Plan window row in each days-of-cover group (0 to 7, 8 to 14, and 15 days or more); on 30 Nov 2026 dev had mostly \"0d\" and \"Unknown\" rows.\nAcceptance criteria covered: AC8\nAssumptions: SP A1\nNotes: Blocked until dev has a row in each days-of-cover group (decision 3, 2 Dec 2026); see the review report.",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "equivalence",
+        "blocked"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC8"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Find a row whose DAYS COVER is between \"0d\" and \"7d\".",
+          "input_data": "Example: 0d",
+          "expected_outcome": "The value is red."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Find a row whose DAYS COVER is between \"8d\" and \"14d\".",
+          "input_data": "Example: 10d",
+          "expected_outcome": "The value is amber."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Find a row whose DAYS COVER is \"15d\" or more.",
+          "input_data": "Example: 20d",
+          "expected_outcome": "The value is green."
+        }
+      ],
+      "ui_test_types": [
+        "Equivalence partitioning"
+      ]
+    },
+    {
+      "id": "AUR-203-TC13",
+      "summary": "Critical and warning badges leave out ignored rows",
+      "description": "Test ID: AUR-203-TC13\nGoal: the \"N critical\" badge counts red rows and goes down when a red row is ignored, and back up when the tick is removed.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). The Plan window has at least one row whose DAYS COVER is red and not ignored.\nAcceptance criteria covered: AC8\nAssumptions: None\nNotes: No data is saved by this case.",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC8"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the badges next to the table title and write down the number in the red \"critical\" badge.",
+          "input_data": "",
+          "expected_outcome": "A red badge \"N critical\" and an amber badge \"N warning\" are shown. N critical is noted."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Find a row whose DAYS COVER is red and whose IGNORE box is not ticked. Tick its IGNORE box. Do not click Save.",
+          "input_data": "",
+          "expected_outcome": "The row is shown faded. The red badge shows one less than the number noted in step 2."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Untick the same IGNORE box.",
+          "input_data": "",
+          "expected_outcome": "The row is no longer faded. The red badge shows the number noted in step 2 again. The button above the table reads \"Save\" (greyed out)."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-203-TC14",
+      "summary": "Revenue at Risk card and REV AT RISK cells show amounts",
+      "description": "Test ID: AUR-203-TC14\nGoal: amounts are shown on the card and in the table; their format and values are not checked.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC9\nAssumptions: Team decision 9 / SP A8: no fixed amount format",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "ui-state"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 5,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC9"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the \"REVENUE AT RISK\" card.",
+          "input_data": "",
+          "expected_outcome": "The card shows an amount (a value with a currency sign). It is not empty."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look at the REV AT RISK column in the table.",
+          "input_data": "",
+          "expected_outcome": "Every row shows either an amount or \"—\". No cell is empty."
+        },
+        {
+          "step_no": 4,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Flex window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected. The table is titled \"Flex Recommendations\" and has rows."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Look at the \"REVENUE AT RISK\" card and the REV AT RISK column.",
+          "input_data": "",
+          "expected_outcome": "The card shows an amount. Every row's REV AT RISK shows an amount or \"—\"."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-203-TC15",
+      "summary": "Risk is shown in text as well as colour",
+      "description": "Test ID: AUR-203-TC15\nGoal: a user who cannot tell colours apart can still read the risk information.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC6, AC7, AC8\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "accessibility"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Accessibility",
+      "estimated_minutes": 3,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC6",
+        "AC7",
+        "AC8"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the ZONE and DAYS COVER cells of the first 5 rows.",
+          "input_data": "",
+          "expected_outcome": "Each ZONE cell shows the zone as text (for example \"slushy\"). Each DAYS COVER cell shows text (\"Nd\" or \"Unknown\"), not only a coloured bar."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look at the badges next to the table title.",
+          "input_data": "",
+          "expected_outcome": "They read \"N critical\" and \"N warning\" in words, not only as coloured dots."
+        }
+      ],
+      "ui_test_types": [
+        "Accessibility"
+      ]
+    },
+    {
+      "id": "AUR-203-TC16",
+      "summary": "Narrow window: the table scrolls sideways inside its card",
+      "description": "Test ID: AUR-203-TC16\nGoal: when the window is too narrow, the table can be scrolled sideways and every column can still be reached.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC4\nAssumptions: UI patterns section 12: wide tables scroll sideways inside their card",
+      "priority": "Low",
+      "labels": [
+        "supply-protection",
+        "responsive",
+        "layout"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-203",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Press F12, turn on the device toolbar (Ctrl+Shift+M) and set the width to 1024 px.",
+          "input_data": "Width: 1024 px",
+          "expected_outcome": "The page is shown at 1024 px wide."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Scroll down to the table and scroll it sideways to the right end (Shift + mouse wheel, or the scroll bar under the table).",
+          "input_data": "",
+          "expected_outcome": "The table moves sideways inside its card and the last column, IGNORE, can be seen. The left menu and the control bar do not move."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Turn off the device toolbar and close the developer tools.",
+          "input_data": "",
+          "expected_outcome": "The page is shown at full width again."
+        }
+      ],
+      "ui_test_types": [
+        "Responsive"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TestCase-Gen agent: design document</title>
+<style>
+:root{
+  --bg:#f6f7f9;--panel:#ffffff;--panel2:#f0f2f6;--text:#1c2230;--muted:#5a6375;--border:#d9dde5;
+  --accent:#2f5bd3;--accent-soft:#e6edfc;--code:#eef1f6;
+  --llm:#7a3fe0;--llm-soft:#f1eafd;--cd:#0b7285;--cd-soft:#e3f4f6;--ppl:#b25e09;--ppl-soft:#fcf0e1;
+  --ok:#2b8a3e;--ok-soft:#e6f4ea;--warn:#a86400;--warn-soft:#fff3d6;--bad:#c0392b;--bad-soft:#fde8e6;--dec:#c2255c;--dec-soft:#fde7ef;
+  --shadow:0 1px 2px rgba(20,30,50,.06),0 2px 8px rgba(20,30,50,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    --bg:#12151c;--panel:#1b1f29;--panel2:#222735;--text:#e3e7ef;--muted:#9aa3b5;--border:#323a4b;
+    --accent:#7aa2ff;--accent-soft:#1f2a46;--code:#151923;
+    --llm:#b494ff;--llm-soft:#2a2142;--cd:#4fc3d4;--cd-soft:#16303a;--ppl:#f0a95a;--ppl-soft:#3a2a17;
+    --ok:#69c37f;--ok-soft:#183324;--warn:#e9b04f;--warn-soft:#3a2e12;--bad:#f07a6c;--bad-soft:#3c1d1a;--dec:#f27ba6;--dec-soft:#3b1a28;
+    --shadow:none;
+  }
+}
+:root[data-theme=dark]{
+  --bg:#12151c;--panel:#1b1f29;--panel2:#222735;--text:#e3e7ef;--muted:#9aa3b5;--border:#323a4b;
+  --accent:#7aa2ff;--accent-soft:#1f2a46;--code:#151923;
+  --llm:#b494ff;--llm-soft:#2a2142;--cd:#4fc3d4;--cd-soft:#16303a;--ppl:#f0a95a;--ppl-soft:#3a2a17;
+  --ok:#69c37f;--ok-soft:#183324;--warn:#e9b04f;--warn-soft:#3a2e12;--bad:#f07a6c;--bad-soft:#3c1d1a;--dec:#f27ba6;--dec-soft:#3b1a28;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+nav.side{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--border);background:var(--panel);padding:18px 14px}
+nav.side .brand{font-weight:700;font-size:15px;margin-bottom:2px}
+nav.side .sub{color:var(--muted);font-size:12.5px;margin-bottom:14px}
+nav.side a{display:block;color:var(--text);text-decoration:none;padding:5px 8px;border-radius:6px;font-size:13.5px}
+nav.side a:hover,nav.side a.active{background:var(--accent-soft);color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+button{font:inherit;font-size:12.5px;border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:5px 10px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+main{padding:28px 36px 80px;max-width:1180px}
+h1{font-size:26px;margin:0 0 4px}
+.lede{color:var(--muted);margin:0 0 18px}
+details{border:1px solid var(--border);border-radius:10px;background:var(--panel);margin:10px 0;box-shadow:var(--shadow)}
+details>summary{cursor:pointer;list-style:none;padding:12px 16px;display:flex;gap:10px;align-items:baseline}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"\25B8";color:var(--muted);transition:transform .15s;display:inline-block;flex:none}
+details[open]>summary::before{transform:rotate(90deg)}
+details>.body{padding:0 18px 16px}
+details.sec{margin:16px 0}
+details.sec>summary{padding:15px 18px}
+details.sec>summary .t{font-size:19px;font-weight:700;flex:none}
+details.sec>summary .s{color:var(--muted);font-size:14px}
+details.sub{box-shadow:none;background:var(--panel2)}
+details.sub>summary{padding:9px 14px;font-weight:600;font-size:14.5px}
+details.sub>summary .s{font-weight:400;color:var(--muted);font-size:13.5px}
+details.sub details.sub{background:var(--panel)}
+h3{font-size:16px;margin:18px 0 6px}
+h4{font-size:14.5px;margin:14px 0 4px}
+p{margin:8px 0}
+ul,ol{margin:6px 0 8px;padding-left:22px}
+li{margin:2px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13.5px;background:var(--panel)}
+th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--panel2);font-weight:600}
+code{font-family:Consolas,"Cascadia Mono",Menlo,monospace;font-size:12.5px;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);border:1px solid var(--border);border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45;margin:6px 0}
+pre code{background:none;padding:0}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid transparent;white-space:nowrap;vertical-align:1px}
+.t-llm{background:var(--llm-soft);color:var(--llm);border-color:var(--llm)}
+.t-code{background:var(--cd-soft);color:var(--cd);border-color:var(--cd)}
+.t-person{background:var(--ppl-soft);color:var(--ppl);border-color:var(--ppl)}
+.t-ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.t-warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.t-bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.t-dec{background:var(--dec-soft);color:var(--dec);border-color:var(--dec)}
+.t-gray{background:var(--panel2);color:var(--muted);border-color:var(--border)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin:10px 0}
+.card{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:12px 14px}
+.card h4{margin:0 0 6px}
+.kv{display:grid;grid-template-columns:92px 1fr;gap:3px 10px;font-size:13.5px}
+.kv b{color:var(--muted);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.stat{border:1px solid var(--border);border-radius:10px;padding:8px 14px;background:var(--panel);min-width:120px}
+.stat .n{font-size:22px;font-weight:700}
+.stat .l{font-size:12.5px;color:var(--muted)}
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);padding:8px 12px;border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
+.note.dec{border-color:var(--dec);background:var(--dec-soft)}
+.note.warn{border-color:var(--warn);background:var(--warn-soft)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px;font-size:13px;color:var(--muted);align-items:center}
+.diagram{border:1px solid var(--border);border-radius:10px;background:var(--panel);padding:8px;margin:10px 0;overflow-x:auto}
+.diagram svg{width:100%;height:auto;min-width:760px;display:block}
+/* SVG styling */
+svg text{fill:var(--text);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+svg .ttl{font-size:13.5px;font-weight:700}
+svg .ln{font-size:11.5px;fill:var(--muted)}
+svg .lbl{font-size:11px;fill:var(--muted);font-style:italic}
+svg .grp{fill:none;stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 4}
+svg .gt{font-size:13px;font-weight:700;fill:var(--muted);letter-spacing:.04em}
+svg .bx{fill:var(--panel);stroke:var(--border);stroke-width:1.4}
+svg .bx.llm{fill:var(--llm-soft);stroke:var(--llm)}
+svg .bx.code{fill:var(--cd-soft);stroke:var(--cd)}
+svg .bx.mix{fill:var(--llm-soft);stroke:var(--cd);stroke-dasharray:5 3}
+svg .bx.person{fill:var(--ppl-soft);stroke:var(--ppl)}
+svg .bx.inp{fill:var(--panel2);stroke:var(--border)}
+svg .bx.out{fill:var(--ok-soft);stroke:var(--ok)}
+svg .bx.guard{fill:var(--bad-soft);stroke:var(--bad)}
+svg .bx.dec{fill:var(--dec-soft);stroke:var(--dec)}
+svg .ar{fill:none;stroke:var(--muted);stroke-width:1.5}
+svg .ar.loop{stroke:var(--llm);stroke-dasharray:6 4}
+svg .ar.red{stroke:var(--bad)}
+svg .ahp{fill:var(--muted)}
+svg .ahl{fill:var(--llm)}
+svg .ahr{fill:var(--bad)}
+.foot{color:var(--muted);font-size:12.5px;margin-top:30px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--border)}main{padding:18px}}
+@media print{nav.side{display:none}.layout{display:block}details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side" aria-label="Sections">
+  <div class="brand">TestCase-Gen agent</div>
+  <div class="sub">Design document · blueprint for specs, plan and code</div>
+  <div class="btns">
+    <button type="button" id="expandAll">Expand all</button>
+    <button type="button" id="collapseAll">Collapse all</button>
+    <button type="button" id="themeBtn" title="Switch light / dark / system">Theme: system</button>
+  </div>
+  <a href="#s1">1. Overview</a>
+  <a href="#s2">2. Inputs</a>
+  <a href="#s3">3. Outputs</a>
+  <a href="#s4">4. End-to-end flow</a>
+  <a href="#s5">5. Components</a>
+  <a href="#s6">6. Data formats</a>
+  <a href="#s7">7. LLM steps</a>
+  <a href="#s8">8. Rules carried over</a>
+  <a href="#s9">9. Code structure</a>
+  <a href="#s10">10. Build plan</a>
+  <a href="#s11">11. Risks and open items</a>
+  <a href="#s12">12. Decisions to make</a>
+</nav>
+
+<main>
+<h1>TestCase-Gen agent: design document</h1>
+<p class="lede">How our own Python agent will repeat, without Claude Code, what Phase 0 did by hand: Jira story → UI test cases → review → QMetry Excel → test run on the dev environment. Written 4 Dec 2026 from the files in <code>My_docs</code>. All paths are relative to <code>My_docs</code>. Where the files say nothing, this document says <span class="tag t-gray">Not recorded</span> or marks a <span class="tag t-dec">Decision to make</span>.</p>
+
+<div class="legend">Tags used:
+  <span class="tag t-llm">LLM</span> uses a model call
+  <span class="tag t-code">code</span> plain Python
+  <span class="tag t-person">person</span> stays with a person
+  <span class="tag t-dec">Decision to make</span> not decided yet
+  <span class="tag t-gray">Not recorded</span> not in the files
+</div>
+
+<!-- =========================================================== 1 -->
+<details class="sec" id="s1" open>
+<summary><span class="t">1. Overview</span><span class="s">What the agent does, what it automates, and what stays with a person.</span></summary>
+<div class="body">
+<p><b>What it does.</b> The agent reads one Jira story for Aurora (a web UI for supply protection planning) and writes every UI test case that applies to it: black-box tests of what a user sees and does on screen. It never writes security, API, backend or performance tests. Each case has a goal, preconditions, numbered steps, input data and an expected outcome per step, in QMetry's fields. It then checks the cases with fixed rules and a separate reviewer LLM (max 2 rounds), exports JSON, a review report and a QMetry Excel file, and can run the cases on the dev environment with Playwright under strict safety rules.</p>
+<p><b>The baseline it must match.</b> Phase 0 (Claude Code by hand, 2–3 Dec 2026) produced the gold set below. The agent is "done" when it produces comparable output from the same inputs.</p>
+<div class="stats">
+  <div class="stat"><div class="n">5</div><div class="l">stories AUR-201…205</div></div>
+  <div class="stat"><div class="n">83</div><div class="l">UI test cases (gold set)</div></div>
+  <div class="stat"><div class="n">374</div><div class="l">steps</div></div>
+  <div class="stat"><div class="n">26 / 26</div><div class="l">acceptance criteria covered</div></div>
+  <div class="stat"><div class="n">61</div><div class="l">passed on dev (3 Dec)</div></div>
+  <div class="stat"><div class="n">2</div><div class="l">unexpected failures</div></div>
+</div>
+
+<details class="sub"><summary>Automated vs. manual <span class="s">— what moves into code and what stays with a person</span></summary><div class="body">
+<table>
+<tr><th>Activity</th><th>Phase 0</th><th>Agent</th></tr>
+<tr><td>Clean Jira story into story input</td><td>Claude Code, by hand</td><td><span class="tag t-code">code</span> story reader</td></tr>
+<tr><td>Page model, UI mapping, assumptions</td><td>Claude Code, written into <code>s201.py…s205.py</code></td><td><span class="tag t-llm">LLM</span> + schema check</td></tr>
+<tr><td>Plan UI test types (14 types, applies / why)</td><td>Claude Code (<code>UI_TYPES</code>)</td><td><span class="tag t-llm">LLM</span> + rule check</td></tr>
+<tr><td>Write cases</td><td>Claude Code via <code>tc()</code> in <code>common.py</code></td><td><span class="tag t-llm">LLM</span> generator, previous cases as examples</td></tr>
+<tr><td>Rule checks</td><td><code>build.py check()</code></td><td><span class="tag t-code">code</span> (ported)</td></tr>
+<tr><td>Reviewer read</td><td>Claude Code acting as reviewer</td><td><span class="tag t-llm">LLM</span> separate call, max 2 rounds</td></tr>
+<tr><td>Export JSON / review / Excel</td><td><code>build.py</code></td><td><span class="tag t-code">code</span> (ported)</td></tr>
+<tr><td>Turn steps into Playwright actions</td><td>Temporary script, written by hand, not kept</td><td><span class="tag t-llm">LLM</span> translator + validator</td></tr>
+<tr><td>Run, clean up, verify restore, report</td><td>Temporary Playwright script</td><td><span class="tag t-code">code</span> runner + reporter</td></tr>
+<tr><td><b>Answer open questions</b></td><td>Team, rounds 1–3</td><td><span class="tag t-person">person</span> (agent only collects and records)</td></tr>
+<tr><td><b>Review the cases and the open flags</b></td><td>Testing Lead</td><td><span class="tag t-person">person</span></td></tr>
+<tr><td><b>Import Excel into QMetry (status New)</b></td><td>Person</td><td><span class="tag t-person">person</span> (direct push later, after QMetry checks)</td></tr>
+<tr><td>Writing / updating the UI docs</td><td>Context pack taken from the code repo by hand</td><td><span class="tag t-person">person</span> (format still to confirm)</td></tr>
+</table>
+</div></details>
+
+<details class="sub"><summary>Scope limits <span class="s">— what the agent will not do</span></summary><div class="body">
+<ul>
+<li>UI test cases only; story level only (feature and increment level come later, per <code>agent-idea.md</code>).</li>
+<li>No cap on the number of cases; at least one case per acceptance criterion.</li>
+<li>Never clicks Approve on the dev environment; never stores or prints credentials.</li>
+<li>Does not answer its own open questions; unanswered points become labels (<code>needs-confirmation</code>, <code>blocked</code>) or open flags.</li>
+<li>No direct Jira fetch or QMetry push in the first build (file input, Excel output).</li>
+</ul>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 2 -->
+<details class="sec" id="s2">
+<summary><span class="t">2. Inputs</span><span class="s">Every input: format, source today and later, required or optional.</span></summary>
+<div class="body">
+<table>
+<tr><th>Input</th><th>Format</th><th>Source now (file)</th><th>Source later</th><th>Need</th></tr>
+<tr><td><b>Jira story</b></td><td>Raw Jira REST v2 search response (JSON); cleaned to story input (<code>story-input.schema.json</code>)</td><td><code>Agent-TestCase-Gen/phase0/jira-input/aurora-jira-stories-real.json</code> (5 synthetic stories AUR-201…205)</td><td>Jira API: <code>/rest/api/2/search … &amp;expand=names</code>; custom fields found by name</td><td><span class="tag t-bad">Required</span></td></tr>
+<tr><td><b>UI docs (page docs)</b></td><td>Markdown per page: purpose, how to reach, fields, buttons, messages, rules, roles, assumptions</td><td><code>testcase-gen-agent/context/pages/login.md</code>, <code>supply-protection.md</code></td><td>Real Aurora UI docs — format <span class="tag t-dec">to confirm</span></td><td><span class="tag t-warn">Strongly needed</span> (without them every guess becomes an assumption)</td></tr>
+<tr><td>App-wide UI context</td><td>Markdown</td><td><code>context/app-overview.md</code>, <code>pages-index.md</code>, <code>ui-patterns.md</code>, <code>glossary.md</code>, <code>requirements-index.md</code></td><td>Same, kept up to date by a person</td><td><span class="tag t-warn">Recommended</span></td></tr>
+<tr><td>Test data</td><td>Markdown: valid / invalid values per field</td><td><code>context/test-data.md</code></td><td>Same</td><td><span class="tag t-warn">Recommended</span></td></tr>
+<tr><td>Screenshots</td><td>PNG (emails blurred) + list <code>SCREENSHOTS-TODO.md</code></td><td><code>context/screenshots/</code> (12 images + 1 saved API response)</td><td>Per page folder <code>screens/*.png</code> (proposed)</td><td><span class="tag t-gray">Optional</span> — whether the LLM reads images is a <span class="tag t-dec">Decision to make</span></td></tr>
+<tr><td>Figma</td><td>Links or exported images (story field "Figma Link")</td><td>None: field is null for AUR-201…205</td><td>Jira field / Figma export</td><td><span class="tag t-gray">Optional</span>; when given, adds "matches the Figma design" cases</td></tr>
+<tr><td><b>Previous test cases</b></td><td>QMetry export layout (one row per step); JSON copy</td><td><code>phase0/knowledge/previous_test_cases/</code> (8 demo cases, Suppliers / Profile)</td><td>Real QMetry export — columns <span class="tag t-gray">Not recorded</span></td><td><span class="tag t-warn">Recommended</span> (style examples only)</td></tr>
+<tr><td><b>Playbook</b></td><td>Markdown: 14 UI types, field patterns, page patterns, quality rules, priority rules</td><td><code>Agent-TestCase-Gen/agent-idea.md</code> §4</td><td>Split into <code>knowledge/playbook/*.md</code></td><td><span class="tag t-bad">Required</span></td></tr>
+<tr><td><b>QMetry settings</b></td><td>JSON + import template .xlsx</td><td><code>qmerty-demo-settings/</code> (demo / assumed)</td><td>Real QMetry project lists</td><td><span class="tag t-bad">Required</span> (labels, priorities, categories, modules)</td></tr>
+<tr><td><b>Team decisions</b></td><td>Numbered decisions with date, reason, affected cases</td><td><code>assumptions.md</code> (decisions 1–4) + <code>DECISIONS</code> in <code>build.py</code> (11)</td><td>Decisions file written by the agent's human loop (Part C)</td><td><span class="tag t-bad">Required</span> once they exist</td></tr>
+<tr><td>Run settings (test run only)</td><td><code>.env</code>: dev environment address, test user, test password</td><td>Local env file (values never in the docs)</td><td>Same</td><td><span class="tag t-bad">Required for Part B</span></td></tr>
+</table>
+<details class="sub"><summary>Jira field mapping <span class="s">— raw Jira field → story input field</span></summary><div class="body">
+<table>
+<tr><th>Story input</th><th>Raw Jira field</th><th>Notes</th></tr>
+<tr><td><code>key</code></td><td><code>issues[].key</code></td><td>e.g. AUR-201</td></tr>
+<tr><td><code>product</code></td><td><code>fields.project.name</code></td><td>Aurora</td></tr>
+<tr><td><code>summary</code></td><td><code>fields.summary</code></td><td></td></tr>
+<tr><td><code>story.as_a / i_want / so_that</code></td><td>first sentence of <code>fields.description</code></td><td>"As a …, I want …, so that …"</td></tr>
+<tr><td><code>notes</code></td><td>rest of <code>fields.description</code></td><td>page, layout hints, test account placeholders</td></tr>
+<tr><td><code>acceptance_criteria[]</code></td><td>field named "Acceptance Criteria"</td><td>one numbered line → one <code>ACn</code>; keeps the <code>[RI-…]</code> requirements-index reference in the text</td></tr>
+<tr><td><code>open_questions[]</code></td><td>field named "Open Questions"</td><td>one numbered line → <code>OQn</code>; "(… A12 …)" → <code>source_assumption</code>; "possible defect" → <code>possible_defect</code></td></tr>
+<tr><td><code>figma[]</code></td><td>field named "Figma Link"</td><td>null when no screens</td></tr>
+<tr><td><code>page_labels[]</code> / <code>components[]</code></td><td><code>fields.labels</code> / <code>fields.components[].name</code></td><td>QMetry page label / Module</td></tr>
+<tr><td><code>priority</code>, <code>epic</code></td><td><code>fields.priority.name</code>, <code>fields.parent</code></td><td>context only</td></tr>
+</table>
+<p>Custom field IDs differ between Jira sites: always resolve them through the <code>names</code> block of <code>expand=names</code>, never hard-code them.</p>
+</div></details>
+<details class="sub"><summary>Lessons on inputs from Phase 0 <span class="s">— why the agent must validate inputs first</span></summary><div class="body">
+<ul>
+<li>The first 6 stories (AUR-101…106) described pages that are not built. The agent must check that the story's page exists in the UI docs before writing cases, and stop with a question otherwise.</li>
+<li>Many requirement docs in the repository were out of date. Acceptance criteria are taken only from the "safe" list in <code>requirements-index.md</code> or checked against the page docs.</li>
+<li>Page docs describe the page <i>as built</i>; where it looks wrong they record an assumption (e.g. Login A1). Cases expect the intended behaviour and cite the assumption.</li>
+<li>Most pages show demo data; only 8 use live data (<code>pages-index.md</code>). Expected results on demo-data pages can change.</li>
+</ul>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 3 -->
+<details class="sec" id="s3">
+<summary><span class="t">3. Outputs</span><span class="s">Per story: test cases JSON, review report, QMetry Excel; per run: results.xlsx, summary, failure screenshots.</span></summary>
+<div class="body">
+<table>
+<tr><th>Output</th><th>Made by</th><th>Content</th><th>Phase 0 example</th></tr>
+<tr><td><code>&lt;story&gt;-testcases.json</code></td><td>Exporter</td><td>story key and title, date, note, page model, acceptance criteria, test cases (QMetry fields + <code>covers</code> + <code>ui_test_types</code>)</td><td><code>testcase-gen-agent/test-cases/AUR-201-testcases.json</code> … 205</td></tr>
+<tr><td><code>&lt;story&gt;-review.md</code></td><td>Exporter</td><td>Summary counts, page model, AC coverage, UI type coverage, case list, team decisions applied, review rounds, final rule-check result, open flags, not written, known-defect / needs-confirmation lists, run order notes</td><td><code>test-cases/AUR-20N-review.md</code></td></tr>
+<tr><td>QMetry Excel</td><td>Exporter</td><td>Sheet "Test Cases": title row, blank row, headers on row 3, one row per step (case fields on the first row only); sheet "Summary"; sheet "How to use"</td><td><code>test-cases/aurora-testcases.xlsx</code> (one workbook for all 5 stories)</td></tr>
+<tr><td><code>results.xlsx</code></td><td>Reporter</td><td>Sheet "Results": Test ID, Story, Summary, Labels, Priority, Result, Failed at step, Expected, Actual, Screenshot, Notes. Sheet "Summary": per story Passed, Failed, Failed (known defect), Failed (needs confirmation), Blocked, Skipped, Not finished, Total</td><td><code>testcase-gen-agent/test-results/results.xlsx</code></td></tr>
+<tr><td><code>results-summary.md</code></td><td>Reporter</td><td>Date, method, results per story, unexpected failures, expected failures, not run, safety and data notes, notes on how checks were done</td><td><code>test-results/results-summary.md</code></td></tr>
+<tr><td>Failure screenshots</td><td>Runner</td><td><code>&lt;TestID&gt;-step&lt;N&gt;.png</code>, emails blurred</td><td><code>test-results/screenshots/</code> (13 files)</td></tr>
+<tr><td>Questions file (new)</td><td>Question collector</td><td>Open questions for the team, each with source and affected cases</td><td>Phase 0: asked in rounds 1–3, not stored as a file</td></tr>
+<tr><td>Run trace (new)</td><td>LLM client</td><td>Prompts and responses per step, with secrets removed</td><td>None</td></tr>
+</table>
+<div class="note dec"><b>Decision to make:</b> <code>agent-idea.md</code> plans one Excel file per story (<code>&lt;story&gt;-testcases.xlsx</code>), while Phase 0 produced one combined <code>aurora-testcases.xlsx</code>. Pick one (or produce both).</div>
+<details class="sub"><summary>QMetry Excel columns <span class="s">— exact header order used in Phase 0</span></summary><div class="body">
+<p>Summary · Description · Priority · Status · Labels · Owner · Test Case Category · Estimated Time (In Minutes) · Module · Requirement ID · Step No. · Step Description · Input Data · Expected Outcome</p>
+<p>Status is always <code>New</code>; Owner is empty (the Testing Lead assigns it). Imported Excel cases are marked Manual by QMetry. Column names must be matched to the real QMetry project before the first import.</p>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 4 -->
+<details class="sec" id="s4">
+<summary><span class="t">4. End-to-end flow</span><span class="s">Architecture, Part A generation, Part B testing, Part C human loop — with diagrams.</span></summary>
+<div class="body">
+
+<details class="sub" open><summary>Overall architecture <span class="s">— inputs, the two pipelines, outputs, the person</span></summary><div class="body">
+<div class="legend"><span class="tag t-llm">LLM</span><span class="tag t-code">code</span><span class="tag t-person">person</span><span class="tag t-ok">output</span><span class="tag t-bad">safety</span></div>
+<div class="diagram">
+<svg viewBox="0 0 1100 670" role="img" aria-label="Overall architecture diagram">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker>
+<marker id="a1l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahl"/></marker></defs>
+<!-- inputs -->
+<rect class="grp" x="15" y="15" width="230" height="640" rx="10"/><text class="gt" x="30" y="38">INPUTS (files now)</text>
+<rect class="bx inp" x="30" y="52" width="200" height="62" rx="7"/><text class="ttl" x="42" y="73">Jira story JSON</text><text class="ln" x="42" y="91">file now, Jira API later</text><text class="ln" x="42" y="106">required</text>
+<rect class="bx inp" x="30" y="124" width="200" height="62" rx="7"/><text class="ttl" x="42" y="145">UI context pack</text><text class="ln" x="42" y="163">page docs, patterns, test data</text><text class="ln" x="42" y="178">+ screenshots</text>
+<rect class="bx inp" x="30" y="196" width="200" height="62" rx="7"/><text class="ttl" x="42" y="217">Figma</text><text class="ln" x="42" y="235">optional; none for AUR-201…205</text>
+<rect class="bx inp" x="30" y="268" width="200" height="62" rx="7"/><text class="ttl" x="42" y="289">Previous test cases</text><text class="ln" x="42" y="307">QMetry export, style examples</text>
+<rect class="bx inp" x="30" y="340" width="200" height="62" rx="7"/><text class="ttl" x="42" y="361">Playbook</text><text class="ln" x="42" y="379">14 UI types, patterns, rules</text>
+<rect class="bx inp" x="30" y="412" width="200" height="62" rx="7"/><text class="ttl" x="42" y="433">QMetry settings</text><text class="ln" x="42" y="451">labels, priorities, fields</text>
+<rect class="bx dec" x="30" y="484" width="200" height="62" rx="7"/><text class="ttl" x="42" y="505">Team decisions</text><text class="ln" x="42" y="523">decisions file (Part C)</text>
+<rect class="bx inp" x="30" y="556" width="200" height="62" rx="7"/><text class="ttl" x="42" y="577">.env (secrets)</text><text class="ln" x="42" y="595">LLM key, dev address, test user</text>
+<!-- Part A -->
+<rect class="grp" x="265" y="15" width="575" height="305" rx="10"/><text class="gt" x="280" y="38">PART A · GENERATION</text>
+<rect class="bx code" x="280" y="52" width="128" height="86" rx="7"/><text class="ttl" x="290" y="73">Story reader</text><text class="ln" x="290" y="92">in: Jira JSON</text><text class="ln" x="290" y="108">out: story input</text>
+<rect class="bx llm" x="418" y="52" width="128" height="86" rx="7"/><text class="ttl" x="428" y="73">Page model</text><text class="ln" x="428" y="92">in: story + UI docs</text><text class="ln" x="428" y="108">out: page model</text>
+<rect class="bx llm" x="556" y="52" width="128" height="86" rx="7"/><text class="ttl" x="566" y="73">UI mapper</text><text class="ln" x="566" y="92">in: model + OQs</text><text class="ln" x="566" y="108">out: assumptions,</text><text class="ln" x="566" y="123">questions</text>
+<rect class="bx llm" x="694" y="52" width="130" height="86" rx="7"/><text class="ttl" x="704" y="73">Planner</text><text class="ln" x="704" y="92">in: model + playbook</text><text class="ln" x="704" y="108">out: UI type plan,</text><text class="ln" x="704" y="123">cases per AC</text>
+<path class="ar" d="M408 95 H418" marker-end="url(#a1)"/><path class="ar" d="M546 95 H556" marker-end="url(#a1)"/><path class="ar" d="M684 95 H694" marker-end="url(#a1)"/>
+<path class="ar" d="M759 138 V160 H344 V196" marker-end="url(#a1)"/>
+<rect class="bx llm" x="280" y="196" width="128" height="86" rx="7"/><text class="ttl" x="290" y="217">Writer</text><text class="ln" x="290" y="236">in: plan + examples</text><text class="ln" x="290" y="252">out: test cases</text>
+<rect class="bx mix" x="440" y="196" width="180" height="86" rx="7"/><text class="ttl" x="450" y="217">Rule checker + Reviewer</text><text class="ln" x="450" y="236">in: cases, ACs, plan</text><text class="ln" x="450" y="252">out: issues, flags</text><text class="ln" x="450" y="268">max 2 rounds</text>
+<path class="ar" d="M408 228 H440" marker-end="url(#a1)"/><path class="ar loop" d="M440 258 H408" marker-end="url(#a1l)"/>
+<rect class="bx code" x="652" y="196" width="172" height="86" rx="7"/><text class="ttl" x="662" y="217">Exporter</text><text class="ln" x="662" y="236">in: checked cases, flags</text><text class="ln" x="662" y="252">out: JSON, review,</text><text class="ln" x="662" y="268">QMetry Excel</text>
+<path class="ar" d="M620 239 H652" marker-end="url(#a1)"/>
+<path class="ar" d="M245 180 H265" marker-end="url(#a1)"/>
+<!-- LLM client -->
+<rect class="bx llm" x="500" y="335" width="340" height="44" rx="7"/><text class="ttl" x="512" y="354">LLM client (provider set in config)</text><text class="ln" x="512" y="370">page model, mapper, planner, writer, reviewer, translator</text>
+<!-- Part B -->
+<rect class="grp" x="265" y="395" width="575" height="260" rx="10"/><text class="gt" x="280" y="418">PART B · TESTING</text>
+<path class="ar" d="M700 282 V305 H344 V432" marker-end="url(#a1)"/><text class="lbl" x="352" y="330">cases JSON</text>
+<rect class="bx code" x="280" y="432" width="128" height="96" rx="7"/><text class="ttl" x="290" y="453">Loader + filter</text><text class="ln" x="290" y="472">in: cases JSON</text><text class="ln" x="290" y="488">out: run list,</text><text class="ln" x="290" y="503">skip list</text>
+<rect class="bx mix" x="418" y="432" width="128" height="96" rx="7"/><text class="ttl" x="428" y="453">Step translator</text><text class="ln" x="428" y="472">in: steps + model</text><text class="ln" x="428" y="488">out: action script</text>
+<rect class="bx code" x="556" y="432" width="128" height="96" rx="7"/><text class="ttl" x="566" y="453">Test runner</text><text class="ln" x="566" y="472">in: scripts + .env</text><text class="ln" x="566" y="488">out: step results,</text><text class="ln" x="566" y="503">screenshots</text>
+<rect class="bx code" x="694" y="432" width="130" height="96" rx="7"/><text class="ttl" x="704" y="453">Reporter</text><text class="ln" x="704" y="472">in: results</text><text class="ln" x="704" y="488">out: results.xlsx,</text><text class="ln" x="704" y="503">summary</text>
+<path class="ar" d="M408 480 H418" marker-end="url(#a1)"/><path class="ar" d="M546 480 H556" marker-end="url(#a1)"/><path class="ar" d="M684 480 H694" marker-end="url(#a1)"/>
+<rect class="bx guard" x="418" y="550" width="266" height="40" rx="7"/><text class="ttl" x="430" y="568">Safety guard</text><text class="ln" x="430" y="583">never Approve · ≤4 wrong sign-ins · restore</text>
+<path class="ar" d="M620 550 V528" marker-end="url(#a1)"/>
+<rect class="bx inp" x="556" y="602" width="268" height="42" rx="7"/><text class="ttl" x="568" y="620">Dev environment</text><text class="ln" x="568" y="636">Playwright, Chromium, 1440 × 900</text>
+<path class="ar" d="M600 590 V602" marker-start="url(#a1)" marker-end="url(#a1)"/>
+<!-- outputs -->
+<rect class="grp" x="860" y="15" width="225" height="305" rx="10"/><text class="gt" x="875" y="38">OUTPUTS</text>
+<rect class="bx out" x="875" y="52" width="195" height="54" rx="7"/><text class="ttl" x="887" y="74">&lt;story&gt;-testcases.json</text><text class="ln" x="887" y="92">QMetry fields + coverage</text>
+<rect class="bx out" x="875" y="116" width="195" height="54" rx="7"/><text class="ttl" x="887" y="138">&lt;story&gt;-review.md</text><text class="ln" x="887" y="156">coverage, rounds, open flags</text>
+<rect class="bx out" x="875" y="180" width="195" height="54" rx="7"/><text class="ttl" x="887" y="202">QMetry Excel</text><text class="ln" x="887" y="220">import layout, 1 row per step</text>
+<path class="ar" d="M824 239 H875" marker-end="url(#a1)"/>
+<rect class="bx person" x="875" y="250" width="195" height="62" rx="7"/><text class="ttl" x="887" y="271">Testing Lead / team</text><text class="ln" x="887" y="289">reviews, answers questions,</text><text class="ln" x="887" y="304">imports Excel (status New)</text>
+<rect class="bx out" x="860" y="432" width="225" height="96" rx="7"/><text class="ttl" x="872" y="453">Run outputs</text><text class="ln" x="872" y="472">results.xlsx</text><text class="ln" x="872" y="488">results-summary.md</text><text class="ln" x="872" y="503">screenshots/&lt;ID&gt;-step&lt;N&gt;.png</text>
+<path class="ar" d="M824 480 H860" marker-end="url(#a1)"/>
+<text class="lbl" x="860" y="548">unexpected failures →</text><text class="lbl" x="860" y="564">questions (Part C)</text>
+</svg>
+</div>
+</div></details>
+
+<details class="sub"><summary>Part A — Generation <span class="s">— story → page model → mapping → plan → write → checks + reviewer (max 2 rounds) → export</span></summary><div class="body">
+<div class="diagram">
+<svg viewBox="0 0 1000 1010" role="img" aria-label="Part A generation flow">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker>
+<marker id="a2l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahl"/></marker></defs>
+<!-- main column x=200..720 -->
+<rect class="bx code" x="200" y="20" width="520" height="72" rx="8"/><text class="ttl" x="215" y="43">1. Story reader  ·  code</text><text class="ln" x="215" y="62">in: raw Jira JSON (file now, API later)</text><text class="ln" x="215" y="79">out: story input (schema-valid): key, story, AC1…ACn, OQ1…, labels, components</text>
+<rect class="bx llm" x="200" y="120" width="520" height="72" rx="8"/><text class="ttl" x="215" y="143">2. Page model builder  ·  LLM + schema check</text><text class="ln" x="215" y="162">in: story input + page doc + ui-patterns + test-data (+ screenshots)</text><text class="ln" x="215" y="179">out: page model JSON: path, fields + rules, actions, exact messages, other elements</text>
+<rect class="bx llm" x="200" y="220" width="520" height="72" rx="8"/><text class="ttl" x="215" y="243">3. UI mapper  ·  LLM + name check</text><text class="ln" x="215" y="262">in: page model + story open questions + page-doc assumptions + team decisions</text><text class="ln" x="215" y="279">out: on-screen name map, assumptions list, questions for the team</text>
+<rect class="bx llm" x="200" y="320" width="520" height="72" rx="8"/><text class="ttl" x="215" y="343">4. Planner  ·  LLM + rule check</text><text class="ln" x="215" y="362">in: page model + assumptions + playbook 4.1–4.3 + decisions</text><text class="ln" x="215" y="379">out: 13 UI types (applies, why) + case outline, ≥1 case per AC</text>
+<rect class="bx llm" x="200" y="420" width="520" height="72" rx="8"/><text class="ttl" x="215" y="443">5. Writer (generator)  ·  LLM</text><text class="ln" x="215" y="462">in: plan + page model + test data + 2–3 similar previous cases + QMetry lists</text><text class="ln" x="215" y="479">out: test cases JSON (stable IDs, labels, covers, ui_types, steps)</text>
+<rect class="bx code" x="200" y="520" width="520" height="72" rx="8"/><text class="ttl" x="215" y="543">6a. Rule checker  ·  code (port of build.py check)</text><text class="ln" x="215" y="562">in: cases + ACs + UI type plan</text><text class="ln" x="215" y="579">out: issues list (coverage, vague words, labels vs notes, credentials, …)</text>
+<rect class="bx llm" x="200" y="620" width="520" height="72" rx="8"/><text class="ttl" x="215" y="643">6b. Reviewer  ·  LLM, separate call (LLM-as-judge)</text><text class="ln" x="215" y="662">in: cases + ACs + plan + quality and priority rules + in/out-of-scope types</text><text class="ln" x="215" y="679">out: ac_coverage, ui_type_coverage, flags, quality_issues</text>
+<rect class="bx code" x="200" y="740" width="520" height="72" rx="8"/><text class="ttl" x="215" y="763">7. Exporter  ·  code (port of write_json / write_review / write_xlsx)</text><text class="ln" x="215" y="782">in: checked cases + open flags + not-written list + decisions applied</text><text class="ln" x="215" y="799">out: &lt;story&gt;-testcases.json · &lt;story&gt;-review.md · QMetry Excel</text>
+<rect class="bx person" x="200" y="850" width="520" height="62" rx="8"/><text class="ttl" x="215" y="873">8. Person: Testing Lead</text><text class="ln" x="215" y="892">reads the review report, decides open flags, imports the Excel into QMetry (status New)</text>
+<!-- arrows main -->
+<path class="ar" d="M460 92 V120" marker-end="url(#a2)"/><path class="ar" d="M460 192 V220" marker-end="url(#a2)"/><path class="ar" d="M460 292 V320" marker-end="url(#a2)"/><path class="ar" d="M460 392 V420" marker-end="url(#a2)"/><path class="ar" d="M460 492 V520" marker-end="url(#a2)"/><path class="ar" d="M460 592 V620" marker-end="url(#a2)"/>
+<path class="ar" d="M460 692 V740" marker-end="url(#a2)"/><text class="lbl" x="470" y="720">no issues and no flags, or round 2 done → leftovers become open flags</text>
+<path class="ar" d="M460 812 V850" marker-end="url(#a2)"/>
+<!-- loop -->
+<path class="ar loop" d="M200 656 H130 V456 H200" marker-end="url(#a2l)"/>
+<text class="lbl" x="20" y="540" style="fill:var(--llm)">issues or flags →</text><text class="lbl" x="20" y="556" style="fill:var(--llm)">writer fixes them</text><text class="lbl" x="20" y="572" style="fill:var(--llm)">(max 2 rounds)</text>
+<!-- questions out -->
+<rect class="bx dec" x="20" y="226" width="150" height="60" rx="8"/><text class="ttl" x="30" y="248">Questions</text><text class="ln" x="30" y="266">→ Part C (team)</text>
+<path class="ar" d="M200 256 H170" marker-end="url(#a2)"/>
+<!-- inputs right x=760 -->
+<rect class="bx inp" x="760" y="26" width="220" height="60" rx="8"/><text class="ttl" x="772" y="48">Jira story JSON</text><text class="ln" x="772" y="66">aurora-jira-stories-real.json</text>
+<rect class="bx inp" x="760" y="126" width="220" height="60" rx="8"/><text class="ttl" x="772" y="148">UI context pack</text><text class="ln" x="772" y="166">pages/*.md, screenshots, Figma</text>
+<rect class="bx dec" x="760" y="226" width="220" height="60" rx="8"/><text class="ttl" x="772" y="248">Team decisions</text><text class="ln" x="772" y="266">decisions file + story OQs</text>
+<rect class="bx inp" x="760" y="326" width="220" height="60" rx="8"/><text class="ttl" x="772" y="348">Playbook</text><text class="ln" x="772" y="366">types, field + page patterns</text>
+<rect class="bx inp" x="760" y="426" width="220" height="60" rx="8"/><text class="ttl" x="772" y="448">Previous cases + test data</text><text class="ln" x="772" y="466">style examples, exact values</text>
+<rect class="bx inp" x="760" y="526" width="220" height="60" rx="8"/><text class="ttl" x="772" y="548">Rule list</text><text class="ln" x="772" y="566">build.py checks, banned words</text>
+<rect class="bx inp" x="760" y="626" width="220" height="60" rx="8"/><text class="ttl" x="772" y="648">Quality + priority rules</text><text class="ln" x="772" y="666">playbook 4.4, 4.5, scope list</text>
+<rect class="bx inp" x="760" y="746" width="220" height="60" rx="8"/><text class="ttl" x="772" y="768">QMetry settings</text><text class="ln" x="772" y="786">import template, labels</text>
+<path class="ar" d="M760 56 H720" marker-end="url(#a2)"/><path class="ar" d="M760 156 H720" marker-end="url(#a2)"/><path class="ar" d="M760 256 H720" marker-end="url(#a2)"/><path class="ar" d="M760 356 H720" marker-end="url(#a2)"/><path class="ar" d="M760 456 H720" marker-end="url(#a2)"/><path class="ar" d="M760 556 H720" marker-end="url(#a2)"/><path class="ar" d="M760 656 H720" marker-end="url(#a2)"/><path class="ar" d="M760 776 H720" marker-end="url(#a2)"/>
+<text class="lbl" x="200" y="945">Every LLM output is validated against a JSON schema before it is used; a schema failure is retried (count set in config), then the run stops with an error.</text>
+<text class="lbl" x="200" y="965">The page model, UI type plan and assumptions are copied into the JSON and the review report, as in Phase 0.</text>
+</svg>
+</div>
+<details class="sub"><summary>Step-by-step table <span class="s">— what each step does, and its Phase 0 equivalent</span></summary><div class="body">
+<table>
+<tr><th>#</th><th>Step</th><th>What happens</th><th>Stops / asks when</th><th>Phase 0</th></tr>
+<tr><td>1</td><td>Read story</td><td>Map raw fields by name; split description into story sentence + notes; numbered lines → AC / OQ; validate against <code>story-input.schema.json</code></td><td>No ACs; story sentence missing; page label not known</td><td>Claude Code by hand; ACs in <code>ACS</code> of <code>s20N.py</code></td></tr>
+<tr><td>2</td><td>Page model</td><td>Pick page doc by page label; extract fields (type, required, min/max/length, rules), actions (busy, success, disabled_until, keyboard), exact messages, other elements, path</td><td>No page doc for the page → stop, or continue in "assumptions only" mode <span class="tag t-dec">decision</span></td><td><code>PAGE_MODEL</code> in <code>s20N.py</code></td></tr>
+<tr><td>3</td><td>Map UI + assumptions</td><td>Fix exact on-screen names; list every guess as an assumption (e.g. "Login A1", "SP A1"); apply team decisions; produce questions for anything the expected result depends on</td><td>Expected result depends on an unanswered question → case gets <code>needs-confirmation</code> or the point becomes an open flag</td><td>Assumptions in each case's Description; <code>DECISIONS</code>; <code>assumptions.md</code></td></tr>
+<tr><td>4</td><td>Plan</td><td>For each of the 13 flagged UI types (Usability is a checklist): applies / not, with a reason ("Covered by …" allowed); ≥1 case per AC; add field-pattern and page-pattern cases; no cap</td><td>—</td><td><code>UI_TYPES</code> in <code>s20N.py</code></td></tr>
+<tr><td>5</td><td>Write</td><td>Write cases in the test-case schema; description parts (Test ID, Goal, Preconditions, Acceptance criteria covered, Assumptions, Notes); Status New; Owner empty; ~1 min per step; shared steps reused; cleanup steps for every case that saves</td><td>—</td><td><code>tc()</code> + shared steps in <code>common.py</code>; <code>CASES</code></td></tr>
+<tr><td>6</td><td>Check + review</td><td>Rule checker (code) then reviewer (LLM). Combined findings go back to the writer. Max 2 rounds. Leftovers → open flags</td><td>Round 2 still has findings</td><td><code>check()</code> + Claude Code reviewer read; "Review rounds" in reports</td></tr>
+<tr><td>7</td><td>Export</td><td>JSON, review report, Excel. Exit code 0 = OK, 1 = issues left (as <code>build.py</code>)</td><td>—</td><td><code>write_json/write_review/write_xlsx</code></td></tr>
+</table>
+</div></details>
+</div></details>
+
+<details class="sub"><summary>Part B — Testing <span class="s">— load → filter → translate → run with safety rules → record → clean up and verify → report</span></summary><div class="body">
+<div class="diagram">
+<svg viewBox="0 0 1000 990" role="img" aria-label="Part B testing flow">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker>
+<marker id="a3l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahl"/></marker>
+<marker id="a3r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahr"/></marker></defs>
+<rect class="bx code" x="200" y="20" width="520" height="72" rx="8"/><text class="ttl" x="215" y="43">1. Case loader  ·  code</text><text class="ln" x="215" y="62">in: &lt;story&gt;-testcases.json (one or more stories)</text><text class="ln" x="215" y="79">out: case list with labels, covers, steps</text>
+<rect class="bx code" x="200" y="120" width="520" height="72" rx="8"/><text class="ttl" x="215" y="143">2. Filter + order  ·  code</text><text class="ln" x="215" y="162">in: case list + labels + safety rules</text><text class="ln" x="215" y="179">out: run list; skip list (blocked, not-repeatable, breaks a rule); run-last at the end</text>
+<rect class="bx mix" x="200" y="220" width="520" height="72" rx="8"/><text class="ttl" x="215" y="243">3. Step translator  ·  LLM + validator</text><text class="ln" x="215" y="262">in: case steps + page model + allowed action list</text><text class="ln" x="215" y="279">out: action script per case (cached; no Approve action can pass the validator)</text>
+<rect class="bx code" x="200" y="320" width="520" height="72" rx="8"/><text class="ttl" x="215" y="343">4. Data snapshot  ·  code</text><text class="ln" x="215" y="362">in: Plan and Flex window rows (before any case that saves)</text><text class="ln" x="215" y="379">out: snapshot file for the final compare</text>
+<rect class="bx code" x="200" y="420" width="520" height="72" rx="8"/><text class="ttl" x="215" y="443">5. Test runner  ·  code (Playwright, Chromium, 1440 × 900)</text><text class="ln" x="215" y="462">in: action script + credentials from .env (never printed)</text><text class="ln" x="215" y="479">out: per-step pass/fail, failing step, actual text, screenshot (emails blurred)</text>
+<rect class="bx code" x="200" y="520" width="520" height="72" rx="8"/><text class="ttl" x="215" y="543">6. Cleanup + restore check  ·  code</text><text class="ln" x="215" y="562">in: values noted before the case</text><text class="ln" x="215" y="579">out: values put back, saved, checked after reload; sign-in counter cleared — else STOP</text>
+<rect class="bx code" x="200" y="620" width="520" height="72" rx="8"/><text class="ttl" x="215" y="643">7. Result recorder  ·  code</text><text class="ln" x="215" y="662">in: step results + labels</text><text class="ln" x="215" y="679">out: Pass · Fail · Failed (known defect) · Failed (needs confirmation) · Blocked · Skipped</text>
+<rect class="bx dec" x="200" y="720" width="520" height="72" rx="8"/><text class="ttl" x="215" y="743">8. Failure recheck  ·  code + person  (policy = decision to make)</text><text class="ln" x="215" y="762">in: unexpected failures</text><text class="ln" x="215" y="779">out: script-side false failures fixed and re-run; real ones kept (Phase 0 had 6 false ones)</text>
+<rect class="bx code" x="200" y="820" width="520" height="72" rx="8"/><text class="ttl" x="215" y="843">9. Final data compare + Reporter  ·  code</text><text class="ln" x="215" y="862">in: snapshot vs rows now; all results</text><text class="ln" x="215" y="879">out: results.xlsx, results-summary.md, screenshots/; data differences listed</text>
+<path class="ar" d="M460 92 V120" marker-end="url(#a3)"/><path class="ar" d="M460 192 V220" marker-end="url(#a3)"/><path class="ar" d="M460 292 V320" marker-end="url(#a3)"/><path class="ar" d="M460 392 V420" marker-end="url(#a3)"/><path class="ar" d="M460 492 V520" marker-end="url(#a3)"/><path class="ar" d="M460 592 V620" marker-end="url(#a3)"/><path class="ar" d="M460 692 V720" marker-end="url(#a3)"/><path class="ar" d="M460 792 V820" marker-end="url(#a3)"/>
+<!-- next case loop -->
+<path class="ar loop" d="M200 656 H130 V456 H200" marker-end="url(#a3l)"/>
+<text class="lbl" x="20" y="545" style="fill:var(--llm)">next case in</text><text class="lbl" x="20" y="561" style="fill:var(--llm)">the run list</text>
+<!-- guard -->
+<rect class="bx guard" x="760" y="120" width="220" height="272" rx="8"/><text class="ttl" x="774" y="145">Safety guard (always on)</text>
+<text class="ln" x="774" y="170">• Never Approve: blocked in the</text><text class="ln" x="774" y="186">  validator, on the page (click)</text><text class="ln" x="774" y="202">  and on the network (request)</text>
+<text class="ln" x="774" y="224">• ≤ 4 wrong sign-ins in a row,</text><text class="ln" x="774" y="240">  then one correct sign-in</text>
+<text class="ln" x="774" y="262">• Restore every saved value;</text><text class="ln" x="774" y="278">  stop the run if it fails</text>
+<text class="ln" x="774" y="300">• Ignore ticks only where a case</text><text class="ln" x="774" y="316">  says so</text>
+<text class="ln" x="774" y="338">• Credentials only from .env;</text><text class="ln" x="774" y="354">  never logged; emails blurred</text>
+<text class="ln" x="774" y="376">• Dev environment only</text>
+<path class="ar red" d="M760 156 H720" marker-end="url(#a3r)"/><path class="ar red" d="M760 256 H720" marker-end="url(#a3r)"/><path class="ar red" d="M870 392 V456 H720" marker-end="url(#a3r)"/>
+<rect class="bx inp" x="760" y="520" width="220" height="72" rx="8"/><text class="ttl" x="774" y="543">Dev environment</text><text class="ln" x="774" y="562">address from .env</text><text class="ln" x="774" y="579">real data can change</text>
+<path class="ar" d="M800 520 V480 H720" marker-end="url(#a3)"/><path class="ar" d="M720 556 H760" marker-start="url(#a3)" marker-end="url(#a3)"/>
+<rect class="bx out" x="760" y="820" width="220" height="72" rx="8"/><text class="ttl" x="774" y="843">Run outputs</text><text class="ln" x="774" y="862">results.xlsx · summary.md</text><text class="ln" x="774" y="879">screenshots/&lt;ID&gt;-step&lt;N&gt;.png</text>
+<path class="ar" d="M720 856 H760" marker-end="url(#a3)"/>
+<rect class="bx dec" x="20" y="720" width="150" height="72" rx="8"/><text class="ttl" x="30" y="743">Questions</text><text class="ln" x="30" y="762">unexpected failures</text><text class="ln" x="30" y="779">→ Part C</text>
+<path class="ar" d="M200 756 H170" marker-end="url(#a3)"/>
+<text class="lbl" x="200" y="925">Skip reasons are recorded per case (e.g. "blocked: data missing", "not-repeatable: Approve", "needs 5 wrong sign-ins; limit is 4").</text>
+<text class="lbl" x="200" y="945">A case step that would click Approve is not run; earlier steps still run (as AUR-205-TC02 in Phase 0).</text>
+</svg>
+</div>
+<details class="sub"><summary>How Phase 0 classified results <span class="s">— rules the recorder must reproduce</span></summary><div class="body">
+<table>
+<tr><th>Result</th><th>Rule</th><th>Phase 0 count</th></tr>
+<tr><td><span class="tag t-ok">Pass</span></td><td>Every run step's expected outcome seen</td><td>61</td></tr>
+<tr><td><span class="tag t-bad">Fail</span></td><td>A step fails and the case has no known-defect / needs-confirmation label (or the failure differs from the known defect, as AUR-201-TC10)</td><td>2</td></tr>
+<tr><td><span class="tag t-warn">Failed (known defect)</span></td><td>Case labelled <code>known-defect</code> fails in the way its note describes</td><td>10</td></tr>
+<tr><td><span class="tag t-warn">Failed (needs confirmation)</span></td><td>Case labelled <code>needs-confirmation</code> fails; not a confirmed defect</td><td>1</td></tr>
+<tr><td><span class="tag t-gray">Blocked</span></td><td>Case labelled <code>blocked</code>; data missing in dev</td><td>3</td></tr>
+<tr><td><span class="tag t-gray">Skipped</span></td><td><code>not-repeatable</code> (Approve) or breaks a run rule (AUR-201-TC29: 5 wrong sign-ins)</td><td>6</td></tr>
+<tr><td><span class="tag t-gray">Not finished</span></td><td>Column exists in results.xlsx Summary; meaning not described further — <span class="tag t-gray">Not recorded</span></td><td>0</td></tr>
+</table>
+<p>How the recorder decides that a known-defect failure is "the known one" and not a different one (TC10 case) is a <span class="tag t-dec">Decision to make</span> — e.g. the label note states the expected wrong text ("Login failed") and the runner compares the actual text with it.</p>
+</div></details>
+</div></details>
+
+<details class="sub"><summary>Part C — The human loop <span class="s">— open questions to the team, answers stored as decisions, regenerate</span></summary><div class="body">
+<div class="diagram">
+<svg viewBox="0 0 1000 520" role="img" aria-label="Part C human loop">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker></defs>
+<rect class="grp" x="10" y="15" width="250" height="400" rx="10"/><text class="gt" x="24" y="38">QUESTION SOURCES</text>
+<rect class="bx inp" x="25" y="52" width="220" height="64" rx="8"/><text class="ttl" x="37" y="74">Story open questions</text><text class="ln" x="37" y="92">OQ1… from the Jira field</text>
+<rect class="bx llm" x="25" y="136" width="220" height="64" rx="8"/><text class="ttl" x="37" y="158">UI mapper</text><text class="ln" x="37" y="176">assumptions the result depends on</text>
+<rect class="bx llm" x="25" y="220" width="220" height="64" rx="8"/><text class="ttl" x="37" y="242">Reviewer</text><text class="ln" x="37" y="260">open flags after round 2</text>
+<rect class="bx code" x="25" y="304" width="220" height="64" rx="8"/><text class="ttl" x="37" y="326">Test run</text><text class="ln" x="37" y="344">unexpected failures</text>
+<path class="ar" d="M260 215 H300" marker-end="url(#a4)"/>
+<rect class="bx code" x="300" y="160" width="200" height="110" rx="8"/><text class="ttl" x="312" y="183">Question collector</text><text class="ln" x="312" y="203">in: all sources</text><text class="ln" x="312" y="220">out: questions file: id, text,</text><text class="ln" x="312" y="236">source, cases affected,</text><text class="ln" x="312" y="252">default label meanwhile</text>
+<path class="ar" d="M500 215 H540" marker-end="url(#a4)"/>
+<rect class="bx person" x="540" y="160" width="190" height="110" rx="8"/><text class="ttl" x="552" y="183">Team / Testing Lead</text><text class="ln" x="552" y="203">answers each question</text><text class="ln" x="552" y="220">(or decides it as case</text><text class="ln" x="552" y="236">author, as round 3)</text>
+<path class="ar" d="M730 215 H770" marker-end="url(#a4)"/>
+<rect class="bx code" x="770" y="160" width="215" height="110" rx="8"/><text class="ttl" x="782" y="183">Decision recorder</text><text class="ln" x="782" y="203">out: decision entry: number,</text><text class="ln" x="782" y="220">date, decided, why, cases</text><text class="ln" x="782" y="236">affected, what would change it</text>
+<path class="ar" d="M877 270 V320" marker-end="url(#a4)"/>
+<rect class="bx llm" x="770" y="320" width="215" height="90" rx="8"/><text class="ttl" x="782" y="343">Regenerate (Part A)</text><text class="ln" x="782" y="362">only stories whose cases</text><text class="ln" x="782" y="378">are affected; decisions in prompt</text>
+<path class="ar" d="M770 365 H730" marker-end="url(#a4)"/>
+<rect class="bx code" x="540" y="320" width="190" height="90" rx="8"/><text class="ttl" x="552" y="343">Diff vs last version</text><text class="ln" x="552" y="362">keep test IDs stable;</text><text class="ln" x="552" y="378">label changes listed</text>
+<path class="ar" d="M540 365 H500" marker-end="url(#a4)"/>
+<rect class="bx out" x="300" y="320" width="200" height="90" rx="8"/><text class="ttl" x="312" y="343">Updated outputs</text><text class="ln" x="312" y="362">JSON, review (decisions</text><text class="ln" x="312" y="378">applied), Excel, change list</text>
+<path class="ar" d="M400 410 V450 H635 V410" marker-end="url(#a4)"/><text class="lbl" x="420" y="468">person reviews the change list before import</text>
+<text class="lbl" x="20" y="500">While a question is open: case keeps the intended result and gets needs-confirmation, blocked, or the point stays an open flag. The agent never answers its own questions.</text>
+</svg>
+</div>
+<details class="sub"><summary>Phase 0 precedent <span class="s">— how the three rounds changed the cases</span></summary><div class="body">
+<table>
+<tr><th>Round</th><th>Asked / found</th><th>Effect on cases</th></tr>
+<tr><td>Start</td><td>Old stories (AUR-101…106) did not match built pages</td><td>5 new stories written from the UI docs, each AC traced to the requirements index</td></tr>
+<tr><td>1</td><td>Dev data, unsaved edits, partial save, limits, success messages, quantity 0, currency</td><td>Decisions 4–9</td></tr>
+<tr><td>2</td><td>Login message (API check), lockout, SSO, amount format, Home card</td><td>Decisions 1–3, 10; login cases labelled known-defect</td></tr>
+<tr><td>3</td><td>Decided by the case author (<code>assumptions.md</code>)</td><td>TC30 removed; TC18/TC20 known-defect; TC11 removed; 3 cases blocked; TC17 needs-confirmation</td></tr>
+</table>
+<p>The decision entry format proposed for the agent is the one used in <code>assumptions.md</code>: Date · Decided · Why · Test cases affected (removed / changed / labelled) · What would change it.</p>
+<p>The channel the questions go through (file, Jira comment, chat) is <span class="tag t-gray">Not recorded</span> — <span class="tag t-dec">Decision to make</span>.</p>
+</div></details>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 5 -->
+<details class="sec" id="s5">
+<summary><span class="t">5. Components</span><span class="s">One card per component: purpose, input, output, LLM or code, what it replaces.</span></summary>
+<div class="body">
+<div class="cards">
+<div class="card"><h4>Story reader <span class="tag t-code">code</span></h4><div class="kv">
+<b>Purpose</b><span>Turn raw Jira JSON into the story input shape and validate it</span>
+<b>Input</b><span>Jira search response (file) — later the Jira API</span>
+<b>Output</b><span>Story input JSON (schema-valid)</span>
+<b>Replaces</b><span>Hand cleaning by Claude Code; <code>ACS</code> dicts in <code>s20N.py</code>; mapping in <code>jira-story-input-format.md</code></span></div></div>
+
+<div class="card"><h4>Page model builder <span class="tag t-llm">LLM</span></h4><div class="kv">
+<b>Purpose</b><span>Describe the page as built: path, fields + rules, actions, exact messages, other elements</span>
+<b>Input</b><span>Story input, page doc, <code>ui-patterns.md</code>, <code>test-data.md</code>, screenshots (optional)</span>
+<b>Output</b><span>Page model JSON</span>
+<b>Replaces</b><span><code>PAGE_MODEL</code> in <code>s201.py…s205.py</code> (Phase 0 step 2)</span></div></div>
+
+<div class="card"><h4>UI mapper <span class="tag t-llm">LLM</span> <span class="tag t-code">code</span></h4><div class="kv">
+<b>Purpose</b><span>Fix on-screen names; list assumptions; apply decisions; raise questions</span>
+<b>Input</b><span>Page model, story OQs, page-doc assumptions, decisions file</span>
+<b>Output</b><span>Name map, assumptions list, questions list</span>
+<b>Replaces</b><span>Phase 0 step 3; "Assumptions:" lines; <code>DECISIONS</code>; <code>assumptions.md</code></span></div></div>
+
+<div class="card"><h4>Planner <span class="tag t-llm">LLM</span></h4><div class="kv">
+<b>Purpose</b><span>Decide which UI types apply and why; outline cases (≥1 per AC + pattern cases)</span>
+<b>Input</b><span>Page model, assumptions, playbook 4.1–4.3, decisions</span>
+<b>Output</b><span>UI type plan + case outline</span>
+<b>Replaces</b><span><code>UI_TYPES</code> in <code>s20N.py</code> (Phase 0 step 4)</span></div></div>
+
+<div class="card"><h4>Writer (generator) <span class="tag t-llm">LLM</span></h4><div class="kv">
+<b>Purpose</b><span>Write full cases; fix rule-checker and reviewer findings</span>
+<b>Input</b><span>Plan, page model, test data, 2–3 similar previous cases, QMetry lists, shared steps, findings (rounds 2–3)</span>
+<b>Output</b><span>Test cases JSON</span>
+<b>Replaces</b><span><code>tc()</code> and shared steps in <code>common.py</code>; <code>CASES</code> in <code>s20N.py</code></span></div></div>
+
+<div class="card"><h4>Rule checker <span class="tag t-code">code</span></h4><div class="kv">
+<b>Purpose</b><span>Deterministic checks on every case (section 8)</span>
+<b>Input</b><span>Cases, ACs, UI type plan, QMetry settings</span>
+<b>Output</b><span>Issues list (kind, case, detail)</span>
+<b>Replaces</b><span><code>check()</code> in <code>build.py</code> + <code>QUALITY_BANNED</code></span></div></div>
+
+<div class="card"><h4>Reviewer <span class="tag t-llm">LLM</span></h4><div class="kv">
+<b>Purpose</b><span>LLM-as-judge: AC coverage, missing in-scope UI types, quality rules — separate from the writer</span>
+<b>Input</b><span>Cases, ACs, plan, quality + priority rules, scope list</span>
+<b>Output</b><span>Review result JSON (coverage, flags, quality issues)</span>
+<b>Replaces</b><span>Claude Code's reviewer read (Phase 0 step 6)</span></div></div>
+
+<div class="card"><h4>Exporter <span class="tag t-code">code</span></h4><div class="kv">
+<b>Purpose</b><span>Write JSON, review report and QMetry Excel</span>
+<b>Input</b><span>Checked cases, open flags, not-written list, review rounds, decisions applied</span>
+<b>Output</b><span><code>&lt;story&gt;-testcases.json</code>, <code>&lt;story&gt;-review.md</code>, Excel</span>
+<b>Replaces</b><span><code>write_json()</code>, <code>write_review()</code>, <code>write_xlsx()</code> in <code>build.py</code></span></div></div>
+
+<div class="card"><h4>Step-to-Playwright translator <span class="tag t-llm">LLM</span> <span class="tag t-code">code</span></h4><div class="kv">
+<b>Purpose</b><span>Turn plain-language steps and expected outcomes into a small action script; a validator allows only known actions</span>
+<b>Input</b><span>Case steps, page model, allowed action list, shared-step library</span>
+<b>Output</b><span>Action script per case (stored, re-used until the case changes)</span>
+<b>Replaces</b><span>Per-case Playwright code written by hand in a temporary script (not kept)</span></div></div>
+
+<div class="card"><h4>Test runner <span class="tag t-code">code</span></h4><div class="kv">
+<b>Purpose</b><span>Execute action scripts on the dev environment with the safety guard; clean up and verify restore</span>
+<b>Input</b><span>Run list, action scripts, <code>.env</code> settings</span>
+<b>Output</b><span>Per-case result, failing step, actual text, screenshots, snapshot compare</span>
+<b>Replaces</b><span>Temporary Playwright script of 3 Dec 2026 (location not recorded)</span></div></div>
+
+<div class="card"><h4>Reporter <span class="tag t-code">code</span></h4><div class="kv">
+<b>Purpose</b><span>Write results.xlsx (Results + Summary) and results-summary.md</span>
+<b>Input</b><span>All case results, skip reasons, safety log, data compare</span>
+<b>Output</b><span><code>results.xlsx</code>, <code>results-summary.md</code></span>
+<b>Replaces</b><span>Hand-written summary + temporary script output</span></div></div>
+</div>
+
+<details class="sub"><summary>Supporting pieces <span class="s">— shared modules every component uses</span></summary><div class="body">
+<table>
+<tr><th>Piece</th><th>Type</th><th>Job</th></tr>
+<tr><td>Config loader</td><td><span class="tag t-code">code</span></td><td>Reads the config file and <code>.env</code>; exposes paths, LLM settings, run limits</td></tr>
+<tr><td>Knowledge loader</td><td><span class="tag t-code">code</span></td><td>Loads playbook files, page docs by page label, QMetry settings, decisions, previous cases</td></tr>
+<tr><td>Example picker</td><td><span class="tag t-code">code</span></td><td>Chooses 2–3 previous cases by same page type or same test type (method: <span class="tag t-dec">decision</span>)</td></tr>
+<tr><td>LLM client</td><td><span class="tag t-code">code</span></td><td>One interface over the configured provider: JSON output, schema validation, retries, trace with secrets removed</td></tr>
+<tr><td>Question collector / Decision recorder</td><td><span class="tag t-code">code</span></td><td>Part C files</td></tr>
+<tr><td>Gold comparer</td><td><span class="tag t-code">code</span> <span class="tag t-llm">LLM</span></td><td>Compares agent output with the 83 Phase 0 cases (section 10)</td></tr>
+</table>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 6 -->
+<details class="sec" id="s6">
+<summary><span class="t">6. Data formats</span><span class="s">Story input, page model, test case, review result, run result — short JSON with field meanings.</span></summary>
+<div class="body">
+
+<details class="sub"><summary>Story input <span class="s">— from story-input.schema.json (AUR-201, shortened)</span></summary><div class="body">
+<pre><code>{
+  "key": "AUR-201",
+  "product": "Aurora",
+  "summary": "Sign in to Aurora with email and password",
+  "story": {"as_a": "user with an account created by my workspace admin",
+            "i_want": "to sign in with my email and password",
+            "so_that": "I can use Aurora and get back to the page I wanted"},
+  "notes": "Page: Sign in (opens automatically when the user is not signed in). …",
+  "acceptance_criteria": [{"id": "AC1", "text": "A user who is not signed in … [RI-Login-1]"}, …],
+  "figma": null,
+  "open_questions": [{"id": "OQ1", "text": "…", "source_assumption": "Login A1", "possible_defect": true}],
+  "page_labels": ["login"], "components": ["Authentication"],
+  "priority": "High", "epic": "AUR-200 Access to Aurora"
+}</code></pre>
+<table><tr><th>Field</th><th>Meaning</th></tr>
+<tr><td>key, product, summary, story, acceptance_criteria</td><td>Required</td></tr>
+<tr><td>open_questions</td><td>Points the expected result depends on; cases that touch one cite it and do not guess</td></tr>
+<tr><td>page_labels / components</td><td>QMetry page label / Module</td></tr>
+<tr><td>figma</td><td>Optional; when present → Visual / layout cases</td></tr></table>
+</div></details>
+
+<details class="sub"><summary>Page model <span class="s">— Phase 0 PAGE_MODEL shape (AUR-204, shortened)</span></summary><div class="body">
+<pre><code>{
+  "story": "AUR-204",
+  "page": "Supply Protection (recommendations table)",
+  "path": "Left menu &gt; Plan &gt; Supply Protection",
+  "fields": [
+    {"name": "Override", "type": "number", "required": false, "min": 0, "max": null,
+     "whole_number": true, "rules": "decimals cut; negative refused on Save; …",
+     "error": "Failed to save X of Y change(s): &lt;SKU names&gt;"},
+    {"name": "Reason", "type": "text", "max_length": 500, "placeholder": "reason (optional)"}
+  ],
+  "actions": [{"name": "Save (N)", "disabled_until": "at least one changed row",
+               "busy": "Saving…", "success": "no message; table reloads"}],
+  "messages": ["…"],
+  "other_elements": ["Red error box under the control bar"],
+  "figma": []
+}</code></pre>
+<table><tr><th>Field</th><th>Meaning</th></tr>
+<tr><td>path</td><td>How a user reaches the page (menu path or address placeholder)</td></tr>
+<tr><td>fields[]</td><td>Name as on screen, type, required, limits (min, max, max_length, whole_number), rules, error text</td></tr>
+<tr><td>actions[]</td><td>Button / control, busy text, success state, disabled_until, keyboard shortcut</td></tr>
+<tr><td>messages[]</td><td>Exact texts the user can see (AUR-201 model has it; AUR-204 puts errors on fields) — make it one consistent field in the schema</td></tr>
+<tr><td>other_elements[]</td><td>Panels, boxes, tables referred to by cases</td></tr></table>
+</div></details>
+
+<details class="sub"><summary>Test case <span class="s">— the JSON written per case (AUR-204-TC05, shortened)</span></summary><div class="body">
+<pre><code>{
+  "id": "AUR-204-TC05",
+  "summary": "Save an Override with a Reason; the Override is kept after reload",
+  "description": "Test ID: AUR-204-TC05\nGoal: …\nPreconditions: Signed in as TEST_USER …\nAcceptance criteria covered: AC1, AC2, AC4\nAssumptions: …\nNotes: Cleanup steps put the original values back …",
+  "priority": "Critical",
+  "labels": ["supply-protection", "functional", "positive"],
+  "status": "New", "owner": "",
+  "category": "Functional", "estimated_minutes": 9,
+  "module": "Supply Protection", "requirement_id": "AUR-204",
+  "covers": ["AC1", "AC2", "AC4"],
+  "ui_test_types": ["Functional (UI behaviour)"],
+  "steps": [
+    {"step_no": 3, "step_description": "Click in row A's OVERRIDE box, select the whole number (Ctrl+A) and type the new value.",
+     "input_data": "150",
+     "expected_outcome": "The box shows 150. The button reads \"Save (1)\" and the \"reason (optional)\" box appears."}
+  ]
+}</code></pre>
+<table><tr><th>Field</th><th>Meaning</th></tr>
+<tr><td>id</td><td><code>&lt;story&gt;-TCnn</code>; stable once imported; never renumbered when a case is removed</td></tr>
+<tr><td>description</td><td>Fixed parts: Test ID, Goal, Preconditions, Acceptance criteria covered, Assumptions, optional Notes (label notes live here)</td></tr>
+<tr><td>labels</td><td>Page label first, then test-type labels, then status/run labels</td></tr>
+<tr><td>status / owner</td><td>Always New / empty</td></tr>
+<tr><td>estimated_minutes</td><td>About 1 per step (+ extra where a case waits), rounded up</td></tr>
+<tr><td>covers / ui_test_types</td><td>Used by the checks and the review report; not QMetry fields</td></tr>
+<tr><td>steps[]</td><td>step_no, step_description (on-screen names), input_data (exact), expected_outcome (pass/fail, exact text)</td></tr></table>
+</div></details>
+
+<details class="sub"><summary>Review result <span class="s">— reviewer LLM output, combined with rule-checker issues</span></summary><div class="body">
+<pre><code>{
+  "story": "AUR-205", "round": 2,
+  "ac_coverage": {"AC1": ["TC01", "TC02"], "AC2": ["TC03", "TC04"]},
+  "ui_type_coverage": [
+    {"type": "Negative input", "applies": true, "why": "Order quantity of 0 (decision 8)", "cases": ["TC06"]},
+    {"type": "Visual / layout", "applies": false, "why": "No Figma given", "cases": []}
+  ],
+  "flags": [{"type": "Negative input", "reason": "applies but TC06 not tagged", "fix": "tag TC06"}],
+  "quality_issues": [{"case": "TC09", "rule": "Every expected outcome is clearly pass or fail",
+                      "detail": "Step 3 says 'value is handled correctly'"}],
+  "rule_issues": [{"kind": "vague word", "case": "AUR-205-TC04", "detail": "step 2 expected_outcome: 'properly'"}],
+  "open_flags": [{"flag": "Approver role for TEST_USER", "detail": "…", "action": "Team to confirm …"}]
+}</code></pre>
+<p><code>flags</code> may name only the 13 in-scope UI types; <code>open_flags</code> is what is left after round 2 (Phase 0 had 22 in total). <code>rule_issues</code> comes from the code checker, not the LLM.</p>
+</div></details>
+
+<details class="sub"><summary>Run result <span class="s">— one record per case; same columns as results.xlsx</span></summary><div class="body">
+<pre><code>{
+  "test_id": "AUR-204-TC15", "story": "AUR-204",
+  "summary": "…", "labels": ["supply-protection", "boundary", "negative"], "priority": "Medium",
+  "result": "Fail",
+  "failed_at_step": 4,
+  "expected": "A 501-character Reason is blocked or refused (limit 500)",
+  "actual": "The box takes 501 characters and Save works with no error.",
+  "screenshot": "screenshots/AUR-204-TC15-step5.png",
+  "notes": "Reason stays stored; cannot be deleted from the page",
+  "skip_reason": null,
+  "restore_ok": true
+}</code></pre>
+<p><code>result</code> ∈ Pass, Fail, Failed (known defect), Failed (needs confirmation), Blocked, Skipped, Not finished. <code>skip_reason</code> and <code>restore_ok</code> are new fields proposed for the agent. Exact step number for TC15 is illustrative.</p>
+</div></details>
+
+<details class="sub"><summary>Action script (new) <span class="s">— translator output, proposed shape</span></summary><div class="body">
+<pre><code>{"case": "AUR-201-TC03", "source_hash": "…", "actions": [
+  {"step": 1, "do": "goto", "target": "login"},
+  {"step": 2, "do": "fill", "label": "Email", "value": "$TEST_USER"},
+  {"step": 2, "do": "fill", "label": "Password", "value": "$TEST_PASSWORD"},
+  {"step": 3, "do": "press", "key": "Enter"},
+  {"step": 3, "do": "expect_text", "text": "…", "where": "page"}
+]}</code></pre>
+<p>Allowed verbs (proposal): goto, click, fill, press, select, check, uncheck, wait_for_text, expect_text, expect_visible, expect_disabled, note_value, restore_value, set_viewport, throttle, reload. Secrets appear only as <code>$NAME</code> references resolved by the runner. A <code>click</code> whose target matches Approve is rejected by the validator.</p>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 7 -->
+<details class="sec" id="s7">
+<summary><span class="t">7. LLM steps</span><span class="s">For each LLM step: prompt contents, required output, and how the output is checked. Provider is configurable.</span></summary>
+<div class="body">
+<div class="note"><b>Common rules for every LLM call.</b> System prompt = role + the relevant playbook part + "use only the given sources; write unknowns as assumptions; output JSON only". Output is parsed and validated against a JSON schema; on failure the error is sent back once or twice (count in config), then the step stops. Temperature low (value in config). Every prompt/response is saved to the run trace with secrets removed. Prompts live as files under <code>prompts/</code> so they can change without code changes.</div>
+
+<details class="sub"><summary>Page model builder <span class="tag t-llm">LLM</span></summary><div class="body">
+<table>
+<tr><th>Prompt: context</th><td>Story input; page doc for the page label; <code>ui-patterns.md</code> sections that apply; <code>test-data.md</code> for the page; screenshot list (images only if vision is enabled)</td></tr>
+<tr><th>Prompt: rules</th><td>Describe the page as built; copy messages word for word from the sources; no invented fields; mark anything not in the sources as an assumption</td></tr>
+<tr><th>Examples</th><td>One Phase 0 page model (e.g. AUR-201) as a shape example</td></tr>
+<tr><th>Output</th><td>Page model JSON (section 6)</td></tr>
+<tr><th>Checks</th><td>Schema; every message string appears verbatim in a source file (code check); every field name appears in a source; differences → warnings in the review report</td></tr>
+</table></div></details>
+
+<details class="sub"><summary>UI mapper <span class="tag t-llm">LLM</span></summary><div class="body">
+<table>
+<tr><th>Prompt: context</th><td>Page model; story open questions; page-doc "Assumptions" section; decisions file entries for this page/story</td></tr>
+<tr><th>Prompt: rules</th><td>Use exact on-screen names; every guess becomes an assumption with an ID (page prefix + number, as "Login A1", "SP A1"); decisions override assumptions; raise a question when the expected result depends on something undecided</td></tr>
+<tr><th>Output</th><td><code>{"names": {…}, "assumptions": [{"id","text","source"}], "questions": [{"id","text","source","cases_affected_hint","default_label"}]}</code></td></tr>
+<tr><th>Checks</th><td>Schema; assumption IDs unique; every question has a source; no question already answered in the decisions file (code check)</td></tr>
+</table></div></details>
+
+<details class="sub"><summary>Planner <span class="tag t-llm">LLM</span></summary><div class="body">
+<table>
+<tr><th>Prompt: context</th><td>Page model; assumptions; playbook 4.1 (types, "applies when"), 4.2 field patterns, 4.3 page patterns; out-of-scope list; decisions; project browser/size lists (none recorded)</td></tr>
+<tr><th>Prompt: rules</th><td>Decide applies/not for each of the 13 flagged types with a reason; "Covered by &lt;case in another story&gt;" allowed; ≥1 case per AC; add pattern cases; no cap; no out-of-scope types</td></tr>
+<tr><th>Examples</th><td>One Phase 0 <code>UI_TYPES</code> list</td></tr>
+<tr><th>Output</th><td><code>{"ui_types": [{"type","applies","why"}], "outline": [{"title","ui_types","covers","priority","labels"}]}</code></td></tr>
+<tr><th>Checks</th><td>All 13 types present once; Smoke and Accessibility apply (or "Covered by"); every AC in some outline item; type names from the fixed list only</td></tr>
+</table></div></details>
+
+<details class="sub"><summary>Writer (generator) <span class="tag t-llm">LLM</span></summary><div class="body">
+<table>
+<tr><th>Prompt: context</th><td>Outline; page model; assumptions; test data; shared steps (open page, switch window, save, refresh, pick a row); QMetry lists (labels, categories, priorities, modules); decisions; 2–3 similar previous cases; in rounds 2–3, the findings to fix and the current cases</td></tr>
+<tr><th>Prompt: rules</th><td>Playbook 4.4 quality rules and 4.5 priority rules; description parts; label rules (section 8); cleanup steps for every case that saves; placeholders TEST_USER / TEST_PASSWORD only; Status New; Owner empty; keep existing IDs</td></tr>
+<tr><th>Examples</th><td>Previous cases chosen by the example picker (style only: naming, step detail, priority)</td></tr>
+<tr><th>Output</th><td><code>{"test_cases": [ … test case schema … ]}</code> — may be written in batches per outline group to stay within output limits (<span class="tag t-dec">decision</span>)</td></tr>
+<tr><th>Checks</th><td>Schema, then the full rule checker; estimated minutes recomputed in code; description assembled/verified in code</td></tr>
+</table></div></details>
+
+<details class="sub"><summary>Reviewer <span class="tag t-llm">LLM</span> (separate call)</summary><div class="body">
+<table>
+<tr><th>Prompt: context</th><td>Cases; ACs; UI type plan; rule-checker issues (so it does not repeat them); quality and priority rules; in-scope and out-of-scope lists</td></tr>
+<tr><th>Prompt: rules</th><td>Flag only missing in-scope UI types, uncovered ACs and quality-rule breaks; never flag security, API, performance or other out-of-scope types; give a concrete fix per flag</td></tr>
+<tr><th>Output</th><td>Review result JSON (section 6)</td></tr>
+<tr><th>Checks</th><td>Schema; flag types from the in-scope list only (others dropped and logged); cited case IDs exist. Loop ends when rule issues = 0 and flags = 0, or after round 2</td></tr>
+<tr><th>Model</th><td>Same or different model from the writer — <span class="tag t-dec">Decision to make</span></td></tr>
+</table></div></details>
+
+<details class="sub"><summary>Step-to-Playwright translator <span class="tag t-llm">LLM</span></summary><div class="body">
+<table>
+<tr><th>Prompt: context</th><td>One case (steps, input data, expected outcomes, labels, notes); page model; allowed action verbs; shared-step action snippets</td></tr>
+<tr><th>Prompt: rules</th><td>Only allowed verbs; locate elements by visible label/role/text from the page model; secrets as <code>$NAME</code>; never produce Approve; each expected outcome becomes at least one expect_* action; a step that cannot be automated is marked <code>manual</code></td></tr>
+<tr><th>Output</th><td>Action script JSON (section 6)</td></tr>
+<tr><th>Checks</th><td>Schema; verb allowlist; Approve filter; every step has actions or <code>manual</code>; a dry run prints the script; scripts are cached by case hash and can be reviewed by a person before the first live run (<span class="tag t-dec">decision</span>)</td></tr>
+</table></div></details>
+
+<details class="sub"><summary>Provider configuration <span class="s">— proposed config excerpt</span></summary><div class="body">
+<pre><code>llm:
+  provider: "&lt;decision&gt;"          # adapter name
+  model: "&lt;decision&gt;"
+  temperature: 0
+  max_output_tokens: "&lt;decision&gt;"
+  schema_retries: 2
+  steps:                          # optional per-step override
+    reviewer:   {model: "&lt;decision&gt;"}
+    translator: {model: "&lt;decision&gt;"}
+  api_key_env: "LLM_API_KEY"      # name of the .env variable, never the value</code></pre>
+<p>The LLM client exposes one function, e.g. <code>complete_json(step, messages, schema) → dict</code>; each provider is a small adapter. Which provider and model to use is <span class="tag t-gray">Not recorded</span>.</p>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 8 -->
+<details class="sec" id="s8">
+<summary><span class="t">8. Rules carried over from Phase 0</span><span class="s">Playbook, build.py checks, labels, team decisions, test-run safety rules.</span></summary>
+<div class="body">
+
+<details class="sub"><summary>UI test types <span class="s">— 14 in scope; out-of-scope list</span></summary><div class="body">
+<table>
+<tr><th>#</th><th>UI test type</th><th>Applies when</th></tr>
+<tr><td>1</td><td>Smoke</td><td>Always</td></tr>
+<tr><td>2</td><td>Functional (UI behaviour)</td><td>Every action or AC</td></tr>
+<tr><td>3</td><td>Form validation</td><td>Any input field with a rule</td></tr>
+<tr><td>4</td><td>Negative input</td><td>Any input field</td></tr>
+<tr><td>5</td><td>Boundary value</td><td>A field has a min/max or length limit</td></tr>
+<tr><td>6</td><td>Equivalence partitioning</td><td>A field has a range or categories</td></tr>
+<tr><td>7</td><td>UI flow</td><td>The story moves the user between screens or steps</td></tr>
+<tr><td>8</td><td>UI states and messages</td><td>Messages, dialogs, disabled or empty states</td></tr>
+<tr><td>9</td><td>Visual / layout (incl. Figma)</td><td>Figma given, or position or look described</td></tr>
+<tr><td>10</td><td>Accessibility</td><td>Always (at least one case per page)</td></tr>
+<tr><td>11</td><td>Responsive</td><td>Screen sizes or devices listed</td></tr>
+<tr><td>12</td><td>Cross-browser</td><td>Supported browsers listed</td></tr>
+<tr><td>13</td><td>Display formats / localization</td><td>A format or several languages mentioned</td></tr>
+<tr><td>14</td><td>Usability</td><td>New or redesigned page — checklist, never flagged</td></tr>
+</table>
+<p><b>Out of scope</b> (never planned, never flagged): security, integration / backend / API, performance / load, regression and sanity (re-runs), data-driven, exploratory, UAT. An AC that asks for something security-like on screen is still tested as what the user sees.</p>
+</div></details>
+
+<details class="sub"><summary>Field and page patterns <span class="s">— scenarios the planner must consider</span></summary><div class="body">
+<table>
+<tr><th>Field</th><th>Scenarios</th></tr>
+<tr><td>Number</td><td>valid, empty, min, max, min−1, max+1, inside / below / above, decimal, text</td></tr>
+<tr><td>Text</td><td>valid, empty, only spaces, max length, max+1, special characters</td></tr>
+<tr><td>Email</td><td>valid, empty, missing "@", missing domain</td></tr>
+<tr><td>Date</td><td>valid, empty, wrong format, invalid date (31-Feb)</td></tr>
+<tr><td>Dropdown</td><td>each option, default value</td></tr>
+<tr><td>Toggle</td><td>on, off, effect on other fields</td></tr>
+<tr><td>Search box</td><td>match, no match (empty state), case, max length, clear</td></tr>
+<tr><td>Save button</td><td>disabled until valid, normal save, double click, no changes</td></tr>
+</table>
+<p><b>Login page pattern:</b> both empty · only password · only email · invalid email format · wrong email or password (one general message) · correct sign-in · password show/hide · Enter key. <b>Other patterns:</b> form/settings (save, cancel, unsaved-changes dialog), list with search and filter, delete with confirmation (confirm, cancel, Esc, disabled delete), dashboard cards (counts, links, empty state).</p>
+</div></details>
+
+<details class="sub"><summary>Quality and priority rules <span class="s">— playbook 4.4 and 4.5</span></summary><div class="body">
+<ul>
+<li>One goal per test case. Preconditions stated.</li>
+<li>Steps numbered, short, using on-screen names. Exact test data wherever input is needed.</li>
+<li>Every expected outcome is clearly pass or fail and names the exact message or state.</li>
+<li>No vague words: works, correctly, properly, as expected, appropriate, should work.</li>
+<li>Cases independent and repeatable. Every case lists the ACs it covers.</li>
+</ul>
+<table><tr><th>Priority</th><th>Covers</th><th>Phase 0 count</th></tr>
+<tr><td>Critical</td><td>Main purpose: the page opens, the main action works</td><td>6</td></tr>
+<tr><td>High</td><td>Each AC's main check, data kept after saving</td><td>24</td></tr>
+<tr><td>Medium</td><td>Validation, boundaries, negative input, messages and states</td><td>49</td></tr>
+<tr><td>Low</td><td>Layout, Figma match, cosmetic</td><td>4</td></tr></table>
+<div class="note dec">The QMetry demo settings word the priority rules differently (e.g. Critical includes "security risk"; High "workaround exists"). Phase 0 used the playbook wording. Which one wins is a <b>decision to make</b>.</div>
+</div></details>
+
+<details class="sub"><summary>Automated checks (port of build.py) <span class="s">— the rule checker must implement all of these</span></summary><div class="body">
+<table>
+<tr><th>Check</th><th>Rule</th></tr>
+<tr><td>AC coverage</td><td>Every AC covered by ≥1 case; no case cites an unknown AC</td></tr>
+<tr><td>Unique IDs</td><td>No duplicate test IDs</td></tr>
+<tr><td>Vague words</td><td>No step description or expected outcome contains a banned word (whole-word, case-insensitive)</td></tr>
+<tr><td>Empty steps</td><td>Every step has a description and an expected outcome</td></tr>
+<tr><td>Description parts</td><td>"Goal:", "Preconditions:", "Acceptance criteria covered:", "Assumptions:" present</td></tr>
+<tr><td>Page label first</td><td>First label is a page label (Phase 0: login / supply-protection; agent: from QMetry settings)</td></tr>
+<tr><td>known-defect</td><td>Label present ⇔ description says "Known defect"</td></tr>
+<tr><td>not-repeatable</td><td>Label needs the "Fresh recommendation data" precondition; a case that clicks Approve must carry the label</td></tr>
+<tr><td>blocked</td><td>Description says "can run only when …"</td></tr>
+<tr><td>needs-confirmation</td><td>Description says "not a confirmed defect"</td></tr>
+<tr><td>run-last</td><td>Description says "RUN LAST"</td></tr>
+<tr><td>Credentials</td><td>Pattern check rejects anything that looks like a real email domain or a password value; only TEST_USER / TEST_PASSWORD placeholders</td></tr>
+<tr><td>QMetry fields</td><td>Status New, Owner empty</td></tr>
+<tr><td>UI type coverage</td><td>Every type marked "applies" has a case tagged with it, unless its reason starts with "Covered by"</td></tr>
+</table>
+<p>New checks proposed for the agent: labels and categories exist in QMetry settings; estimated minutes = steps (+ extra); every case that saves has cleanup steps; every assumption cited exists in the mapper output.</p>
+<details class="sub"><summary>Excerpt from build.py</summary><div class="body">
+<pre><code>for part in ("Goal:", "Preconditions:", "Acceptance criteria covered:", "Assumptions:"):
+    if part not in c["description"]:
+        issues.append(("description", c["id"], f"missing {part}"))
+if "blocked" in c["labels"] and "can run only when" not in c["description"]:
+    issues.append(("blocked", c["id"], "missing 'can run only when' precondition"))</code></pre>
+</div></details>
+</div></details>
+
+<details class="sub"><summary>Labels <span class="s">— page, test type, status/run</span></summary><div class="body">
+<table>
+<tr><th>Group</th><th>Labels</th></tr>
+<tr><td>Pages</td><td><code>login</code>, <code>supply-protection</code></td></tr>
+<tr><td>Test types</td><td>smoke, functional, positive, negative, validation, boundary, equivalence, flow, ui-state, layout, responsive, accessibility</td></tr>
+</table>
+<table>
+<tr><th>Status / run label</th><th>Meaning</th><th>Required note</th><th>Runner effect</th></tr>
+<tr><td><span class="tag t-warn">known-defect</span></td><td>Expected result is the intended behaviour; fails until a known defect is fixed</td><td>"Known defect"</td><td>Runs; failure → Failed (known defect)</td></tr>
+<tr><td><span class="tag t-warn">needs-confirmation</span></td><td>Team has not confirmed the expected result</td><td>"not a confirmed defect"</td><td>Runs; failure → Failed (needs confirmation)</td></tr>
+<tr><td><span class="tag t-gray">blocked</span></td><td>Needs test data dev does not have</td><td>"can run only when …"</td><td>Not run → Blocked</td></tr>
+<tr><td><span class="tag t-bad">not-repeatable</span></td><td>Changes data that cannot be undone (Approve); needs fresh data</td><td>"Fresh recommendation data"</td><td>Skipped</td></tr>
+<tr><td><span class="tag t-bad">run-last</span></td><td>Blocks the test account for a while</td><td>"RUN LAST"</td><td>Ordered last; skipped if it breaks the sign-in limit</td></tr>
+</table>
+<p>Modules: Authentication, Supply Protection. Requirement ID: <code>AUR-&lt;number&gt;</code>. Categories used: Functional, Smoke, Accessibility. All are demo / assumed values.</p>
+</div></details>
+
+<details class="sub"><summary>Team decisions <span class="s">— 11 in build.py + 4 in assumptions.md</span></summary><div class="body">
+<table>
+<tr><th>#</th><th>Decision (build.py)</th><th>Stories</th></tr>
+<tr><td>1</td><td>Login errors expect the server's own message; cases labelled known-defect</td><td>201</td></tr>
+<tr><td>2</td><td>Lockout uses defaults (5 tries, 15 minutes); case run last, then one successful sign-in</td><td>201</td></tr>
+<tr><td>3</td><td>Single sign-on is off in dev; no SSO cases</td><td>201</td></tr>
+<tr><td>4</td><td>Unsaved edits lost with no warning on window switch, page leave or refresh (intended)</td><td>202, 204</td></tr>
+<tr><td>5</td><td>Partial save failure: expected result kept; labelled needs-confirmation</td><td>204</td></tr>
+<tr><td>6</td><td>Override has no maximum; Reason limit is 500 characters</td><td>204</td></tr>
+<tr><td>7</td><td>No success or confirmation messages after Save or Approve</td><td>204, 205</td></tr>
+<tr><td>8</td><td>Quantity 0 making Approve fail for all rows is a defect (known-defect)</td><td>205</td></tr>
+<tr><td>9</td><td>Functionality, not numbers: amounts only checked as shown</td><td>202, 203, 205</td></tr>
+<tr><td>10</td><td>Home Supply Protection card is dummy data</td><td>203</td></tr>
+<tr><td>11</td><td>Approve cases: precondition "fresh recommendation data", labelled not-repeatable</td><td>205</td></tr>
+</table>
+<table>
+<tr><th>assumptions.md</th><th>Decided (2 Dec 2026)</th><th>Cases</th></tr>
+<tr><td>Decision 1</td><td>Account lock cannot be tested in dev</td><td>AUR-201-TC30 removed; TC29 kept, run last</td></tr>
+<tr><td>Decision 2</td><td>Too-long email/password expect "email too long" / "password too long"</td><td>AUR-201-TC18, TC20 known-defect</td></tr>
+<tr><td>Decision 3</td><td>Functionality, not exact numbers; missing data → blocked</td><td>AUR-203-TC11 removed; AUR-203-TC09, TC12, AUR-204-TC02 blocked</td></tr>
+<tr><td>Decision 4</td><td>Partial save waits for a team answer</td><td>AUR-204-TC17 needs-confirmation</td></tr>
+</table>
+<p>The two numbering schemes overlap (build.py 1–11, assumptions.md 1–4). The agent's decisions file should use one numbering — <span class="tag t-dec">Decision to make</span>.</p>
+</div></details>
+
+<details class="sub"><summary>Test-run safety rules <span class="s">— non-negotiable, enforced in code</span></summary><div class="body">
+<table>
+<tr><th>Rule</th><th>Phase 0 practice</th><th>Agent enforcement</th></tr>
+<tr><td><b>Never Approve</b></td><td>No Approve click; Approve clicks blocked on the page and Approve requests blocked on the network; none attempted</td><td>Validator rejects Approve actions; runner blocks clicks and network requests as a second net; any attempt aborts the run</td></tr>
+<tr><td><b>Max wrong sign-ins</b></td><td>At most 4 in a row allowed (2 used), each followed by one correct sign-in</td><td>Counter in the runner; limit from config (default 4); correct sign-in after each failed-attempt case; cases needing more are skipped</td></tr>
+<tr><td><b>Restore values</b></td><td>After every Save case, original Override and Ignore put back, saved, checked after reload; stop if not restorable</td><td>note_value / restore_value actions; restore check after reload; stop on failure</td></tr>
+<tr><td><b>Data check</b></td><td>All Plan and Flex rows recorded before AUR-204 and compared after: no differences</td><td>Snapshot before save cases; compare at the end; differences in the summary</td></tr>
+<tr><td>Ignore ticks</td><td>Only where a case says so; unticked or thrown away by refresh</td><td>Same</td></tr>
+<tr><td><b>No credentials anywhere</b></td><td>Read from the local env file; never printed or saved; emails blurred in screenshots</td><td>Values only from <code>.env</code>; redaction in logs/traces; screenshot masking of the email box</td></tr>
+<tr><td>Irreversible data</td><td>Saved Reasons (AUR-204-TC05, TC14, TC15, TC16, TC21) stay stored</td><td>Listed in the summary; whether to run them each time is a <span class="tag t-dec">decision</span></td></tr>
+</table>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 9 -->
+<details class="sec" id="s9">
+<summary><span class="t">9. Code structure</span><span class="s">Folder layout, modules and key functions, config, secrets, command line.</span></summary>
+<div class="body">
+<p>Based on the layout suggested in the Phase 0 report (section 8) and <code>agent-idea.md</code> §7, extended with the runner and the human loop. Module and function names are proposals.</p>
+<details class="sub" open><summary>Folder layout</summary><div class="body">
+<pre><code>testcase_gen/
+├── run.py                       # command line entry point
+├── config/
+│   ├── agent.yaml               # paths, LLM settings, run limits (format: decision)
+│   └── qmetry_settings.json     # from qmerty-demo-settings/
+├── .env                         # secrets, never committed (names only below)
+├── knowledge/
+│   ├── ui_docs/&lt;page&gt;/page.md   # + screens/*.png (from testcase-gen-agent/context/)
+│   ├── ui_common/               # app-overview, ui-patterns, glossary, test-data, requirements-index
+│   ├── previous_test_cases/     # QMetry exports
+│   ├── playbook/                # ui_test_types, field_patterns, page_patterns, quality_rules, priority_rules
+│   └── decisions/               # decisions file + questions file (Part C)
+├── schemas/                     # story_input, page_model, plan, test_case, review, action_script, run_result
+├── prompts/                     # one prompt file per LLM step
+├── agent/
+│   ├── llm.py  config.py  knowledge.py
+│   ├── read_story.py  page_model.py  map_ui.py  plan_cases.py
+│   ├── write_cases.py  check_rules.py  review_cases.py  export.py
+│   └── human_loop.py
+├── runner/
+│   ├── load_filter.py  translate.py  guard.py  run_cases.py  restore.py  report.py
+├── eval/
+│   └── compare_gold.py          # agent output vs the 83 Phase 0 cases
+├── tests/                       # unit tests per module
+└── out/&lt;story&gt;/                  # outputs, trace/, results/</code></pre>
+</div></details>
+
+<details class="sub"><summary>Main modules and key functions</summary><div class="body">
+<table>
+<tr><th>Module</th><th>Key functions</th></tr>
+<tr><td><code>config.py</code></td><td><code>load_config(path)</code>, <code>load_env()</code>, <code>secret(name)</code></td></tr>
+<tr><td><code>llm.py</code></td><td><code>complete_json(step, messages, schema)</code>; provider adapters; <code>redact(text)</code></td></tr>
+<tr><td><code>knowledge.py</code></td><td><code>page_doc(label)</code>, <code>playbook(part)</code>, <code>decisions(story)</code>, <code>pick_examples(page_type, ui_types, n=3)</code></td></tr>
+<tr><td><code>read_story.py</code></td><td><code>load_jira(file)</code>, <code>field_ids(names)</code>, <code>to_story_input(issue)</code></td></tr>
+<tr><td><code>page_model.py</code></td><td><code>build_page_model(story)</code>, <code>verify_messages(model, sources)</code></td></tr>
+<tr><td><code>map_ui.py</code></td><td><code>map_ui(model, story, decisions)</code> → names, assumptions, questions</td></tr>
+<tr><td><code>plan_cases.py</code></td><td><code>plan(model, assumptions)</code>, <code>check_plan(plan, acs)</code></td></tr>
+<tr><td><code>write_cases.py</code></td><td><code>write(plan, ctx)</code>, <code>fix(cases, findings)</code>, <code>assign_ids(cases, previous)</code></td></tr>
+<tr><td><code>check_rules.py</code></td><td><code>check(cases, acs, plan, settings)</code> — port of <code>build.py check()</code></td></tr>
+<tr><td><code>review_cases.py</code></td><td><code>review(cases, acs, plan)</code>, <code>review_loop(max_rounds=2)</code></td></tr>
+<tr><td><code>export.py</code></td><td><code>write_json()</code>, <code>write_review()</code>, <code>write_xlsx()</code> — ports of build.py</td></tr>
+<tr><td><code>human_loop.py</code></td><td><code>collect_questions()</code>, <code>record_decision()</code>, <code>affected_stories()</code>, <code>diff_versions()</code></td></tr>
+<tr><td><code>runner/*.py</code></td><td><code>filter_cases()</code>, <code>translate(case)</code>, <code>validate(script)</code>, <code>Guard</code>, <code>run_case()</code>, <code>snapshot()</code>, <code>restore_and_verify()</code>, <code>classify()</code>, <code>write_results()</code></td></tr>
+</table>
+</div></details>
+
+<details class="sub"><summary>Config file <span class="s">— proposed contents</span></summary><div class="body">
+<pre><code>paths:
+  stories: knowledge/jira/aurora-jira-stories-real.json
+  out: out/
+llm: { … see section 7 … }
+review:
+  max_rounds: 2
+generation:
+  examples_per_case: 3
+run:
+  browser: chromium
+  viewport: [1440, 900]
+  max_wrong_signins: 4
+  never_click: ["Approve"]
+  stop_on_restore_failure: true
+  screenshot_on_fail: true
+  mask_selectors: ["Email box"]</code></pre>
+</div></details>
+
+<details class="sub"><summary>Secrets from .env <span class="s">— names only; values never in files, logs or outputs</span></summary><div class="body">
+<table><tr><th>Name (proposed)</th><th>Used by</th></tr>
+<tr><td><code>LLM_API_KEY</code> (or provider-specific)</td><td>LLM client</td></tr>
+<tr><td><code>AURORA_URL</code></td><td>Runner (dev environment address)</td></tr>
+<tr><td><code>TEST_USER</code>, <code>TEST_PASSWORD</code></td><td>Runner (resolved from <code>$TEST_USER</code> / <code>$TEST_PASSWORD</code> in scripts)</td></tr>
+<tr><td>Jira and QMetry credentials</td><td>Later integrations</td></tr></table>
+<p>Loaded once at start; the trace writer and logger pass all text through <code>redact()</code>; the rule checker rejects real-looking credentials in cases; <code>.env</code> is never copied into <code>out/</code>.</p>
+</div></details>
+
+<details class="sub"><summary>Command line <span class="s">— proposed usage</span></summary><div class="body">
+<pre><code>python run.py generate --story AUR-201            # Part A for one story
+python run.py generate --all                      # all stories in the input file
+python run.py generate --story AUR-201 --dry-run  # run everything, write nothing, print stats
+python run.py check --dir out/                    # rule checks only on existing JSON
+python run.py test --story AUR-204                # Part B on the dev environment
+python run.py test --story AUR-204 --dry-run      # translate + validate + print scripts, no browser
+python run.py all --story AUR-202                 # generate then test
+python run.py questions                           # list open questions (Part C)
+python run.py decide --id Q7 --file answer.md     # record a decision, mark affected stories
+python run.py compare --gold &lt;Phase 0 test-cases folder&gt;   # gold-set match report</code></pre>
+<p>Exit codes follow <code>build.py</code>: 0 = OK, 1 = issues left.</p>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 10 -->
+<details class="sec" id="s10">
+<summary><span class="t">10. Build plan</span><span class="s">Build steps in order, the test after each, and the gold-set comparison (83 cases, ≥80% match).</span></summary>
+<div class="body">
+<table>
+<tr><th>#</th><th>Build step</th><th>Test after the step</th></tr>
+<tr><td>1</td><td>Skeleton, config, <code>.env</code> loading, LLM client with a fake provider, trace + redaction</td><td>Unit tests; a secret value never appears in trace or log</td></tr>
+<tr><td>2</td><td>Story reader + schemas</td><td>All 5 stories valid; AC counts 5 / 6 / 9 / 4 / 2 = 26; OQs parsed; custom fields found by name</td></tr>
+<tr><td>3</td><td>Rule checker + exporter (ports of build.py)</td><td>Phase 0 JSON → 0 issues; re-exported Excel has 374 step rows and the same headers; review report sections match Phase 0</td></tr>
+<tr><td>4</td><td>Knowledge loader + page model builder</td><td>Agent page models vs <code>PAGE_MODEL</code> in s201–s205: same fields, limits and messages; every message verbatim in sources</td></tr>
+<tr><td>5</td><td>UI mapper</td><td>Assumptions cover the page-doc assumptions used in Phase 0; questions include the story OQs not answered in decisions</td></tr>
+<tr><td>6</td><td>Planner</td><td>Applies/not for 13 types × 5 stories compared with Phase 0 <code>UI_TYPES</code>; every AC has an outline item</td></tr>
+<tr><td>7</td><td>Writer</td><td>Rule checker passes; AC coverage 26 / 26; labels and notes consistent; IDs stable across two runs</td></tr>
+<tr><td>8</td><td>Reviewer loop</td><td>Seeded faults (vague word, missing type, uncovered AC) are caught and fixed; never more than 2 rounds; no out-of-scope flag</td></tr>
+<tr><td>9</td><td>Gold comparison (below)</td><td>≥ 80% of the 83 gold cases matched; quality ≥ 90% of cases pass all rules</td></tr>
+<tr><td>10</td><td>Step translator (dry run only)</td><td>All 83 cases translated; validator passes; zero Approve actions; a person reviews a sample <span class="tag t-dec">size: decision</span></td></tr>
+<tr><td>11</td><td>Runner + guard + restore, first on read-only stories (AUR-202, AUR-203), then save cases (AUR-204), then sign-in cases (AUR-201)</td><td>Results compared with the Phase 0 run (61 / 2 / 10 / 1 / 3 / 6); restore check and data compare show no differences; Approve never attempted</td></tr>
+<tr><td>12</td><td>Reporter</td><td>results.xlsx Results + Summary sheets in the Phase 0 layout; summary.md has all Phase 0 sections</td></tr>
+<tr><td>13</td><td>Human loop</td><td>Record a test decision → only affected stories regenerate; IDs stable; change list correct</td></tr>
+</table>
+
+<details class="sub"><summary>Comparing with the gold set <span class="s">— the 83 Phase 0 cases</span></summary><div class="body">
+<p><b>Target:</b> share of gold-set scenarios the agent also writes ≥ 80% (from <code>agent-idea.md</code> §8). Other metrics from the same table: AC coverage 100%, open reviewer flags 0 (or each checked by a person), quality ≥ 90% of cases pass all rules, acceptance and time saved tracked per story.</p>
+<p><b>Proposed method</b> (<span class="tag t-dec">Decision to make</span>: who or what judges a match):</p>
+<ol>
+<li>Feed the agent exactly the Phase 0 inputs, including all 15 decisions (Phase 0 cases depend on them).</li>
+<li>For each gold case, find candidate agent cases in the same story with overlapping <code>covers</code> and <code>ui_test_types</code>.</li>
+<li>A judge (LLM with a fixed rubric, spot-checked by a person, or a person alone) decides "same scenario" — same goal and same key input/expected outcome; wording may differ.</li>
+<li>Score: matched gold cases / 83, per story and overall. Also report: priority agreement, status/run label agreement, extra agent cases (not penalised but listed).</li>
+<li>Removed gold cases (AUR-201-TC30, AUR-203-TC11) are not part of the 83 and must not be written again once the decisions are given.</li>
+</ol>
+<table><tr><th>Story</th><th>Gold cases</th><th>Needed at 80%</th></tr>
+<tr><td>AUR-201</td><td>29</td><td>24</td></tr>
+<tr><td>AUR-202</td><td>11</td><td>9</td></tr>
+<tr><td>AUR-203</td><td>15</td><td>12</td></tr>
+<tr><td>AUR-204</td><td>21</td><td>17</td></tr>
+<tr><td>AUR-205</td><td>7</td><td>6</td></tr>
+<tr><th>Total</th><th>83</th><th>67 (overall)</th></tr></table>
+<p>Whether 80% must hold per story or only overall is a <span class="tag t-dec">Decision to make</span>. Runs should be repeated (LLM output varies); the number of repeats is also a decision.</p>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 11 -->
+<details class="sec" id="s11">
+<summary><span class="t">11. Risks and open items</span><span class="s">Still manual, unknowns, and the open items carried over from the Phase 0 report.</span></summary>
+<div class="body">
+<details class="sub" open><summary>Still manual</summary><div class="body">
+<ul>
+<li>Answering questions and making decisions (team / Testing Lead).</li>
+<li>Reviewing the generated cases and open flags; importing the Excel into QMetry.</li>
+<li>Writing and updating UI docs and screenshots.</li>
+<li>Loading fresh recommendation data before any Approve case; providing missing dev data for blocked cases.</li>
+<li>Judging whether an unexpected failure is a real defect or a script problem.</li>
+</ul>
+</div></details>
+<details class="sub"><summary>Unknowns</summary><div class="body">
+<table>
+<tr><th>Unknown</th><th>Why it matters</th></tr>
+<tr><td>QMetry version and API (QMetry for Jira / QTM4J or QMetry Test Management Cloud v8)</td><td>Payloads differ; Cloud uses numeric IDs for priority, status, type</td></tr>
+<tr><td>Testing Type on API import</td><td>API-created cases may be marked Automated; Excel import is marked Manual</td></tr>
+<tr><td>Real QMetry lists (priorities, categories, labels, user-defined fields) and import column names</td><td>All current values are demo / assumed</td></tr>
+<tr><td>Real Jira access (site, custom fields, auth)</td><td>Stories are synthetic; field IDs found by name</td></tr>
+<tr><td>Real UI docs: existence, format, screenshots</td><td>The page model builder depends on them; current docs were taken from the code repo by hand</td></tr>
+<tr><td>Real previous test cases and export columns</td><td>Only 8 demo cases exist</td></tr>
+<tr><td>Supported browsers and screen sizes</td><td>Decides when Cross-browser and Responsive apply</td></tr>
+<tr><td>Coverage scoring: pass/flag per type or percentage</td><td>agent-idea.md open question 6</td></tr>
+<tr><td>Who reviews generated cases before import</td><td>agent-idea.md open question 8</td></tr>
+<tr><td>LLM provider, model, cost and rate limits</td><td><span class="tag t-gray">Not recorded</span></td></tr>
+</table>
+</div></details>
+<details class="sub"><summary>Open items from the Phase 0 report</summary><div class="body">
+<table>
+<tr><th>Item</th><th>Status</th><th>What would close it</th></tr>
+<tr><td>Partial save (AUR-204-TC17)</td><td><span class="tag t-warn">Needs confirmation</span></td><td>Team answer → known-defect, or change the expected result</td></tr>
+<tr><td>Blocked: AUR-203-TC09, AUR-203-TC12, AUR-204-TC02</td><td><span class="tag t-gray">Blocked</span></td><td>Dev data with a frozen zone row, a row in each days-of-cover group, a quantity-0 row</td></tr>
+<tr><td>Approve cases AUR-205-TC03…TC07</td><td><span class="tag t-gray">Not run</span></td><td>Fresh data before each; confirm TEST_USER has the approver role</td></tr>
+<tr><td>Lockout case AUR-201-TC29</td><td><span class="tag t-gray">Not run</span></td><td>A run allowed to make 5 wrong tries (15-minute lock follows)</td></tr>
+<tr><td>Labels and fields vs the real QMetry project</td><td>Open</td><td>QMetry access</td></tr>
+<tr><td>Space-only email (AUR-201-TC10)</td><td><span class="tag t-bad">New finding</span></td><td>Team decides: client-side "required", or send and refuse</td></tr>
+<tr><td>Reason limit not enforced (AUR-204-TC15)</td><td><span class="tag t-bad">New finding</span></td><td>A fix, or a change to the 500-character decision</td></tr>
+<tr><td>Locked-account message (AUR-201 AC4)</td><td>No case</td><td>An environment where an account can be locked and unlocked</td></tr>
+<tr><td>Phase 1 agent, app and integrations</td><td>Not started</td><td>This document → specs → plan → code</td></tr>
+</table>
+<details class="sub"><summary>22 open flags in the review reports</summary><div class="body">
+<table><tr><th>Story</th><th>Flags</th></tr>
+<tr><td>AUR-201</td><td>AC5 only partly covered · AC4 locked-account message has no case · Ending a session on purpose (TC25) · Failed-attempt count shared between cases</td></tr>
+<tr><td>AUR-202</td><td>Card titles shown in capitals · Refresh goes back to Plan window (TC04) · "DC: All DCs" not tested · Empty data looks like a load failure</td></tr>
+<tr><td>AUR-203</td><td>Data-dependent cases (TC09, TC12) · Frozen colour (TC09) · Unknown-cover rows in the distribution panel · 200-row limit</td></tr>
+<tr><td>AUR-204</td><td>Saved Reason cannot be checked on the page · Reason 501 characters (TC15) · Partial save expectation (TC17) · Row with REC QTY "—" (TC02) · Saves change shared test data</td></tr>
+<tr><td>AUR-205</td><td>Approver role for the test account · Fresh data for each approve case · Cards and distribution refresh (TC03) · Unsaved Override edits on Approve · Error text for the 0-quantity row (TC06)</td></tr></table>
+</div></details>
+<p>Loose ends: an older copy of the test cases exists outside <code>My_docs</code>; <code>scripts/README.md</code> still lists older counts (30 / 16 instead of 29 / 15); AUR-201 open question 1 still says the too-long texts are "to confirm".</p>
+</div></details>
+<details class="sub"><summary>Design risks <span class="s">— and the mitigation in this design</span></summary><div class="body">
+<table>
+<tr><th>Risk</th><th>Mitigation</th></tr>
+<tr><td>LLM invents on-screen names or messages</td><td>Verbatim check against sources; name map from the UI mapper; reviewer quality rules</td></tr>
+<tr><td>Output varies between runs; IDs shift</td><td>Low temperature; ID assignment in code with the previous version as reference; repeated gold runs</td></tr>
+<tr><td>Phase 0 cases depend on knowledge gained on the dev site (API check, lockout counts)</td><td>Those facts must be in decisions / page docs before generation, or the gold match will fall</td></tr>
+<tr><td>Translator produces brittle selectors</td><td>Label/role/text locators from the page model; cached scripts; failure recheck step</td></tr>
+<tr><td>Script-side false failures (6 in Phase 0)</td><td>Recheck before reporting; record which failures were script-side</td></tr>
+<tr><td>Dev data changes or is stale/random</td><td>Cases test functionality, not numbers (decision 9); blocked label; snapshot compare</td></tr>
+<tr><td>Irreversible saves (Reasons)</td><td>Listed in the summary; optional skip flag (<span class="tag t-dec">decision</span>)</td></tr>
+<tr><td>A safety rule is bypassed</td><td>Three layers for Approve (validator, page, network); hard counters in code, not in prompts</td></tr>
+<tr><td>Long prompts (big page docs, many cases)</td><td>Send only the relevant doc sections; write cases in batches</td></tr>
+</table>
+</div></details>
+</div>
+</details>
+
+<!-- =========================================================== 12 -->
+<details class="sec" id="s12">
+<summary><span class="t">12. Decisions to make before building</span><span class="s">Everything this document marks as undecided, in one list.</span></summary>
+<div class="body">
+<table>
+<tr><th>#</th><th>Decision</th><th>Options / note</th></tr>
+<tr><td>1</td><td>LLM provider and model(s); same or different model for writer and reviewer</td><td>Not recorded in the files</td></tr>
+<tr><td>2</td><td>Where the agent runs (local script, hosted app, CI)</td><td>Not recorded</td></tr>
+<tr><td>3</td><td>Does the page model builder read screenshots (vision) or text only?</td><td>Text docs were the main source in Phase 0</td></tr>
+<tr><td>4</td><td>Behaviour when a page has no UI doc: stop, or continue with assumptions only</td><td>agent-idea.md allows "assumptions only"</td></tr>
+<tr><td>5</td><td>Excel output: one per story or one combined file</td><td>Plan says per story; Phase 0 made one combined file</td></tr>
+<tr><td>6</td><td>Priority wording: playbook or QMetry settings</td><td>They differ</td></tr>
+<tr><td>7</td><td>Decisions file format and one numbering for all decisions</td><td>assumptions.md style (Markdown) or structured JSON</td></tr>
+<tr><td>8</td><td>Channel for questions to the team</td><td>File, Jira comment, chat — not recorded</td></tr>
+<tr><td>9</td><td>How previous cases are picked as examples</td><td>Same page type / same test type; method open</td></tr>
+<tr><td>10</td><td>Test ID stability rule when regenerating</td><td>Keep IDs of matched cases; new cases get the next free number</td></tr>
+<tr><td>11</td><td>Step translation approach: cached action scripts (proposed) vs live LLM driving the browser</td><td>Proposal: cached + validated</td></tr>
+<tr><td>12</td><td>Must a person review action scripts before the first live run? Sample size?</td><td>—</td></tr>
+<tr><td>13</td><td>Failure recheck policy (automatic re-run count, who confirms)</td><td>Phase 0: script fixed, 6 cases re-run</td></tr>
+<tr><td>14</td><td>How the recorder tells "the known defect" from a different failure</td><td>e.g. expected wrong text stored in the label note</td></tr>
+<tr><td>15</td><td>Run cases that leave irreversible Reasons every time, or only on request</td><td>—</td></tr>
+<tr><td>16</td><td>Ever run the lockout case (AUR-201-TC29) and the Approve cases</td><td>Needs a lock-safe account / fresh data</td></tr>
+<tr><td>17</td><td>Gold match judge (LLM rubric, person, or both); 80% per story or overall; number of repeat runs</td><td>—</td></tr>
+<tr><td>18</td><td>Config file format and Python version</td><td>Proposal: YAML; Python version not recorded (Phase 0 used 3.9+)</td></tr>
+<tr><td>19</td><td>Output batch size for the writer and cost / time limits per story</td><td>—</td></tr>
+</table>
+<p>Plus the external answers in section 11 (QMetry version and API, real lists, Jira access, real UI docs, browsers and sizes, reviewer person).</p>
+</div>
+</details>
+
+<p class="foot">No credentials, tokens, real emails, internal addresses or app source code are included. TEST_USER, TEST_PASSWORD and AURORA_URL are placeholders. The dev site is called "dev environment" throughout.</p>
+</main>
+</div>
+<script>
+(function(){
+  var all=function(){return document.querySelectorAll('main details');};
+  document.getElementById('expandAll').onclick=function(){all().forEach(function(d){d.open=true;});};
+  document.getElementById('collapseAll').onclick=function(){all().forEach(function(d){d.open=false;});};
+  function openTarget(id){var el=document.getElementById(id);if(!el)return;var p=el;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement;}el.scrollIntoView({behavior:'smooth',block:'start'});}
+  document.querySelectorAll('nav.side a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var id=a.getAttribute('href').slice(1);openTarget(id);history.replaceState(null,'','#'+id);});});
+  if(location.hash)openTarget(location.hash.slice(1));
+  var links=[].slice.call(document.querySelectorAll('nav.side a'));
+  var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+  window.addEventListener('scroll',function(){var y=window.scrollY+90,cur=0;secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});links.forEach(function(l,i){l.classList.toggle('active',i===cur);});},{passive:true});
+  var modes=['system','light','dark'],btn=document.getElementById('themeBtn'),root=document.documentElement;
+  var m=0;try{m=Math.max(0,modes.indexOf(localStorage.getItem('tcg-theme')||'system'));}catch(e){}
+  function apply(){if(modes[m]==='system')root.removeAttribute('data-theme');else root.setAttribute('data-theme',modes[m]);btn.textContent='Theme: '+modes[m];}
+  apply();btn.onclick=function(){m=(m+1)%3;try{localStorage.setItem('tcg-theme',modes[m]);}catch(e){}apply();};
+})();
+</script>
+</body>
+</html>

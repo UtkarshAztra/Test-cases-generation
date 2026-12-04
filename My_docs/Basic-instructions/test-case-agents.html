@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Case Agents – Understanding & UI Test Types</title>
+<style>
+  :root {
+    --bg: #fbfcfd;
+    --text: #1c2430;
+    --muted: #5a6575;
+    --accent: #2f5d8a;
+    --line: #d9dfe6;
+    --tint: #eef3f8;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151a21;
+      --text: #e4e8ee;
+      --muted: #9aa5b3;
+      --accent: #8cb6e0;
+      --line: #2c3540;
+      --tint: #1d2530;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 17px/1.6 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  main { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  h1, h2, h3 {
+    font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    line-height: 1.25;
+  }
+  h1 { font-size: 2rem; margin: 0 0 .5rem; }
+  .sub { color: var(--muted); margin: 0 0 2.5rem; }
+  h2 {
+    font-size: 1.3rem;
+    margin: 2.5rem 0 .75rem;
+    padding-top: 1rem;
+    border-top: 2px solid var(--accent);
+  }
+  h3 { font-size: 1.05rem; color: var(--accent); margin: 1.5rem 0 .5rem; }
+  li { margin: .3rem 0; }
+  .note {
+    background: var(--tint);
+    border-left: 3px solid var(--accent);
+    padding: .75rem 1rem;
+    font-style: italic;
+  }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; background: var(--tint); }
+  @media print { body { background: #fff; color: #000; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Test Case Agents – Understanding &amp; UI Test Types</h1>
+  <p class="sub">Based on the meeting of 26 Nov 2026 about the CCA project.</p>
+
+  <h2>Purpose</h2>
+  <p>We need to build a set of AI agents for the CCA project to automate UI testing. We’ll start with test case generation because it’s the easiest step and the other agents build on it.</p>
+
+  <h2>Overall flow</h2>
+  <ol>
+    <li><strong>Requirement / app design.</strong> For example: “I’m building the Supply Protection page.”</li>
+    <li><strong>Stage 1, Test Case Generation agent.</strong> Decides <em>what</em> to test and writes about 10–15 step-by-step test cases with expected results.</li>
+    <li><strong>Save in QMetry.</strong> QMetry is the tool we use to manage test cases.</li>
+    <li><strong>Stage 2, UI Testing Automation agent.</strong> Turns the test cases into automated scripts in Selenium or Playwright (the tool isn’t chosen yet).</li>
+    <li><strong>Later, self-healing.</strong> The meeting named this but didn’t explain it. It usually means automated tests that fix themselves when the UI changes.</li>
+  </ol>
+
+  <h2>My understanding of the design (to confirm)</h2>
+  <p>The Test Case Generation agent could use a <strong>skill</strong>: a reusable set of instructions and checklists that teaches it how to write good test cases for common page types, such as login pages and forms. The agent applies the skill to each requirement to produce the actual test cases. The Stage 2 agent then automates those test cases.</p>
+  <p class="note">The meeting didn’t mention skills. I need to confirm this design with the solution architect.</p>
+
+  <h2>Point of view</h2>
+  <ul>
+    <li>This is black-box UI testing: think like a user who has no access to the code.</li>
+    <li>Write every test case for a layman. Assume the reader knows nothing and spell out every step.</li>
+    <li>Challenge: we don’t know the exact UI structure yet, so the agent may have to guess screens and menus.</li>
+  </ul>
+
+  <h2>Example: login page test cases</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>#</th><th>Scenario</th><th>Expected result</th></tr>
+    <tr><td>1</td><td>Both ID and password empty</td><td>Error says both fields are required</td></tr>
+    <tr><td>2</td><td>Only password entered</td><td>Error says ID is required</td></tr>
+    <tr><td>3</td><td>Only ID entered</td><td>Error says password is required</td></tr>
+    <tr><td>4</td><td>Wrong ID and wrong password</td><td>“Invalid credentials” error, no login</td></tr>
+    <tr><td>5</td><td>Wrong ID, correct password</td><td>“Invalid credentials” error, no login</td></tr>
+    <tr><td>6</td><td>Correct ID, wrong password</td><td>“Invalid credentials” error, no login</td></tr>
+    <tr><td>7</td><td>Correct ID and correct password</td><td>Login succeeds and the home page opens</td></tr>
+  </table>
+  </div>
+  <p>Other checks to consider: the password is masked, the error message doesn’t reveal which field was wrong, the account locks after repeated failures, and fields have length limits.</p>
+
+  <h2>Example from the meeting: Supply Protection page</h2>
+  <ol>
+    <li>Log in.</li>
+    <li>Find the menu on the left.</li>
+    <li>Click “Supply Protection” in that menu.</li>
+    <li>Enter a value (for example, a number).</li>
+    <li>Click Save.</li>
+  </ol>
+  <p><strong>Expected:</strong> the value is saved. If it is, the test case passes.</p>
+
+  <h2>Types of UI testing</h2>
+  <h3>Main types</h3>
+  <ol>
+    <li><strong>Functional testing:</strong> checks that each feature does what it should, such as saving a value.</li>
+    <li><strong>Smoke testing:</strong> a quick check that the main features work at all.</li>
+    <li><strong>Regression testing:</strong> checks that existing features still work after changes.</li>
+    <li><strong>End-to-end / flow testing:</strong> tests a full user journey from start to finish.</li>
+    <li><strong>Integration testing:</strong> checks that the UI works correctly with the backend and other services.</li>
+    <li><strong>Negative testing:</strong> uses wrong or empty inputs, like the login cases above.</li>
+    <li><strong>Boundary value testing:</strong> uses values at the edges, such as minimum and maximum lengths or numbers.</li>
+    <li><strong>Form validation testing:</strong> checks required fields, formats and error messages.</li>
+    <li><strong>Usability testing:</strong> checks that the UI is easy and clear to use.</li>
+    <li><strong>Compatibility testing:</strong> tests different browsers, devices and screen sizes.</li>
+    <li><strong>Accessibility testing:</strong> checks keyboard navigation, screen readers and colour contrast.</li>
+    <li><strong>Visual / layout testing:</strong> checks that elements look right and line up correctly.</li>
+  </ol>
+  <h3>Additional types</h3>
+  <ol start="13">
+    <li><strong>Sanity testing:</strong> a quick, focused check of one area after a fix.</li>
+    <li><strong>Exploratory testing:</strong> unscripted testing to find unexpected issues.</li>
+    <li><strong>User acceptance testing (UAT):</strong> business users confirm the app meets the requirement.</li>
+    <li><strong>Security testing (UI level):</strong> checks session timeout, password masking, access control and input injection.</li>
+    <li><strong>Performance testing (UI level):</strong> checks page load times and responsiveness.</li>
+    <li><strong>Localization testing:</strong> checks languages, date and number formats.</li>
+    <li><strong>Error handling testing:</strong> checks behaviour when the network or server fails.</li>
+    <li><strong>Data-driven testing:</strong> runs the same test with many sets of input data.</li>
+  </ol>
+
+  <h2>What makes a good test case</h2>
+  <ul>
+    <li>It has a clear title and one goal.</li>
+    <li>It lists preconditions, such as the user is logged in.</li>
+    <li>Its steps are numbered and simple.</li>
+    <li>It gives test data where needed.</li>
+    <li>It has a clear expected result, so the test either passes or fails.</li>
+    <li>It’s independent and repeatable.</li>
+  </ul>
+
+  <h2>QMetry</h2>
+  <p>QMetry is a test case management tool. The generated test cases will be stored there. Still to research: its format and fields, and how to upload test cases to it (for example, by import or API).</p>
+
+  <h2>Next steps</h2>
+  <ul>
+    <li>Finish researching UI test types and test case standards.</li>
+    <li>Use Claude Code (no agent yet) to write test cases for reference examples.</li>
+    <li>Read up on QMetry and how test cases go into it.</li>
+    <li>Get CCA context from the team and schedule a call.</li>
+    <li>Confirm the skill-based design with the solution architect.</li>
+  </ul>
+</main>
+</body>
+</html>

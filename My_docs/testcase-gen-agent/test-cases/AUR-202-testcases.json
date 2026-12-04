@@ -1,0 +1,618 @@
+{
+  "story": "AUR-202",
+  "story_summary": "Open Supply Protection and switch between Plan window and Flex window",
+  "generated": "2 Dec 2026",
+  "note": "Phase 0 output. UI test cases only. Status New, owner empty. TEST_USER / TEST_PASSWORD are placeholders.",
+  "page_model": {
+    "story": "AUR-202",
+    "page": "Supply Protection",
+    "path": "Left menu > Plan > Supply Protection (or Ctrl+K > Supply Protection); address AURORA_URL/supply",
+    "fields": [],
+    "actions": [
+      {
+        "name": "Vendor",
+        "state": "selected, no effect"
+      },
+      {
+        "name": "Distribution",
+        "state": "disabled",
+        "hover": "Internal transfers — coming soon"
+      },
+      {
+        "name": "Plan window / Flex window",
+        "default": "Plan window",
+        "loading": [
+          "Updating…",
+          "Loading recommendations…"
+        ]
+      },
+      {
+        "name": "DC: All DCs",
+        "state": "does nothing (DC filter not built)"
+      }
+    ],
+    "other_elements": [
+      "Summary cards (4 per window)",
+      "Risk Alerts / Flex Alerts panel",
+      "Days of Cover / Flex Outcome Distribution panel",
+      "Planned Order Recommendations / Flex Recommendations table"
+    ],
+    "figma": []
+  },
+  "acceptance_criteria": {
+    "AC1": "Left menu > Plan > Supply Protection opens the page; top bar shows Plan and Supply Protection",
+    "AC2": "Vendor selected; Distribution greyed out with hover \"Internal transfers — coming soon\"",
+    "AC3": "Window switch with Plan window / Flex window; Plan window selected on open",
+    "AC4": "Switching reloads cards, alerts, distribution and table; \"Updating…\" and \"Loading recommendations…\"",
+    "AC5": "Plan window cards: Revenue at Risk, SKUs at Risk, Service Level, Plan Orders",
+    "AC6": "Flex window cards: Revenue at Risk, Flex Triggers, Auto-applied, Escalations"
+  },
+  "test_cases": [
+    {
+      "id": "AUR-202-TC01",
+      "summary": "Open Supply Protection from the left menu",
+      "description": "Test ID: AUR-202-TC01\nGoal: the Supply Protection page opens from the left menu and shows its main parts in the Plan window.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC1, AC3, AC5\nAssumptions: SP A1 (data depends on the test environment)",
+      "priority": "Critical",
+      "labels": [
+        "supply-protection",
+        "smoke",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Smoke",
+      "estimated_minutes": 6,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC1",
+        "AC3",
+        "AC5"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the left menu.",
+          "input_data": "",
+          "expected_outcome": "\"Supply Protection\" is highlighted under the Plan group, and no other menu item is highlighted."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look at the control bar at the top of the page.",
+          "input_data": "",
+          "expected_outcome": "It shows \"Vendor\", \"Distribution\", the title \"Supply Protection — External (Vendor)\", \"DC All DCs\", the \"WINDOW\" switch with \"Plan window\" and \"Flex window\", and an \"Approve\" button (\"Approve (N)\" when there are rows to approve)."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Look at the four summary cards under the control bar.",
+          "input_data": "",
+          "expected_outcome": "The cards are titled \"REVENUE AT RISK\", \"SKUS AT RISK\", \"SERVICE LEVEL\" and \"PLAN ORDERS\" (shown in capitals; the story names them \"Revenue at Risk\", \"SKUs at Risk\", \"Service Level\" and \"Plan Orders\"). Each card shows a value."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Look below the cards.",
+          "input_data": "",
+          "expected_outcome": "The \"Risk Alerts\" panel is on the left and the \"Days of Cover Distribution\" panel is on the right."
+        },
+        {
+          "step_no": 6,
+          "step_description": "Scroll down to the table.",
+          "input_data": "",
+          "expected_outcome": "The table \"Planned Order Recommendations\" is shown with a \"Save\" button above it on the right."
+        }
+      ],
+      "ui_test_types": [
+        "Smoke"
+      ]
+    },
+    {
+      "id": "AUR-202-TC02",
+      "summary": "Open Supply Protection from the Search box (Ctrl+K)",
+      "description": "Test ID: AUR-202-TC02\nGoal: the page can also be reached through the command bar.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC1\nAssumptions: pages-index.md: the command bar lists \"Supply Protection\"",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "flow",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC1"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Press Ctrl+K (⌘K on Mac).",
+          "input_data": "",
+          "expected_outcome": "A search box with the placeholder \"Search or navigate...\" opens over a dimmed page."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the page name.",
+          "input_data": "Supply Protection",
+          "expected_outcome": "\"Supply Protection\" is listed in the results."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Click \"Supply Protection\" in the results.",
+          "input_data": "",
+          "expected_outcome": "The search box closes and the Supply Protection page opens. The top bar shows \"Plan › Supply Protection\"."
+        }
+      ],
+      "ui_test_types": [
+        "UI flow"
+      ]
+    },
+    {
+      "id": "AUR-202-TC03",
+      "summary": "Vendor is selected and Distribution is greyed out with a hover text",
+      "description": "Test ID: AUR-202-TC03\nGoal: only the Vendor channel can be used; Distribution is disabled and says why.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC2\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "ui-state"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC2"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the \"Vendor\" and \"Distribution\" buttons at the left of the control bar.",
+          "input_data": "",
+          "expected_outcome": "\"Vendor\" is shown as selected (dark background). \"Distribution\" is greyed out."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Move the mouse over \"Distribution\" and wait 2 seconds.",
+          "input_data": "",
+          "expected_outcome": "The hover text \"Internal transfers — coming soon\" is shown."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Click \"Distribution\".",
+          "input_data": "",
+          "expected_outcome": "Nothing changes: \"Vendor\" stays selected, the title still reads \"Supply Protection — External (Vendor)\" and the table is unchanged."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-202-TC04",
+      "summary": "Plan window is selected when the page opens",
+      "description": "Test ID: AUR-202-TC04\nGoal: the page always opens on the Plan window, also after a browser refresh while the Flex window was shown.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC3\nAssumptions: SP business rule 1: the chosen window is not remembered (AUR-202 open question 2)",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC3"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the \"WINDOW\" switch in the control bar.",
+          "input_data": "",
+          "expected_outcome": "It has two options, \"Plan window\" and \"Flex window\". \"Plan window\" is selected (dark background)."
+        },
+        {
+          "step_no": 3,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Flex window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected. The table is titled \"Flex Recommendations\" and has rows."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Refresh the browser (press F5) and wait until the table has loaded.",
+          "input_data": "",
+          "expected_outcome": "\"Plan window\" is selected again and the table is titled \"Planned Order Recommendations\"."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-202-TC05",
+      "summary": "Switching to Flex window reloads cards, panels and table for the Flex window",
+      "description": "Test ID: AUR-202-TC05\nGoal: clicking \"Flex window\" shows loading texts and then the Flex cards, alerts, distribution and table.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC4, AC6\nAssumptions: The loading texts can be very short; the browser's network throttling is used to slow them down",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 7,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC4",
+        "AC6"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Press F12, open the Network tab and set throttling to \"Slow 3G\". Keep the developer tools open.",
+          "input_data": "Slow 3G",
+          "expected_outcome": "Network throttling is set to Slow 3G."
+        },
+        {
+          "step_no": 3,
+          "step_description": "In the control bar, click \"Flex window\" and look at the page straight away.",
+          "input_data": "",
+          "expected_outcome": "\"Updating…\" shows above the summary cards and \"Loading recommendations…\" shows as the first line of the table."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Wait until \"Loading recommendations…\" is gone. Set throttling back to \"No throttling\" and close the developer tools.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Look at the four summary cards under the control bar.",
+          "input_data": "",
+          "expected_outcome": "The cards are titled \"REVENUE AT RISK\", \"FLEX TRIGGERS\", \"AUTO-APPLIED\" and \"ESCALATIONS\" (the story names them \"Revenue at Risk\", \"Flex Triggers\", \"Auto-applied\" and \"Escalations\"). Each card shows a value."
+        },
+        {
+          "step_no": 6,
+          "step_description": "Look at the two panels below the cards.",
+          "input_data": "",
+          "expected_outcome": "The left panel is titled \"Flex Alerts\" and the right panel is titled \"Flex Outcome Distribution\"."
+        },
+        {
+          "step_no": 7,
+          "step_description": "Look at the table.",
+          "input_data": "",
+          "expected_outcome": "The table is titled \"Flex Recommendations\" and the tag \"Flex window · committed slushy orders\" is shown above it on the right."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-202-TC06",
+      "summary": "Switching back to Plan window shows the Plan cards, panels and table",
+      "description": "Test ID: AUR-202-TC06\nGoal: clicking \"Plan window\" after the Flex window brings back all Plan window content.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC4, AC5\nAssumptions: None",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 6,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC4",
+        "AC5"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Flex window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected. The table is titled \"Flex Recommendations\" and has rows."
+        },
+        {
+          "step_no": 3,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Plan window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Plan window\" is selected. The table is titled \"Planned Order Recommendations\"."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Look at the four summary cards under the control bar.",
+          "input_data": "",
+          "expected_outcome": "The cards are titled \"REVENUE AT RISK\", \"SKUS AT RISK\", \"SERVICE LEVEL\" and \"PLAN ORDERS\" (shown in capitals; the story names them \"Revenue at Risk\", \"SKUs at Risk\", \"Service Level\" and \"Plan Orders\"). Each card shows a value."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Look at the two panels below the cards.",
+          "input_data": "",
+          "expected_outcome": "The left panel is titled \"Risk Alerts\" and the right panel is titled \"Days of Cover Distribution\"."
+        },
+        {
+          "step_no": 6,
+          "step_description": "Look at the table.",
+          "input_data": "",
+          "expected_outcome": "The table is titled \"Planned Order Recommendations\" and the tag \"Plan window · new orders at fence\" is shown above it on the right."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-202-TC07",
+      "summary": "Plan window cards show their sub-texts",
+      "description": "Test ID: AUR-202-TC07\nGoal: each Plan window card shows a value and its sub-text.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC5\nAssumptions: Team decision 9: values and amount formats are not checked",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "ui-state"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 2,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC5"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at each of the four summary cards.",
+          "input_data": "",
+          "expected_outcome": "\"REVENUE AT RISK\" shows an amount and \"if no action taken\"; \"SKUS AT RISK\" shows a number and \"need action this window\"; \"SERVICE LEVEL\" shows a percentage and \"current baseline\"; \"PLAN ORDERS\" shows a number and \"vendor → DC\"."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-202-TC08",
+      "summary": "Flex window cards show their sub-texts",
+      "description": "Test ID: AUR-202-TC08\nGoal: each Flex window card shows a value and its sub-text.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC6\nAssumptions: Team decision 9: values and amount formats are not checked",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "ui-state"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC6"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Flex window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected. The table is titled \"Flex Recommendations\" and has rows."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look at each of the four summary cards.",
+          "input_data": "",
+          "expected_outcome": "\"REVENUE AT RISK\" shows an amount and \"if no action taken\"; \"FLEX TRIGGERS\" shows a number and \"committed orders in slushy\"; \"AUTO-APPLIED\" shows a number and \"within vendor flex bounds\"; \"ESCALATIONS\" shows a number and \"exceed bounds — review\"."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-202-TC09",
+      "summary": "Switching window throws away unsaved edits without a warning",
+      "description": "Test ID: AUR-202-TC09\nGoal: unsaved Override edits are lost when the window is switched, and no warning is shown (intended, team decision 4).\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC4\nAssumptions: SP A7 / team decision 4: no warning is intended\nNotes: No data is saved by this case.",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "negative"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 6,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the table, find the first row whose OVERRIDE column shows a number box (not \"—\"). Write down its SKU name and Override value.",
+          "input_data": "",
+          "expected_outcome": "The row and its Override value are noted."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Click in that row's OVERRIDE box, select the number and type a new one.",
+          "input_data": "150 (or 151 if the box already shows 150)",
+          "expected_outcome": "The box shows the new number. The button above the table reads \"Save (1)\"."
+        },
+        {
+          "step_no": 4,
+          "step_description": "In the control bar, click \"Flex window\".",
+          "input_data": "",
+          "expected_outcome": "No warning or pop-up appears. The page switches to the Flex window and the button reads \"Save\" (greyed out)."
+        },
+        {
+          "step_no": 5,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Plan window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Plan window\" is selected. The table is titled \"Planned Order Recommendations\"."
+        },
+        {
+          "step_no": 6,
+          "step_description": "Look at the row noted in step 2.",
+          "input_data": "",
+          "expected_outcome": "Its OVERRIDE box shows the value written down in step 2, not the new number. The button reads \"Save\" (greyed out)."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-202-TC10",
+      "summary": "Switch windows using only the keyboard",
+      "description": "Test ID: AUR-202-TC10\nGoal: the window switch can be reached and used with the keyboard.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC3, AC4\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "accessibility"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Accessibility",
+      "estimated_minutes": 4,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC3",
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Click on an empty part of the control bar, then press Tab until \"Flex window\" has the focus.",
+          "input_data": "",
+          "expected_outcome": "A focus outline is visible on \"Flex window\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Press Enter.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected and the table is titled \"Flex Recommendations\" once loading ends."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Press Shift+Tab until \"Plan window\" has the focus, then press Enter.",
+          "input_data": "",
+          "expected_outcome": "A focus outline was visible on \"Plan window\". \"Plan window\" is selected and the table is titled \"Planned Order Recommendations\"."
+        }
+      ],
+      "ui_test_types": [
+        "Accessibility"
+      ]
+    },
+    {
+      "id": "AUR-202-TC11",
+      "summary": "Fast switching ends on the last window clicked",
+      "description": "Test ID: AUR-202-TC11\nGoal: when the window is switched several times quickly, the page ends up showing the window that was clicked last.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1).\nAcceptance criteria covered: AC4\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "functional"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-202",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Click \"Flex window\", \"Plan window\" and \"Flex window\" quickly one after the other (within about 2 seconds).",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Wait until \"Loading recommendations…\" and \"Updating…\" are gone.",
+          "input_data": "",
+          "expected_outcome": "The table is titled \"Flex Recommendations\", the panels are titled \"Flex Alerts\" and \"Flex Outcome Distribution\", and the cards are the Flex cards (\"FLEX TRIGGERS\", \"AUTO-APPLIED\", \"ESCALATIONS\")."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    }
+  ]
+}

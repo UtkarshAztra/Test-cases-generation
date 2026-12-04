@@ -1,0 +1,149 @@
+{
+  "_demo_note": "SYNTHETIC DATA for Phase 0. Not real Jira data. Shape follows the Jira REST API v2 search response (GET /rest/api/2/search?jql=project=AUR AND issuetype=Story&expand=names). Custom field IDs, URLs and Figma links are placeholders.",
+  "expand": "names,schema",
+  "startAt": 0,
+  "maxResults": 50,
+  "total": 6,
+  "names": {
+    "summary": "Summary",
+    "description": "Description",
+    "issuetype": "Issue Type",
+    "project": "Project",
+    "status": "Status",
+    "priority": "Priority",
+    "labels": "Labels",
+    "components": "Components",
+    "parent": "Parent",
+    "customfield_10016": "Story Points",
+    "customfield_10100": "Acceptance Criteria",
+    "customfield_10101": "Figma Link"
+  },
+  "issues": [
+    {
+      "id": "10101",
+      "key": "AUR-101",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10101",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-100", "fields": { "summary": "Supply protection planning" } },
+        "summary": "Save a supply protection plan",
+        "description": "As a planner, I want to save my supply protection plan, so that I can reuse it later.\n\nPage: Supply Protection (left menu > Supply Protection).\nThe page has a Plan name field, a Protection level field and a Save button. Saved plans are listed in the Saved plans panel on the right side of the same page.",
+        "customfield_10100": "1. A Save button is visible at the bottom right of the Supply Protection page.\n2. The Save button stays disabled until both Plan name and Protection level are filled.\n3. Plan name is required and allows up to 50 characters.\n4. Protection level accepts whole numbers from 0 to 10 only. Any other value shows the message \"Enter a whole number from 0 to 10\" under the field.\n5. After clicking Save, the message \"Plan saved\" appears and the plan is added to the top of the Saved plans panel.\n6. A saved plan is still listed in the Saved plans panel after the page is refreshed.",
+        "customfield_10101": "https://www.figma.com/design/DEMO0000/Aurora-UI?node-id=101-1",
+        "customfield_10016": 3,
+        "status": { "name": "To Do" },
+        "priority": { "name": "High" },
+        "labels": ["supply-protection"],
+        "components": [{ "name": "Supply Protection" }],
+        "created": "2026-11-20T10:00:00.000+0530",
+        "updated": "2026-11-28T15:30:00.000+0530"
+      }
+    },
+    {
+      "id": "10102",
+      "key": "AUR-102",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10102",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-090", "fields": { "summary": "Access to Aurora" } },
+        "summary": "Log in to Aurora",
+        "description": "As a registered user, I want to log in with my email and password, so that I can see my plans.\n\nPage: Login (first page shown when Aurora is opened).\nThe page has an Email field, a Password field with a show/hide (eye) icon, and a Log in button.",
+        "customfield_10100": "1. Email and Password are both required. If either is empty, \"This field is required\" appears under that field.\n2. Email must be a valid email format. Otherwise \"Enter a valid email address\" appears under the field.\n3. The password is masked by default. Clicking the eye icon shows it, and clicking again hides it.\n4. With a correct email and password, clicking Log in opens the Dashboard.\n5. With a wrong email or password, the message \"Email or password is incorrect\" appears above the form. The message does not say which one is wrong.\n6. After 5 failed attempts in a row, the message \"Your account is locked. Try again in 15 minutes.\" appears and the Log in button is disabled.\n7. Pressing Enter in the Password field works the same as clicking Log in.",
+        "customfield_10101": null,
+        "customfield_10016": 2,
+        "status": { "name": "To Do" },
+        "priority": { "name": "Highest" },
+        "labels": ["login"],
+        "components": [{ "name": "Authentication" }],
+        "created": "2026-11-18T09:15:00.000+0530",
+        "updated": "2026-11-27T11:00:00.000+0530"
+      }
+    },
+    {
+      "id": "10103",
+      "key": "AUR-103",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10103",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-100", "fields": { "summary": "Supply protection planning" } },
+        "summary": "Search and filter saved plans",
+        "description": "As a planner, I want to search and filter my saved plans, so that I can quickly find the one I need.\n\nPage: Saved Plans (left menu > Saved Plans).\nThe page shows a table of plans (Plan name, Protection level, Status, Last updated), a Search box above the table, a Status filter dropdown (All, Draft, Active, Archived) and a Clear filters link.",
+        "customfield_10100": "1. Typing in the Search box filters the table by plan name as the user types. The search ignores upper and lower case.\n2. The Status filter shows only the plans with the selected status. The default value is All.\n3. Search and Status filter work together.\n4. The text \"Showing X of Y plans\" above the table updates with every search or filter change.\n5. When no plan matches, the table is replaced by the message \"No plans match your search\" and a Clear filters link.\n6. Clicking Clear filters empties the Search box, sets Status back to All and shows all plans.\n7. The Search box accepts up to 100 characters.",
+        "customfield_10101": null,
+        "customfield_10016": 3,
+        "status": { "name": "To Do" },
+        "priority": { "name": "Medium" },
+        "labels": ["saved-plans"],
+        "components": [{ "name": "Supply Protection" }],
+        "created": "2026-11-21T14:20:00.000+0530",
+        "updated": "2026-11-28T10:05:00.000+0530"
+      }
+    },
+    {
+      "id": "10104",
+      "key": "AUR-104",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10104",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-100", "fields": { "summary": "Supply protection planning" } },
+        "summary": "Delete a saved plan",
+        "description": "As a planner, I want to delete a saved plan I no longer need, so that my list stays clean.\n\nPage: Saved Plans. Each row in the plans table has a Delete (bin) icon at the end of the row.",
+        "customfield_10100": "1. Clicking the Delete icon opens a confirmation dialog: \"Delete plan <plan name>? This cannot be undone.\" with the buttons Cancel and Delete.\n2. Clicking Cancel, pressing Esc, or clicking outside the dialog closes it, and the plan is not deleted.\n3. Clicking Delete removes the plan from the table and shows the message \"Plan deleted\" for 5 seconds.\n4. The text \"Showing X of Y plans\" updates after a delete.\n5. Plans with the status Active cannot be deleted: the Delete icon is greyed out and hovering over it shows the tooltip \"Active plans cannot be deleted\".\n6. Keyboard focus moves to the Cancel button when the dialog opens.",
+        "customfield_10101": null,
+        "customfield_10016": 2,
+        "status": { "name": "To Do" },
+        "priority": { "name": "Medium" },
+        "labels": ["saved-plans"],
+        "components": [{ "name": "Supply Protection" }],
+        "created": "2026-11-21T15:00:00.000+0530",
+        "updated": "2026-11-28T10:10:00.000+0530"
+      }
+    },
+    {
+      "id": "10105",
+      "key": "AUR-105",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10105",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-110", "fields": { "summary": "User settings" } },
+        "summary": "Edit notification settings",
+        "description": "As a user, I want to choose which notifications I get and where, so that I only receive alerts I care about.\n\nPage: Settings > Notifications tab.\nThe tab has three toggles (Plan saved, Plan deleted, Weekly summary), an Alert email field, and Save and Cancel buttons.",
+        "customfield_10100": "1. Each toggle can be switched on or off. All toggles are on by default for a new user.\n2. Alert email is required when at least one toggle is on, and must be a valid email format.\n3. Save is disabled until something on the tab changes.\n4. Clicking Save shows the message \"Settings saved\". The new values are shown when the user comes back to the tab later.\n5. Clicking Cancel puts back the last saved values.\n6. If the user tries to leave the tab with unsaved changes, a dialog asks \"Discard unsaved changes?\" with the buttons Stay and Discard.\n7. When all toggles are off, the Alert email field is disabled.",
+        "customfield_10101": "https://www.figma.com/design/DEMO0000/Aurora-UI?node-id=105-1",
+        "customfield_10016": 3,
+        "status": { "name": "To Do" },
+        "priority": { "name": "Low" },
+        "labels": ["settings"],
+        "components": [{ "name": "Settings" }],
+        "created": "2026-11-22T11:30:00.000+0530",
+        "updated": "2026-11-29T09:45:00.000+0530"
+      }
+    },
+    {
+      "id": "10106",
+      "key": "AUR-106",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10106",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-120", "fields": { "summary": "Dashboard" } },
+        "summary": "View plan summary cards on the Dashboard",
+        "description": "As a planning manager, I want to see summary cards on the Dashboard on my laptop and tablet, so that I can check plan status at a glance.\n\nPage: Dashboard (opens after login).\nThe page shows three cards: Total plans, Active plans, Draft plans. Each card shows a number and a \"View\" link.",
+        "customfield_10100": "1. The Dashboard shows three cards: Total plans, Active plans, Draft plans. Each card shows a count.\n2. The counts match the number of plans with that status on the Saved Plans page.\n3. Clicking \"View\" on a card opens Saved Plans with the Status filter set to match the card. Total plans sets the filter to All.\n4. \"Last updated\" under the cards shows the date and time in the format DD-MMM-YYYY HH:mm, for example 30-Nov-2026 16:45.\n5. On screens 1024 px wide or wider, the cards are shown in one row. Between 768 px and 1023 px (tablet), they are shown in a 2 + 1 layout, with no horizontal scrolling.\n6. When the user has no plans, each card shows 0, and the message \"No plans yet. Create your first plan.\" appears with a link to the Supply Protection page.",
+        "customfield_10101": null,
+        "customfield_10016": 3,
+        "status": { "name": "To Do" },
+        "priority": { "name": "Medium" },
+        "labels": ["dashboard"],
+        "components": [{ "name": "Dashboard" }],
+        "created": "2026-11-23T16:10:00.000+0530",
+        "updated": "2026-11-29T12:20:00.000+0530"
+      }
+    }
+  ]
+}

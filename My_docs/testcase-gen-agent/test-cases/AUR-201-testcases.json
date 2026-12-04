@@ -1,0 +1,1396 @@
+{
+  "story": "AUR-201",
+  "story_summary": "Sign in to Aurora with email and password",
+  "generated": "2 Dec 2026",
+  "note": "Phase 0 output. UI test cases only. Status New, owner empty. TEST_USER / TEST_PASSWORD are placeholders.",
+  "page_model": {
+    "story": "AUR-201",
+    "page": "Login (Sign in)",
+    "path": "Opens by itself when signed out; address AURORA_URL/login",
+    "fields": [
+      {
+        "name": "Email",
+        "type": "email text box",
+        "required": true,
+        "max_length": 254,
+        "rules": "spaces at start/end ignored, not case-sensitive, no format check on the page",
+        "placeholder": "you@example.com"
+      },
+      {
+        "name": "Password",
+        "type": "password box (hidden)",
+        "required": true,
+        "max_length": 128,
+        "rules": "case-sensitive, spaces count",
+        "placeholder": "••••••••"
+      }
+    ],
+    "actions": [
+      {
+        "name": "Sign in",
+        "busy": "Signing in…",
+        "success": "Home opens (or the page asked for)",
+        "keyboard": "Enter in either box"
+      },
+      {
+        "name": "Continue with SSO",
+        "shown": "only when single sign-on is on (off in the test environment)"
+      }
+    ],
+    "messages": [
+      "Email and password are required.",
+      "Invalid email or password",
+      "email too long",
+      "password too long",
+      "Too many failed login attempts — try again later",
+      "Account temporarily locked — try again later",
+      "Login failed (today, for every refusal: known defect)"
+    ],
+    "other_elements": [
+      "Left brand panel (wide screens only)",
+      "Footer note \"Access is provisioned by your workspace admin.\""
+    ],
+    "figma": []
+  },
+  "acceptance_criteria": {
+    "AC1": "Signed-out user is sent to Sign in, then back to the page asked for (or Home)",
+    "AC2": "Session ends: background renewal; if it fails, Sign in then back to the same page",
+    "AC3": "Valid sign-in opens Home; \"Signing in…\" busy state; Enter works like Sign in",
+    "AC4": "Error messages in the red box (required, invalid, too many attempts, locked)",
+    "AC5": "\"Continue with SSO\" shown only when single sign-on is on"
+  },
+  "test_cases": [
+    {
+      "id": "AUR-201-TC01",
+      "summary": "Sign in page opens with all its main parts",
+      "description": "Test ID: AUR-201-TC01\nGoal: the Sign in page opens by itself for a signed-out user and shows its heading, both boxes, the Sign in button and the footer note, with no single sign-on button.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC5\nAssumptions: Login A2 (single sign-on is off in the test environment)",
+      "priority": "Critical",
+      "labels": [
+        "login",
+        "smoke",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Smoke",
+      "estimated_minutes": 5,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC5"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the form on the right side of the page.",
+          "input_data": "",
+          "expected_outcome": "The heading \"Sign in\" and the sub-text \"Enter your email and password to continue.\" are shown."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look at the two boxes under the sub-text.",
+          "input_data": "",
+          "expected_outcome": "An \"Email\" box with the placeholder \"you@example.com\" and a \"Password\" box are shown. The cursor is in the Email box."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Look under the Password box.",
+          "input_data": "",
+          "expected_outcome": "A \"Sign in\" button is shown, and under it the note \"Access is provisioned by your workspace admin.\". No red box is shown."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Look between the \"Sign in\" button and the footer note.",
+          "input_data": "",
+          "expected_outcome": "No \"or\" divider and no \"Continue with SSO\" button are shown."
+        }
+      ],
+      "ui_test_types": [
+        "Smoke",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-201-TC02",
+      "summary": "Sign in with a valid email and password opens Home",
+      "description": "Test ID: AUR-201-TC02\nGoal: a user with valid details who clicks \"Sign in\" is signed in and lands on Home (not Planner Home).\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC3\nAssumptions: Login A1 does not apply (no error expected)",
+      "priority": "Critical",
+      "labels": [
+        "login",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 5,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC3"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Click in the Email box and type the valid email.",
+          "input_data": "TEST_USER",
+          "expected_outcome": "The email is shown in the Email box."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Click in the Password box and type the valid password.",
+          "input_data": "TEST_PASSWORD",
+          "expected_outcome": "Each character shows as a dot; the password text is not visible."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Click \"Sign in\".",
+          "input_data": "",
+          "expected_outcome": "The Home page opens. The top bar shows \"Home\" and \"Home\" is highlighted in the left menu."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Look at the left menu under the Plan group.",
+          "input_data": "",
+          "expected_outcome": "\"Home\" is highlighted and \"Planner Home\" is not highlighted."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-201-TC03",
+      "summary": "Sign in button and boxes are greyed out while signing in",
+      "description": "Test ID: AUR-201-TC03\nGoal: while the sign-in request runs, the button shows \"Signing in…\" and the button and both boxes cannot be used.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC3\nAssumptions: The busy state can be very short; the browser's network throttling is used to slow it down",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "ui-state",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 6,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC3"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Open the browser developer tools (press F12), open the Network tab and set throttling to \"Slow 3G\". Keep the tools open.",
+          "input_data": "Slow 3G",
+          "expected_outcome": "Network throttling is set to Slow 3G."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Type the valid email and password in the two boxes.",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "The email is shown; the password shows as dots."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Click \"Sign in\" and look at the form straight away.",
+          "input_data": "",
+          "expected_outcome": "The button shows a spinner and the text \"Signing in…\". The button, the Email box and the Password box are greyed out."
+        },
+        {
+          "step_no": 5,
+          "step_description": "While \"Signing in…\" is shown, try to click in the Email box and type a letter.",
+          "input_data": "x",
+          "expected_outcome": "Nothing can be typed; the Email box keeps the email from step 3."
+        },
+        {
+          "step_no": 6,
+          "step_description": "Wait until the page changes. Then set throttling back to \"No throttling\" and close the developer tools.",
+          "input_data": "",
+          "expected_outcome": "The Home page opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-201-TC04",
+      "summary": "Pressing Enter in the Password box signs the user in",
+      "description": "Test ID: AUR-201-TC04\nGoal: pressing Enter in the Password box works the same as clicking \"Sign in\".\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC3\nAssumptions: None",
+      "priority": "High",
+      "labels": [
+        "login",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC3"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email in the Email box.",
+          "input_data": "TEST_USER",
+          "expected_outcome": "The email is shown in the Email box."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Type the valid password in the Password box and, with the cursor still in the Password box, press Enter.",
+          "input_data": "TEST_PASSWORD",
+          "expected_outcome": "The Home page opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-201-TC05",
+      "summary": "Pressing Enter in the Email box signs the user in",
+      "description": "Test ID: AUR-201-TC05\nGoal: pressing Enter in the Email box works the same as clicking \"Sign in\".\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC3\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "functional",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC3"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Click in the Password box and type the valid password.",
+          "input_data": "TEST_PASSWORD",
+          "expected_outcome": "The password shows as dots."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Click in the Email box, type the valid email and, with the cursor still in the Email box, press Enter.",
+          "input_data": "TEST_USER",
+          "expected_outcome": "The Home page opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-201-TC06",
+      "summary": "Email typed in upper case or with spaces around it still signs in",
+      "description": "Test ID: AUR-201-TC06\nGoal: the email is not case-sensitive and spaces before and after it are ignored.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC3\nAssumptions: Login business rule 3",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "equivalence",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC3"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email in UPPER CASE in the Email box and the valid password in the Password box. Click \"Sign in\".",
+          "input_data": "Email: TEST_USER in upper case\nPassword: TEST_PASSWORD",
+          "expected_outcome": "The Home page opens and the top bar shows \"Home\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Close the private window. Open a new private window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "The Sign in page opens with empty boxes."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Type two spaces, then the valid email, then two spaces in the Email box. Type the valid password. Click \"Sign in\".",
+          "input_data": "Email: \"  \" + TEST_USER + \"  \"\nPassword: TEST_PASSWORD",
+          "expected_outcome": "The Home page opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "Equivalence partitioning"
+      ]
+    },
+    {
+      "id": "AUR-201-TC07",
+      "summary": "Both boxes empty shows \"Email and password are required.\"",
+      "description": "Test ID: AUR-201-TC07\nGoal: the form is not sent when both boxes are empty.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "validation",
+        "negative"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 2,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Leave both boxes empty and click \"Sign in\".",
+          "input_data": "",
+          "expected_outcome": "A red box above the Email box shows \"Email and password are required.\". The Sign in page stays open."
+        }
+      ],
+      "ui_test_types": [
+        "Form validation",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-201-TC08",
+      "summary": "Only the password filled in shows \"Email and password are required.\"",
+      "description": "Test ID: AUR-201-TC08\nGoal: the form is not sent when the Email box is empty.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "validation",
+        "negative"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Leave the Email box empty. Type the valid password in the Password box.",
+          "input_data": "TEST_PASSWORD",
+          "expected_outcome": "The password shows as dots."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Click \"Sign in\".",
+          "input_data": "",
+          "expected_outcome": "A red box above the Email box shows \"Email and password are required.\". The Sign in page stays open."
+        }
+      ],
+      "ui_test_types": [
+        "Form validation"
+      ]
+    },
+    {
+      "id": "AUR-201-TC09",
+      "summary": "Only the email filled in shows \"Email and password are required.\"",
+      "description": "Test ID: AUR-201-TC09\nGoal: the form is not sent when the Password box is empty.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "validation",
+        "negative"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email in the Email box. Leave the Password box empty.",
+          "input_data": "TEST_USER",
+          "expected_outcome": "The email is shown in the Email box."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Click \"Sign in\".",
+          "input_data": "",
+          "expected_outcome": "A red box above the Email box shows \"Email and password are required.\". The Sign in page stays open."
+        }
+      ],
+      "ui_test_types": [
+        "Form validation"
+      ]
+    },
+    {
+      "id": "AUR-201-TC10",
+      "summary": "Email made only of spaces is sent and refused with \"Invalid email or password\"",
+      "description": "Test ID: AUR-201-TC10\nGoal: an Email box holding only spaces counts as filled, so the required message is not shown and the sign-in is refused.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed); Login business rule 1\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released.",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "negative",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 2,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type three spaces in the Email box and any password in the Password box. Click \"Sign in\".",
+          "input_data": "Email: \"   \" (3 spaces)\nPassword: WrongPass123!",
+          "expected_outcome": "A red box above the Email box shows \"Invalid email or password\". The message \"Email and password are required.\" is not shown. The Sign in page stays open."
+        }
+      ],
+      "ui_test_types": [
+        "Negative input"
+      ]
+    },
+    {
+      "id": "AUR-201-TC11",
+      "summary": "Wrong password shows \"Invalid email or password\"",
+      "description": "Test ID: AUR-201-TC11\nGoal: a valid email with a wrong password is refused with the general message.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed)\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released. The last step signs in once to reset the failed-attempt count.",
+      "priority": "High",
+      "labels": [
+        "login",
+        "negative",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email and a wrong password. Click \"Sign in\".",
+          "input_data": "Email: TEST_USER\nPassword: WrongPass123!",
+          "expected_outcome": "A red box above the Email box shows \"Invalid email or password\". The Sign in page stays open and Home does not open."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Clear both boxes. Type the valid email in Email and the valid password in Password, then click \"Sign in\". This resets the failed-attempt count for TEST_USER.",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "Home opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "Negative input",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-201-TC12",
+      "summary": "Unknown email and wrong password show the same message",
+      "description": "Test ID: AUR-201-TC12\nGoal: the message for an unknown email is the same as for a wrong password, so the user cannot tell which one was wrong.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed); Login business rule 2\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released.",
+      "priority": "High",
+      "labels": [
+        "login",
+        "negative",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type an email that has no account and any password. Click \"Sign in\".",
+          "input_data": "Email: unknown.user@example.com\nPassword: WrongPass123!",
+          "expected_outcome": "A red box above the Email box shows \"Invalid email or password\". The Sign in page stays open."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Clear both boxes. Type the valid email and a wrong password. Click \"Sign in\".",
+          "input_data": "Email: TEST_USER\nPassword: WrongPass123!",
+          "expected_outcome": "A red box above the Email box shows \"Invalid email or password\". The text is exactly the same as in step 2 and does not say whether the email or the password was wrong."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Clear both boxes. Type the valid email in Email and the valid password in Password, then click \"Sign in\". This resets the failed-attempt count for TEST_USER.",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "Home opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "Negative input",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-201-TC13",
+      "summary": "Badly formatted emails are sent without a browser pop-up and refused",
+      "description": "Test ID: AUR-201-TC13\nGoal: the page does not check the email format and shows no browser pop-up; the sign-in service refuses the email.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed); Login fields table: browser format check is turned off\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released.",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "negative",
+        "validation",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type an email with no \"@\" and any password. Click \"Sign in\".",
+          "input_data": "Email: not-an-email\nPassword: WrongPass123!",
+          "expected_outcome": "No browser pop-up appears. A red box above the Email box shows \"Invalid email or password\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Clear the Email box, type an email with no domain after \"@\" and click \"Sign in\".",
+          "input_data": "Email: user@\nPassword: WrongPass123!",
+          "expected_outcome": "No browser pop-up appears. A red box above the Email box shows \"Invalid email or password\"."
+        }
+      ],
+      "ui_test_types": [
+        "Negative input",
+        "Form validation"
+      ]
+    },
+    {
+      "id": "AUR-201-TC14",
+      "summary": "Well-formed email with special characters and no account is refused",
+      "description": "Test ID: AUR-201-TC14\nGoal: an email with allowed special characters is sent to the service and refused like any unknown account.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed)\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released.",
+      "priority": "Low",
+      "labels": [
+        "login",
+        "equivalence",
+        "negative",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 2,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the email with a \"+\" sign and any password. Click \"Sign in\".",
+          "input_data": "Email: test+tag@example.com\nPassword: WrongPass123!",
+          "expected_outcome": "A red box above the Email box shows \"Invalid email or password\". The Sign in page stays open."
+        }
+      ],
+      "ui_test_types": [
+        "Equivalence partitioning",
+        "Negative input"
+      ]
+    },
+    {
+      "id": "AUR-201-TC15",
+      "summary": "Password with the case of its letters flipped is refused",
+      "description": "Test ID: AUR-201-TC15\nGoal: the password is case-sensitive.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed); Login business rule 3\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released.",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "negative",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email. In the Password box type the valid password with every upper-case letter typed in lower case and every lower-case letter in upper case. Click \"Sign in\".",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD with the case of its letters flipped",
+          "expected_outcome": "A red box above the Email box shows \"Invalid email or password\". Home does not open."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Clear both boxes. Type the valid email in Email and the valid password in Password, then click \"Sign in\". This resets the failed-attempt count for TEST_USER.",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "Home opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "Negative input"
+      ]
+    },
+    {
+      "id": "AUR-201-TC16",
+      "summary": "Password with an extra space at the end is refused",
+      "description": "Test ID: AUR-201-TC16\nGoal: spaces in the password count as characters and are not removed.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed); Login fields table: password spaces are not removed\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released.",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "negative",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email. Type the valid password followed by one space. Click \"Sign in\".",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD + \" \"",
+          "expected_outcome": "A red box above the Email box shows \"Invalid email or password\". Home does not open."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Clear both boxes. Type the valid email in Email and the valid password in Password, then click \"Sign in\". This resets the failed-attempt count for TEST_USER.",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "Home opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "Negative input"
+      ]
+    },
+    {
+      "id": "AUR-201-TC17",
+      "summary": "Email of 254 characters is accepted in length and refused as unknown",
+      "description": "Test ID: AUR-201-TC17\nGoal: an email at the 254-character limit (also with spaces around it) is sent to the service and refused only as an unknown account.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed); Login fields table: Email up to 254 characters, counted after spaces are removed\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released.",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "boundary",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Paste the 254-character email in the Email box and type any password. Click \"Sign in\".",
+          "input_data": "Email: the letter \"a\" 242 times followed by \"@example.com\" (254 characters)\nPassword: WrongPass123!",
+          "expected_outcome": "A red box above the Email box shows \"Invalid email or password\". The message is not \"Login failed\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Clear the Email box. Paste the same email with two spaces before it and two spaces after it. Click \"Sign in\".",
+          "input_data": "Email: \"  \" + the 254-character email + \"  \"\nPassword: WrongPass123!",
+          "expected_outcome": "A red box above the Email box shows \"Invalid email or password\". The message is not \"Login failed\"."
+        }
+      ],
+      "ui_test_types": [
+        "Boundary value"
+      ]
+    },
+    {
+      "id": "AUR-201-TC18",
+      "summary": "Email of 255 characters is refused with \"email too long\"",
+      "description": "Test ID: AUR-201-TC18\nGoal: an email one character over the limit is refused with the service's \"email too long\" message.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed); Checked on the test environment on 2 Dec 2026: the box accepts all 255 characters and the service replies \"email too long\" (login-03-long-email.png)\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released.",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "boundary",
+        "negative",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 2,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Paste the 255-character email in the Email box and type any password. Click \"Sign in\".",
+          "input_data": "Email: the letter \"a\" 243 times followed by \"@example.com\" (255 characters)\nPassword: WrongPass123!",
+          "expected_outcome": "A red box above the Email box shows \"email too long\". The Sign in page stays open."
+        }
+      ],
+      "ui_test_types": [
+        "Boundary value",
+        "Negative input"
+      ]
+    },
+    {
+      "id": "AUR-201-TC19",
+      "summary": "Password of 128 characters is accepted in length and refused as wrong",
+      "description": "Test ID: AUR-201-TC19\nGoal: a password at the 128-character limit is sent to the service and refused only because it is wrong.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed); Login fields table: Password up to 128 characters\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released.",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "boundary",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email. Paste the 128-character password. Click \"Sign in\".",
+          "input_data": "Email: TEST_USER\nPassword: the letter \"p\" 128 times",
+          "expected_outcome": "A red box above the Email box shows \"Invalid email or password\". The message is not \"Login failed\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Clear both boxes. Type the valid email in Email and the valid password in Password, then click \"Sign in\". This resets the failed-attempt count for TEST_USER.",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "Home opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "Boundary value"
+      ]
+    },
+    {
+      "id": "AUR-201-TC20",
+      "summary": "Password of 129 characters is refused with \"password too long\"",
+      "description": "Test ID: AUR-201-TC20\nGoal: a password one character over the limit is refused with the service's \"password too long\" message.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed); Checked on the test environment on 2 Dec 2026: the box accepts all 129 characters and the service replies \"password too long\" (login-04-long-password.png)\nNotes: Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released. The last step signs in once to reset the failed-attempt count.",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "boundary",
+        "negative",
+        "known-defect"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email. Paste the 129-character password. Click \"Sign in\".",
+          "input_data": "Email: TEST_USER\nPassword: the letter \"p\" 129 times",
+          "expected_outcome": "A red box above the Email box shows \"password too long\". The Sign in page stays open."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Clear both boxes. Type the valid email in Email and the valid password in Password, then click \"Sign in\". This resets the failed-attempt count for TEST_USER.",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "Home opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "Boundary value",
+        "Negative input"
+      ]
+    },
+    {
+      "id": "AUR-201-TC21",
+      "summary": "Error box stays while typing and goes away after a successful sign-in",
+      "description": "Test ID: AUR-201-TC21\nGoal: the red error box stays on screen while the user types and is cleared when \"Sign in\" is clicked again.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC4\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "ui-state"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 5,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Leave both boxes empty and click \"Sign in\".",
+          "input_data": "",
+          "expected_outcome": "A red box above the Email box shows \"Email and password are required.\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Type the valid email in the Email box.",
+          "input_data": "TEST_USER",
+          "expected_outcome": "The red box with \"Email and password are required.\" is still shown."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Type the valid password in the Password box.",
+          "input_data": "TEST_PASSWORD",
+          "expected_outcome": "The red box is still shown."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Click \"Sign in\".",
+          "input_data": "",
+          "expected_outcome": "The red box disappears and the Home page opens."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-201-TC22",
+      "summary": "Password characters are hidden",
+      "description": "Test ID: AUR-201-TC22\nGoal: the Password box hides what is typed.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC3\nAssumptions: The page has no show/hide password button (Login page doc)",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "ui-state",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC3"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Click in the Password box and type a sample password.",
+          "input_data": "Sample123!",
+          "expected_outcome": "Each character shows as a dot. The text \"Sample123!\" is not visible anywhere on the page."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look at the right end of the Password box.",
+          "input_data": "",
+          "expected_outcome": "No eye icon or \"Show\" button is shown."
+        }
+      ],
+      "ui_test_types": [
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-201-TC23",
+      "summary": "Signed-out user opening Supply Protection is brought back to it after signing in",
+      "description": "Test ID: AUR-201-TC23\nGoal: a signed-out user who opens a page directly is sent to Sign in and, after signing in, lands on that page.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC1\nAssumptions: The Supply Protection address is AURORA_URL/supply (pages-index.md)",
+      "priority": "High",
+      "labels": [
+        "login",
+        "flow",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 2,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC1"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and type the Supply Protection address in the address bar. Press Enter.",
+          "input_data": "AURORA_URL/supply",
+          "expected_outcome": "The Sign in page opens instead of Supply Protection."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email and password and click \"Sign in\".",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "The Supply Protection page opens (not Home). The top bar shows \"Plan › Supply Protection\"."
+        }
+      ],
+      "ui_test_types": [
+        "UI flow"
+      ]
+    },
+    {
+      "id": "AUR-201-TC24",
+      "summary": "Signing in from the Sign in address with no page asked for opens Home",
+      "description": "Test ID: AUR-201-TC24\nGoal: when the user did not ask for another page, signing in opens Home.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC1, AC3\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "flow",
+        "positive"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 2,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC1",
+        "AC3"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and type the Sign in address. Press Enter.",
+          "input_data": "AURORA_URL/login",
+          "expected_outcome": "The Sign in page opens."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email and password and click \"Sign in\".",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "The Home page opens. The top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "UI flow"
+      ]
+    },
+    {
+      "id": "AUR-201-TC25",
+      "summary": "User whose session ends is sent to Sign in and brought back to the same page",
+      "description": "Test ID: AUR-201-TC25\nGoal: when the session ends and cannot be renewed, the user is sent to Sign in and returns to the page they were on after signing in.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC2\nAssumptions: Clearing the site data in the browser is used to end the session on purpose (AUR-201 open question 3, not confirmed); The background renewal itself cannot be seen on screen\nNotes: How to end a session on purpose is not confirmed (see review report); if the team gives another method, replace step 4.",
+      "priority": "High",
+      "labels": [
+        "login",
+        "flow"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 6,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC2"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email and password and click \"Sign in\".",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "The Home page opens."
+        },
+        {
+          "step_no": 3,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens with \"Plan window\" selected."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Without reloading the page, press F12, open Application > Storage and click \"Clear site data\". Close the developer tools.",
+          "input_data": "",
+          "expected_outcome": "The page still shows Supply Protection."
+        },
+        {
+          "step_no": 5,
+          "step_description": "In the control bar, click \"Flex window\".",
+          "input_data": "",
+          "expected_outcome": "The Sign in page opens."
+        },
+        {
+          "step_no": 6,
+          "step_description": "Type the valid email and password and click \"Sign in\".",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "The Supply Protection page opens again (not Home). The top bar shows \"Plan › Supply Protection\"."
+        }
+      ],
+      "ui_test_types": [
+        "UI flow"
+      ]
+    },
+    {
+      "id": "AUR-201-TC26",
+      "summary": "Sign in using only the keyboard",
+      "description": "Test ID: AUR-201-TC26\nGoal: the whole sign-in can be done with the keyboard, with a visible focus outline on each control.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: AC3\nAssumptions: None",
+      "priority": "Medium",
+      "labels": [
+        "login",
+        "accessibility"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Accessibility",
+      "estimated_minutes": 5,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC3"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Without using the mouse, type the valid email.",
+          "input_data": "TEST_USER",
+          "expected_outcome": "The email appears in the Email box (the cursor starts there). A focus outline is visible on the Email box."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Press Tab.",
+          "input_data": "",
+          "expected_outcome": "Focus moves to the Password box and a focus outline is visible on it."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Type the valid password, then press Tab.",
+          "input_data": "TEST_PASSWORD",
+          "expected_outcome": "Focus moves to the \"Sign in\" button and a focus outline is visible on it."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Press Enter.",
+          "input_data": "",
+          "expected_outcome": "The Home page opens and the top bar shows \"Home\"."
+        }
+      ],
+      "ui_test_types": [
+        "Accessibility"
+      ]
+    },
+    {
+      "id": "AUR-201-TC27",
+      "summary": "Narrow window hides the left panel and shows a small logo above the form",
+      "description": "Test ID: AUR-201-TC27\nGoal: the Sign in page layout changes at the 1024 px width described in the UI docs.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: None directly (story description / UI docs)\nAssumptions: UI patterns section 12: below 1024 px the dark left panel is hidden",
+      "priority": "Low",
+      "labels": [
+        "login",
+        "responsive",
+        "layout"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Make the browser window 1280 px wide or wider (for example maximise it on a desktop screen).",
+          "input_data": "Width: 1280 px or more",
+          "expected_outcome": "The dark left panel is shown with the Aurora logo and \"Plan smarter. Move faster.\"; the form is on the right."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Press F12, turn on the device toolbar (Ctrl+Shift+M) and set the width to 800 px.",
+          "input_data": "Width: 800 px",
+          "expected_outcome": "The dark left panel is hidden. A small Aurora logo is shown above the \"Sign in\" heading. The form is fully visible without scrolling sideways."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Set the width back to 1280 px and close the developer tools.",
+          "input_data": "Width: 1280 px",
+          "expected_outcome": "The dark left panel is shown again."
+        }
+      ],
+      "ui_test_types": [
+        "Responsive"
+      ]
+    },
+    {
+      "id": "AUR-201-TC28",
+      "summary": "Left panel shows the Aurora brand texts",
+      "description": "Test ID: AUR-201-TC28\nGoal: the dark left panel shows the texts described in the Login page doc.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment.\nAcceptance criteria covered: None directly (story description / UI docs)\nAssumptions: Login page doc, \"What the user sees\"",
+      "priority": "Low",
+      "labels": [
+        "login",
+        "layout"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the dark panel on the left of a wide window.",
+          "input_data": "",
+          "expected_outcome": "It shows the Aurora logo, \"DECISION INTELLIGENCE\", the heading \"Plan smarter. Move faster.\" and the text \"AI-native demand & supply intelligence for fashion retail — from forecast to execution.\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look under that text and at the bottom of the panel.",
+          "input_data": "",
+          "expected_outcome": "Three tags \"17 AI Agents\", \"7 ML Models\" and \"Live S&OP\" are shown. The bottom shows \"© 2026 Aurora · Aztra AI\"."
+        }
+      ],
+      "ui_test_types": [
+        "Visual / layout"
+      ]
+    },
+    {
+      "id": "AUR-201-TC29",
+      "summary": "Five wrong passwords block sign-in with \"Too many failed login attempts — try again later\"",
+      "description": "Test ID: AUR-201-TC29\nGoal: after 5 failed attempts in a row for the same email, the next attempt is refused even with the right password.\nPreconditions: Signed out of Aurora. The tester uses a new private (incognito) browser window for the case, because the app has no Sign out option. TEST_USER and TEST_PASSWORD are known to the tester (real values are given separately; never write them down). Single sign-on is switched off in the test environment. Run this case after all other Login cases.\nAcceptance criteria covered: AC4\nAssumptions: Login A1 (known defect, fix confirmed); Login A3: the test environment uses the defaults (5 failed attempts, 15-minute lock), confirmed by the team\nNotes: RUN LAST: this case blocks TEST_USER for about 15 minutes. After the lock ends, the account needs one successful sign-in (step 5). Known defect (Login A1, fix confirmed): today the red box shows \"Login failed\" instead of the expected text. This case fails until the fix is released.",
+      "priority": "High",
+      "labels": [
+        "login",
+        "negative",
+        "known-defect",
+        "run-last"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 20,
+      "module": "Authentication",
+      "requirement_id": "AUR-201",
+      "covers": [
+        "AC4"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Open a new private (incognito) browser window and go to the Aurora address.",
+          "input_data": "AURORA_URL",
+          "expected_outcome": "A short \"Loading Aurora...\" spinner shows, then the Sign in page opens. The heading \"Sign in\" is shown and the Email and Password boxes are empty."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Type the valid email and a wrong password. Click \"Sign in\". Repeat this 5 times in a row (do not sign in successfully in between).",
+          "input_data": "Email: TEST_USER\nPassword: WrongPass123! (5 times)",
+          "expected_outcome": "After each of the 5 attempts, a red box above the email box shows \"Invalid email or password\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Clear the Password box, type the valid password and click \"Sign in\" (attempt 6).",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "A red box above the Email box shows \"Too many failed login attempts — try again later\". Home does not open."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Do not try to sign in again. Wait 15 minutes. Any attempt during the lock starts the lock again (intended).",
+          "input_data": "Wait: 15 minutes",
+          "expected_outcome": "15 minutes have passed with no further attempts."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Close the private window, open a new one and go to the Aurora address. Sign in with the valid email and password.",
+          "input_data": "Email: TEST_USER\nPassword: TEST_PASSWORD",
+          "expected_outcome": "The Home page opens. This one successful sign-in resets the failed-attempt count so other cases can use the account."
+        }
+      ],
+      "ui_test_types": [
+        "Negative input",
+        "UI states and messages"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1253 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to manage test cases?</title><style>
+:root{--fg:#181818;--muted:#5c5c5c;--bg:#ffffff;--line:#e5e5e5;--link:#0b5cab;--code:#f3f3f3}
+@media (prefers-color-scheme:dark){:root{--fg:#e8e8e8;--muted:#a8a8a8;--bg:#161616;--line:#333;--link:#78b0fd;--code:#242424}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 "Salesforce Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+.source{font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:20px}
+.source a,article a{color:var(--link)}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px}
+.meta{color:var(--muted);font-size:13px;margin-bottom:22px}
+article img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;margin:8px 0}
+article table{border-collapse:collapse;max-width:100%;display:block;overflow-x:auto}
+article td,article th{border:1px solid var(--line);padding:6px 10px;vertical-align:top}
+article h1,article h2,article h3{line-height:1.3;margin:1.4em 0 .5em}
+article ul,article ol{padding-left:1.6em}
+article code,article pre{background:var(--code);border-radius:4px;padding:2px 4px}
+</style></head>
+<body><main>
+<div class="source">Local copy of <a href="https://support.qmetry.com/s/article/how-to-manage-test-cases--x">https://support.qmetry.com/s/article/how-to-manage-test-cases--x</a> (QMetry Support), saved for offline reading.</div>
+<h1>How to manage test cases?</h1>
+<div class="meta">Jul 17, 2025 · Knowledge</div>
+<article><h2 data-aura-rendered-by="127:272;a">
+ Adding a Test Case&nbsp;
+</h2>
+<p data-aura-rendered-by="127:272;a">
+ On the Test Case module toolbar, click on the
+ <strong>
+  New
+ </strong>
+ button.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ The Add Test Case screen has the following fields on it.
+</p>
+<ul class="ak-ul" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   <strong>
+    Summary:
+   </strong>
+   Enter the name of the test case.
+  </p>
+ </li><li>
+  <p>
+   <strong>
+    Priority:
+   </strong>
+   Select an option from the list.
+  </p>
+ </li><li>
+  <p>
+   <strong>
+    Labels:
+   </strong>
+   You can select multiple options from the list.
+  </p>
+ </li><li>
+  <p>
+   <strong>
+    Status:
+   </strong>
+   Select an option from the list, which contains values like New, Approved, In Progress, Ready to Review, etc. The list is customizable. Users can add more list values from Customization &gt; Lists.
+  </p>
+ </li><li>
+  <p>
+   <strong>
+    Use Case:
+   </strong>
+   Tester writes a test case based on requirement specifications and assigns this test case to the Testing Lead with the status “New”. The Testing Lead then reviews the test case and assigns the status “Reviewed” or “Ready”, if the test case is written properly.
+  </p>
+ </li><li>
+  <p>
+   <strong>
+    Owner:
+   </strong>
+   The drop-down list contains QMetry users having rights to the current Project. Select the owner of the test case who will be executing it.
+  </p>
+ </li><li>
+  <p>
+   <strong>
+    Test Case Category:
+   </strong>
+   Select an option from the list e.g. Regression, Performance, Security.
+  </p>
+ </li><li>
+  <p>
+   <strong>
+    Estimated Time (In Minutes):
+   </strong>
+   Mention the estimated execution time of the test case in minutes.
+  </p>
+ </li><li>
+  <p>
+   <strong>
+    Description:
+   </strong>
+   Enter a description regarding the test case. Test Case Descriptions can be added in either Plain Text or Rich Text.
+  </p>
+  <ul><li>
+    <div class="fabric-editor-block-mark fabric-editor-indentation-mark">
+     <p>
+      Rich Text:
+     </p>
+    </div>
+    <div class="fabric-editor-block-mark fabric-editor-indentation-mark">
+     <p>
+      A. Use of Rich Text Editor allows users to apply text formatting for Test Case Description and reduces chances of missing important details. Users can also insert images, hyperlinks and tables to the field.
+     </p>
+    </div>
+    <div class="fabric-editor-block-mark fabric-editor-indentation-mark">
+     <p>
+      <br>      Image Upload Support in Rich Text Editor:
+     </p>
+    </div>
+    <div class="fabric-editor-block-mark fabric-editor-indentation-mark">
+     <p>
+      <br>      Users can add images to any Large Rich Text Editor field (System as well as Custom) up to 1 MB. The images can be uploaded in the fields (A) by browsing and uploading the image (B) by inserting the image through the URL. (C) by copying and pasting the image directly into the editor/text field without saving it first on the local machines. Multiple images can be copied and pasted at a time.
+     </p>
+    </div>
+    <div class="fabric-editor-block-mark fabric-editor-indentation-mark">
+     <p>
+      It is applicable to all the fields across QMetry wherever the rich text editor is available.
+      <br>      <br>     </p>
+    </div>
+    <div class="fabric-editor-block-mark fabric-editor-indentation-mark">
+     <p>
+      You can preview the image just by clicking on it.
+     </p>
+    </div>
+   </li></ul>
+ </li></ul>
+<div class="fabric-editor-block-mark fabric-editor-indentation-mark" data-aura-rendered-by="127:272;a">
+</div>
+<div class="fabric-editor-block-mark fabric-editor-indentation-mark" data-aura-rendered-by="127:272;a">
+</div>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-hcp7e3" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-18r16fb">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-1fjpwgw">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-01.png" alt="image2023-11-8_6-27-45.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="fabric-editor-block-mark fabric-editor-indentation-mark" data-aura-rendered-by="127:272;a">
+ <p>
+  &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;To download the image, click on the image and then click on the Download icon at the top right corner.
+  <br>  <br> </p>
+</div>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-hcp7e3" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-1cjnicy">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-pdb54a">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-02.png" alt="image2023-11-8_6-30-9.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="fabric-editor-block-mark fabric-editor-indentation-mark" data-aura-rendered-by="127:272;a">
+ <p>
+  <br> </p>
+ <p>
+  <strong>
+   Notes:
+  </strong>
+ </p>
+</div>
+<ul class="ak-ul" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   The supported file formats to upload/copy-paste the image are jpg, jpeg, png, and gif.
+  </p>
+ </li><li>
+  <p>
+   The maximum file size should be 1 MB (for images uploaded through browsing).
+  </p>
+ </li></ul>
+<p data-aura-rendered-by="127:272;a">
+ <br></p>
+<div class="fabric-editor-block-mark fabric-editor-indentation-mark" data-aura-rendered-by="127:272;a">
+ <p>
+  B.&nbsp; Users can paste the html/xml content into the Source editor of the "Large Text" field type and it auto-renders the code to show the text outputs on the screen.
+ </p>
+ <p>
+  <br> </p>
+</div>
+<div class="fabric-editor-block-mark fabric-editor-indentation-mark" data-aura-rendered-by="127:272;a">
+ <p>
+  <strong>
+   Use Case:
+  </strong>
+  An organization is using Rich text for Description field, in which they copy-paste the content from their source in html/xml format.
+ </p>
+</div>
+<div class="fabric-editor-block-mark fabric-editor-indentation-mark" data-aura-rendered-by="127:272;a">
+ <p>
+  Click on the
+  <strong>
+   Edit
+  </strong>
+  icon at the right to open the source editor.
+ </p>
+ <p>
+  <br> </p>
+</div>
+<div class="fabric-editor-block-mark fabric-editor-indentation-mark" data-aura-rendered-by="127:272;a">
+ <p>
+  <em>
+   <strong>
+    Note:
+   </strong>
+   To enable a rich text editor, the
+   <strong>
+    Enable Rich Text
+   </strong>
+   parameter should be enabled for the Project (Projects &gt; Project / Release / Cycle)
+  </em>
+  .
+  <em>
+   Refer to
+  </em>
+  <a target="_blank" style="text-decoration: none;" href="https://qmetrysupport.atlassian.net/wiki/spaces/QPro/pages/35586883/Managing+Projects+Releases+and+Cycles#ManagingProjects,ReleasesandCycles-AddingaNewProject" class="confluence-ssr-app-tgpl01">
+   <em>
+    Enable Rich Text Editor
+   </em>
+  </a>
+  <em>
+   for more details.
+   <br>   <br>  </em>
+ </p>
+</div>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-e1zlrn" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-88tv3t">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-12vo6h4">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-03.png" alt="image2023-11-8_6-31-4.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <br></p>
+<ul class="ak-ul" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   <strong>
+    Testing Type:
+   </strong>
+   <span class="fabric-text-color-mark">
+    &nbsp;You can see this field on the test case detail page once a test case is created. The field shows how the test case was created in QMetry: Manual or Automated. If a test case is created through UI or imported from Excel, then it is identified as a manual test case. Test Cases that are created through Automation APIs are identified as Automated test cases. The Testing Type field remains read-only.
+   </span>
+  </p>
+ </li><li>
+  <p>
+   <strong>
+    User-Defined Fields:
+   </strong>
+   If UDFs are added for the test case module, then they are displayed on the Create Test Case screen and Test Case Details screen.
+  </p>
+ </li></ul>
+<div class="fabric-editor-block-mark fabric-editor-indentation-mark" data-aura-rendered-by="127:272;a">
+ <p>
+  <strong>
+   &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; Enable Rich Text
+  </strong>
+  and
+  <strong>
+   Source Code Editor:
+  </strong>
+  Refer to the
+  <strong>
+   Description
+  </strong>
+  field above.
+  <br>  <br> </p>
+</div>
+<h4 data-aura-rendered-by="127:272;a">
+ Adding Test Case Steps
+</h4>
+<p data-aura-rendered-by="127:272;a">
+ You can add test steps that are to be executed under the test case. View, Create, Edit and Delete rights for Test Case are allocated to user roles from Customization &gt; Roles. Users can perform operations as per the permission granted to their user roles.
+ <br> <br> <strong>
+  Steps
+ </strong>
+</p>
+<ol class="ak-ol" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   Go to the Steps section on the Create Test Case screen.
+  </p>
+ </li><li>
+  <p>
+   Follow either of the following ways to add a test step:
+  </p>
+  <ol class="ak-ol"><li>
+    <p>
+     Hover the mouse over the
+     <strong>
+      Step Description
+     </strong>
+     cell and click on the Edit icon&nbsp;(pencil). You can also move using TAB on the keyboard.
+    </p>
+   </li><li>
+    <p>
+     Click on the "+" icon at the right and select the
+     <strong>
+      Insert Row
+     </strong>
+     option to insert a new step at the end.
+    </p>
+   </li><li>
+    <p>
+     Click on the settings icon for the test step and select the
+     <strong>
+      Insert Row
+     </strong>
+     option to insert a new step next to the current step.
+    </p>
+   </li></ol>
+ </li></ol>
+<p data-aura-rendered-by="127:272;a">
+ A blank row is added to the grid with an auto-generated Step number. Enter Step Description, Input Data, and Expected Outcome in respective fields by clicking in the cell.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Repeat the same process to add other steps.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-1ng9t2d" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-2t8d2o">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-rkuipj">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-04.png" alt="image2023-11-8_6-31-56.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <br></p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  Rich Text Editor for Steps
+ </strong>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ There are two formats in which you can add test steps: Plain Text and Rich Text.
+ <br> <br></p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  Enable Rich Text
+ </strong>
+ and
+ <strong>
+  Source Code Editor:
+ </strong>
+ Refer to the
+ <strong>
+  Description
+ </strong>
+ field of test case.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ <em>
+  <strong>
+   Note:
+  </strong>
+  To enable rich text editor, the
+  <strong>
+   Enable Rich Text
+  </strong>
+  parameter should be enabled for the Project (Projects &gt; Project / Release / Cycle)
+ </em>
+ .
+ <em>
+  Refer to
+ </em>
+ <a target="_blank" style="text-decoration: none;" href="https://qmetrysupport.atlassian.net/wiki/spaces/QPro/pages/35586883/Managing+Projects+Releases+and+Cycles#ManagingProjects,ReleasesandCycles-AddingaNewProject" class="confluence-ssr-app-tgpl01">
+  <em>
+   Enable Rich Text Editor
+  </em>
+ </a>
+ <em>
+  for more details.
+  <br>  <br> </em>
+</p>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-xrhxzb" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-1wl7v26">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-1virphu">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-05.png" alt="image2023-11-8_6-32-38.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  User-Defined Fields:
+ </strong>
+ If UDFs are added to the test step module, then they are displayed on the Test Steps section as columns beside the default fields of test steps.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-1pe25k6" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-1h0r5so">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-5ornfr">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-06.png" alt="image2023-11-8_6-33-12.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  Show/Hide and Re-arrange Test Step Columns
+ </strong>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ You can organize the test steps columns in the panel through drag and drop operation. You can also opt to hide/show Input Data, Expected Outcome and other UDF columns on the screen.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Click Save once you make any changes for the Test Steps panel.
+</p>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-36z9qk" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-lw8i8o">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-quem1">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-07.png" alt="image2023-11-8_6-33-37.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ Any changes in test steps column arrangement will reflect in other places where the test steps panel is used. For example, column arrangement changes on the Execution screen will reflect in the following places.
+</p>
+<ul class="ak-ul" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   Test Case Create page
+  </p>
+ </li><li>
+  <p>
+   Test Case Detail Page
+  </p>
+ </li><li>
+  <p>
+   Create New Version page
+  </p>
+ </li><li>
+  <p>
+   Exploratory testing
+  </p>
+ </li></ul>
+<p data-aura-rendered-by="127:272;a">
+ <br></p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  Edit entered steps
+ </strong>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ 1. Click on the Edit button.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ 2. Click in the cell to modify the steps. It opens the test case details page in editable mode.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-wypxoq" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-xofokq">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-umnwmo">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-08.png" alt="image2023-11-8_6-34-4.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <br> It allows you to do inline editing in the field.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-1vczx5k" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-qsnsdu">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-1sbf2h8">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-09.png" alt="image2023-11-8_6-34-32.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <br> As an alternate way, you can click on the Edit icon for the step that you want to edit.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-yvmatp" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-wrid72">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-p6ycp2">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-10.png" alt="image2023-11-8_6-34-56.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <br> The step section opens in the expanded view with system fields (Step Description, Input Data and Expected Outcome) as well as custom fields.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ You can switch between the fields.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-axtka0" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-1ep453y">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-1llhq3y">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-11.png" alt="image2023-11-8_6-35-29.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <br> In the expanded view, the Large Text UDFs have separate tabs while all the other UDFs are combined in single tab named Other.
+</p>
+<ul class="ak-ul" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   The Large Text type UDFs open in separate tabs for edit same as test step system fields.
+   <br>   <br>  </p>
+ </li></ul>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-b6ev" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-1w71kqz">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-ekp84k">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-12.png" alt="image2023-11-8_6-36-2.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<ul class="ak-ul" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   <strong>
+    Other
+   </strong>
+   tab: UDFs other than Large Text appear in a combined view, where you can edit the fields inline.
+   <br>   <br>  </p>
+ </li></ul>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-1h7czdn" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-o5oi1z">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-1y6wy1w">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-13.png" alt="image2023-11-8_6-36-50.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ To go back to the Step Description section, click on the
+ <strong>
+  Move to Step
+ </strong>
+ button.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ You can use the
+ <strong>
+  Previous Step
+ </strong>
+ and
+ <strong>
+  Next Step
+ </strong>
+ buttons to navigate to the previous/next steps.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Use the
+ <strong>
+  New Step
+ </strong>
+ button to add a new step next to the current step.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Once you are done with editing the test step, click
+ <strong>
+  Apply
+ </strong>
+ to save the changes.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  Actions on Cog icon
+ </strong>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ You can perform the following actions on the Steps grid:
+</p>
+<ul class="ak-ul" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   Insert Row
+  </p>
+ </li><li>
+  <p>
+   Insert Shareable Test Case
+  </p>
+ </li><li>
+  <p>
+   Remove Row
+  </p>
+ </li><li>
+  <p>
+   Duplicate Row
+  </p>
+ </li><li>
+  <p>
+   Move: Select Index to move the step to.
+   <br>   <br>  </p>
+ </li></ul>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-1ub0sht" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-xwxbpz">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-19ojd5z">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-14.png" alt="image2023-11-8_6-37-20.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ Click on the
+ <strong>
+  Create
+ </strong>
+ &nbsp;a button to save the test case.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ When you open the test case detail page, the
+ <strong>
+  Test Case Folder Path
+ </strong>
+ displays the path up to the folder the test case lies within.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  Removing Test Case Steps
+ </strong>
+</p>
+<ol class="ak-ol" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   Open the test case details page in editable mode.
+  </p>
+ </li><li>
+  <p>
+   On the Test Case Step(s) grid, click the Con icon for the step you want to remove.
+  </p>
+ </li><li>
+  <p>
+   Select Remove Row.
+  </p>
+ </li></ol>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  Changing the Order of Test Case Steps
+ </strong>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ While executing test suite, the test case steps appear in the same sequence as you arranged them here for the test case.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ You can easily change the order of test case steps through the following way:
+</p>
+<ul class="ak-ul" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   On the Steps tab, click on the Con icon at right and select Move.
+  </p>
+ </li><li>
+  <p>
+   Select Index to move the step to.
+  </p>
+ </li></ul>
+<h4 data-aura-rendered-by="127:272;a">
+ Adding Attachments at Test Steps
+</h4>
+<p data-aura-rendered-by="127:272;a">
+ Users can get more granular details by adding attachments at test steps. For example, a test step needs to be tested with different test data. The tester attaches an excel sheet containing the test data to keep it ready for execution.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ <em>
+  <strong>
+   Note:
+  </strong>
+  Attachments to test steps can be added on the
+  <strong>
+   test case detail page
+  </strong>
+  as well as on the
+  <strong>
+   test case edit page
+  </strong>
+  .
+ </em>
+ <br> To add attachments to the test step level, follow the steps mentioned below:
+</p>
+<ol class="ak-ol" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   Go to the test case detail page.
+  </p>
+ </li><li>
+  <p>
+   Open the
+   <strong>
+    Steps
+   </strong>
+   tab.
+  </p>
+ </li><li>
+  <p>
+   Click on the
+   <strong>
+    Attachment
+   </strong>
+   icon for the test step to which you want to add an attachment.
+   <br>   <br>  </p>
+ </li></ol>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-16sg4bk" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-u1m5fq">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-2nwhac">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-15.png" alt="image2023-11-8_6-37-53.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ The Add Attachment screen opens. Attach required files to the step.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ For attachments added from steps level, the Attachment Level shows “Test Step”.
+</p>
+<ul class="ak-ul" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   Download Attachments:
+  </p>
+  <ul class="ak-ul"><li>
+    <p>
+     To download a single attachment, click on the Download icon for that attachment.
+    </p>
+   </li><li>
+    <p>
+     To download all attachments at a time, click on the Download All button. You can download the zip from the Schedule Task section that can be accessed by clicking on the icon on the application header.
+    </p>
+   </li></ul>
+ </li><li>
+  <p>
+   Delete Attachments:
+  </p>
+  <ul class="ak-ul"><li>
+    <p>
+     To delete a single attachment, click on the Delete icon for that attachment.
+    </p>
+   </li><li>
+    <p>
+     To delete attachments, select and click on the Delete Selected button.
+     <br>     <br>    </p>
+   </li></ul>
+ </li></ul>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-59vrqb" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-dwvnte">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-3cqopu">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-16.png" alt="image2023-11-8_6-38-18.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<h2 data-aura-rendered-by="127:272;a">
+ Editing a Test Case / Update a Test Case
+</h2>
+<p data-aura-rendered-by="127:272;a">
+ A test case can be edited in terms of its parameters and test case steps.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Users can save the test case without creating its new version.
+ <span class="fabric-text-color-mark">
+  In-place editor is provided on the detail screens for all test assets. Just hover over the field and click on the edit icon.
+ </span>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ It opens the field in editable mode. In case of text field, enter the value and save the details.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ In-place edit will always update the test asset.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ To create a new version of test asset, follow the steps mentioned below.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  Edit Test Case Steps
+ </strong>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Refer to the
+ <strong>
+  Edit entered steps
+ </strong>
+ section described earlier on this page.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  Delete Test Case Steps
+ </strong>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ 1. Go to the test case detail page.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ 2. Open the Steps tab and click on the Edit button.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-12dq6b9" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-pd31z3">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-76ck5x">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-17.png" alt="image2023-11-8_6-38-47.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  → Delete/Remove a Single Test Case Step
+ </strong>
+</p>
+<ol class="ak-ol" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   On the Test Case Step(s) grid, click the Cog icon for the step you want to remove.
+  </p>
+ </li><li>
+  <p>
+   Select Remove Row.
+  </p>
+ </li><li>
+  <p>
+   Click Update.
+   <br>   <br>  </p>
+ </li></ol>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-1ub0sht" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-soih3m">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-khqjy9">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-18.png" alt="image2023-11-8_6-39-29.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  → Delete/Remove Test Steps in Bulk
+ </strong>
+</p>
+<ol class="ak-ol" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   Select the test steps that you want to delete. The
+   <strong>
+    Delete
+   </strong>
+   button gets enabled on the selection of test step(s).
+  </p>
+ </li><li>
+  <p>
+   Click on the
+   <strong>
+    Delete
+   </strong>
+   button.
+  </p>
+ </li><li>
+  <p>
+   Click Update.
+   <br>   <br>  </p>
+ </li></ol>
+<div class="rich-media-item mediaSingleView-content-wrap image-center confluence-ssr-app-1ub0sht" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-1nvgs0f">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-eskc6c">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-19.png" alt="image2023-11-8_6-40-25.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<h2 data-aura-rendered-by="127:272;a">
+ Create a New Version of the Test Case
+</h2>
+<p data-aura-rendered-by="127:272;a">
+ If test case steps are added or edited in the test case, which is already executed, then it is recommended to save the test case with Save as New Version.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ If the User Role has Versioning rights (in Customization &gt; Roles), then the button will be visible to the user. When you edit test case details, you can save the details with a new version of that test case.
+ <br> <br></p>
+<p data-aura-rendered-by="127:272;a">
+ Follow either (A) or (B) as mentioned here.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ A. Click on the Con icon for the test case and select
+ <strong>
+  Create New Version
+ </strong>
+ .
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-align-start confluence-ssr-app-8jmgvw" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-1j0qsc8">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-11oyw75">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-20.png" alt="image2023-11-8_6-40-52.png">
+    </div>
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <span style="">
+      B. Open the test case detail page and click on the
+     </span>
+     <strong style="">
+      Create New Version
+     </strong>
+     <span style="">
+      icon on the header.
+     </span>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-align-start confluence-ssr-app-3pwkxo" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-6xrj0k">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-1l4owag">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-21.png" alt="image2023-11-8_6-41-16.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ The next screen opens in editable mode.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Make the required changes and click on the
+ <strong>
+  Save as New Version
+ </strong>
+ button to create a new version of the test case with updates.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ If you add/edit test steps within a test case, it will ask you to create a new version of the test case to save the content of steps along with test case parameters. The associated test suite will still be associated with the previous version of the test case.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ If the test case was executed before, then the following option is provided while saving the new test case version.
+</p>
+<ul class="ak-ul" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   <strong>
+    Auto sync latest version of Test Case in all executions:
+   </strong>
+   If the option is selected, then the test case version gets updated and its execution status is reset to “Not Run” on the Test Run screen.
+  </p>
+ </li></ul>
+<blockquote data-aura-rendered-by="127:272;a">
+ <p>
+  <strong>
+   Example:
+  </strong>
+  TC1 has execution status “Passed” in TS1. User modifies TC1 details and selects this option to reset the test case execution status while saving TC1. Now TS1 will show TC1 execution status as “Not Run”.
+ </p>
+</blockquote>
+<p data-aura-rendered-by="127:272;a">
+ <br></p>
+<p data-aura-rendered-by="127:272;a">
+ If the above option is not selected, then on the Test Run screen the sync icon appears beside the current version of the test case. On the Test Execution screen, to execute the latest version of the test case, click on the sync button.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ The confirmation message pops up confirming the reset of execution status. The synced version will not show previously linked issues.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-align-start confluence-ssr-app-1qopxnb" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-1as577h">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-kmf985">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-22.png" alt="image2023-11-8_6-41-55.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <br> After syncing the test case with its latest version, its Execution Status changes to "Not Run".
+</p>
+<p data-aura-rendered-by="127:272;a">
+ If test steps were added in the latest version of the test case, then these test steps will also be added on the execution screen.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-align-start confluence-ssr-app-1qopxnb" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-1py8xgw">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-1b45tcp">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-23.png" alt="image2023-11-8_6-42-22.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <br></p>
+<p data-aura-rendered-by="127:272;a">
+ <em>
+  <strong>
+   Note:
+  </strong>
+  QMetry allows you to use different versions of a test case for testing. Read more about it
+  <span class="fabric-text-color-mark">
+   on the
+  </span>
+  Managing Test Case Versions page.
+ </em>
+</p>
+<h3 data-aura-rendered-by="127:272;a">
+ Archiving a Test Case
+</h3>
+<p data-aura-rendered-by="127:272;a">
+ <span class="fabric-text-color-mark">
+  All the versions of the test case should be archived to delete that particular test case.
+ </span>
+</p>
+<h4 data-aura-rendered-by="127:272;a">
+ Archiving Entire Test Case
+</h4>
+<p data-aura-rendered-by="127:272;a">
+ You can not carry out further operations like adding attachments, linking test cases, issues, and release - cycles on an archived test asset.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ A. Archiving from Test Case detail page
+</p>
+<p data-aura-rendered-by="127:272;a">
+ B. Archiving from Test Case module list view
+ <br> <br></p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  A. Archiving from Test Case detail page
+ </strong>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Open the test case details page by clicking on the test case.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Click on the
+ <strong>
+  Archive
+ </strong>
+ icon on the top right corner of the page.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ It will archive all the underlying versions of the test case.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-align-start confluence-ssr-app-hlm6vu" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-ntrvah">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-1v6pp0k">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-24.png" alt="image2023-11-8_6-42-48.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ <br></p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  B. Archiving from Test Case module list view
+ </strong>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Open test cases module.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ The test case list view opens with list of existing test cases within the project/folder.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Click on the Cog icon for the test case you want to archive and select
+ <strong>
+  Archive
+ </strong>
+ . The test case is archived after confirmation.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-align-start confluence-ssr-app-kwypza" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-vl63vv">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-1wrh7v5">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-25.png" alt="image2023-11-8_6-43-19.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ To unarchive an archived test case, click on the Unarchive icon at the top right corner.
+</p>
+<h4 data-aura-rendered-by="127:272;a">
+ Archiving a Specific Test Case Version
+</h4>
+<p data-aura-rendered-by="127:272;a">
+ Read
+ <a target="_blank" style="text-decoration: none;" href="https://qmetrysupport.atlassian.net/wiki/spaces/QPro/pages/38240303#RequirementVersionsandTestCaseVersions-ArchiveaTestCaseVersion" class="confluence-ssr-app-tgpl01">
+  Archiving a Specific Test Case Version
+ </a>
+ &nbsp;
+</p>
+<h3 data-aura-rendered-by="127:272;a">
+ Deleting Test Cases
+</h3>
+<p data-aura-rendered-by="127:272;a">
+ To delete a test case, first you need to archive it.
+ <span class="fabric-text-color-mark">
+  All the versions of the test case should be archived to delete that particular test case.
+ </span>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ It is a two step process:
+</p>
+<ol class="ak-ol" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   Archive a test case (All the versions of the test case will be archived.)
+  </p>
+ </li><li>
+  <p>
+   Delete a test case (The&nbsp;test case will be deleted including all its versions.)
+  </p>
+ </li></ol>
+<h4 data-aura-rendered-by="127:272;a">
+ Deleting Entire Test Case
+</h4>
+<p data-aura-rendered-by="127:272;a">
+ <span class="fabric-text-color-mark">
+  All the versions of the&nbsp;test case should be archived to delete that particular&nbsp;test case.
+ </span>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ A. From Test Case detail page
+</p>
+<p data-aura-rendered-by="127:272;a">
+ B. From Test Case list view
+ <br> <br></p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  A. From Test Case detail page
+ </strong>
+</p>
+<ol class="ak-ol" data-aura-rendered-by="127:272;a"><li>
+  <p>
+   Open the detail page of the archived test case. Use the filter on the tree, to view the archived test cases.
+  </p>
+ </li><li>
+  <p>
+   Click on the Delete icon at the top right corner of the screen.
+  </p>
+ </li></ol>
+<p data-aura-rendered-by="127:272;a">
+ Once the test case is archived, it looks like below.
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-align-start confluence-ssr-app-3pwkxo" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-14w0qao">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-1h94dgy">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-26.png" alt="image2023-11-8_6-43-58.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<p data-aura-rendered-by="127:272;a">
+ The Delete icon now appears at the top right corner of the page.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Confirm the operation on the pop-up.
+ <br> <br></p>
+<p data-aura-rendered-by="127:272;a">
+ <strong>
+  B. From Test Case module List view
+ </strong>
+</p>
+<p data-aura-rendered-by="127:272;a">
+ To view the archived test cases on the screen, select the
+ <strong>
+  Show Archived Items
+ </strong>
+ check box above the grid.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ It displays archived test cases along with other test cases.
+</p>
+<p data-aura-rendered-by="127:272;a">
+ Click on the Cog icon for the archived test case and select
+ <strong>
+  Delete
+ </strong>
+ .
+ <br> <br></p>
+<div class="rich-media-item mediaSingleView-content-wrap image-align-start confluence-ssr-app-1qopxnb" data-aura-rendered-by="127:272;a">
+ <div class="confluence-ssr-app-hp6hm0">
+  <div>
+   <div class="new-file-experience-wrapper confluence-ssr-app-13jsmdt">
+    <div class="media-file-card-view confluence-ssr-app-1yn77bd">
+     <img style="height: auto;" src="images/image-27.png" alt="image2023-11-8_6-44-28.png">
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<h4 data-aura-rendered-by="127:272;a">
+ Deleting a Specific Test Case Version
+</h4>
+<p data-aura-rendered-by="127:272;a">
+ Read
+ <a target="_blank" style="text-decoration: none;" href="https://qmetrysupport.atlassian.net/wiki/spaces/QPro/pages/38240303#RequirementVersionsandTestCaseVersions-DeleteaTestCaseVersion" class="confluence-ssr-app-tgpl01">
+  Deleting a Specific Test Case Version
+ </a>
+</p></article>
+</main></body></html>

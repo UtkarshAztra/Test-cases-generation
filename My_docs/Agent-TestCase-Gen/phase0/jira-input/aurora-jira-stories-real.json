@@ -1,0 +1,134 @@
+{
+  "_demo_note": "SYNTHETIC Jira stories that match the REAL Aurora pages (written 30 Nov 2026). Source of truth: My_docs/testcase-gen-agent/context/ (pages/login.md, pages/supply-protection.md, requirements-index.md, test-data.md). Not real Jira data. Shape follows the Jira REST API v2 search response; custom field IDs and URLs are placeholders. Each acceptance criterion ends with its source in requirements-index.md, e.g. [RI-Login-1] or [RI-SP-15]. Items in 'Open Questions' must be answered before the expected result can be fixed; do not guess them. Credentials: use only the placeholders TEST_USER and TEST_PASSWORD.",
+  "expand": "names,schema",
+  "startAt": 0,
+  "maxResults": 50,
+  "total": 5,
+  "names": {
+    "summary": "Summary",
+    "description": "Description",
+    "issuetype": "Issue Type",
+    "project": "Project",
+    "status": "Status",
+    "priority": "Priority",
+    "labels": "Labels",
+    "components": "Components",
+    "parent": "Parent",
+    "customfield_10016": "Story Points",
+    "customfield_10100": "Acceptance Criteria",
+    "customfield_10101": "Figma Link",
+    "customfield_10102": "Open Questions"
+  },
+  "issues": [
+    {
+      "id": "10201",
+      "key": "AUR-201",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10201",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-200", "fields": { "summary": "Access to Aurora" } },
+        "summary": "Sign in to Aurora with email and password",
+        "description": "As a user with an account created by my workspace admin, I want to sign in with my email and password, so that I can use Aurora and get back to the page I wanted.\n\nPage: Sign in (opens automatically when the user is not signed in).\nThe page shows the heading \"Sign in\", the sub-text \"Enter your email and password to continue.\", an Email box (placeholder \"you@example.com\"), a Password box (characters hidden), a \"Sign in\" button and the footer note \"Access is provisioned by your workspace admin.\". Errors show in a red box above the Email box.\nTest accounts: TEST_USER / TEST_PASSWORD (real values are given to the tester separately).",
+        "customfield_10100": "1. A user who is not signed in and opens any Aurora page is sent to the Sign in page. After signing in, the user is taken back to the page they first asked for. If there is no such page, the user is taken to Home. [RI-Login-1]\n2. When the user's session ends while they are using a page, the app first tries to renew it in the background. If renewal fails, the user is sent to the Sign in page and, after signing in, is brought back to that page. [RI-Login-2]\n3. Entering a valid Email and Password and clicking \"Sign in\" signs the user in and opens Home (not Planner Home). While signing in, the button shows \"Signing in…\" and the button and both boxes are greyed out. Pressing Enter in either box works the same as clicking \"Sign in\". [RI-Login-3]\n4. A failed sign-in shows an error in the red box above the Email box. Clicking \"Sign in\" with Email or Password (or both) empty shows \"Email and password are required.\". A wrong password or an unknown email shows \"Invalid email or password\". The message is the same for a wrong email and a wrong password, so the user cannot tell which one was wrong. After 5 failed attempts in a row for the same email, the next attempt (even with the right password) shows \"Too many failed login attempts — try again later\". If the account itself is locked, the page shows \"Account temporarily locked — try again later\". (Known defect: today the page shows \"Login failed\" for all of these; a fix is confirmed. See Open question 1.) [RI-Login-4]\n5. Where single sign-on is switched on for the environment, a \"Continue with SSO\" button is shown below an \"or\" divider. Clicking it takes the user to their company's sign-in page. Where single sign-on is switched off, the button is not shown. [RI-Login-5]",
+        "customfield_10101": null,
+        "customfield_10102": "1. OPEN QUESTION (Login A1, known defect, fix confirmed): Today the page shows \"Login failed\" for every refusal. Checked on the test environment on 2 Dec 2026: a wrong password returns status 401 with \"Invalid email or password\" in the reply's \"message\" field, but the page looks for a \"detail\" field and falls back to \"Login failed\". The team confirmed the page will be fixed to read the \"message\" field. AC4 therefore expects the server's own texts: \"Invalid email or password\", \"Too many failed login attempts — try again later\" and \"Account temporarily locked — try again later\". These cases will fail until the fix is released. Still to confirm: the exact texts the user should see for the other refusals (email too long, password too long, too many attempts from one computer, the same email in more than one workspace).\n2. OPEN QUESTION (Login A2): Is \"Continue with SSO\" shown in the test environment? If it is not, AC5 can only be tested for the \"not shown\" case. Also: a failed single sign-on returns to the Sign in page with no message. Is that intended?\n3. OPEN QUESTION: How can a tester make a session end on purpose in the test environment to test AC2 (sessions normally last about a working day and renew in the background)?\n4. OPEN QUESTION: Older docs say the user lands on Planner Home after sign-in. The built page opens Home. Please confirm Home is the intended landing page (AC3).\n5. OPEN QUESTION (Login A3): Lockout (5 failed attempts, about 15 minutes) and the 20-attempts-per-minute limit are defaults that can differ per environment. Confirm the test environment values before writing lockout cases.",
+        "customfield_10016": null,
+        "status": { "name": "To Do" },
+        "priority": { "name": "High" },
+        "labels": ["login"],
+        "components": [{ "name": "Authentication" }],
+        "created": "2026-11-30T12:00:00.000+0530",
+        "updated": "2026-11-30T12:00:00.000+0530"
+      }
+    },
+    {
+      "id": "10202",
+      "key": "AUR-202",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10202",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-210", "fields": { "summary": "Supply Protection" } },
+        "summary": "Open Supply Protection and switch between Plan window and Flex window",
+        "description": "As a planner, I want to open Supply Protection and switch between the Plan window and the Flex window, so that I can see the supply risk for new vendor orders and for orders that can still be adjusted.\n\nPage: Supply Protection (left menu > Plan > Supply Protection). Title in the control bar: \"Supply Protection — External (Vendor)\".\nPlan window = new orders to be placed with vendors. Flex window = changes to orders already placed that can still be adjusted.\nAll roles from Viewer upwards can view this page.",
+        "customfield_10100": "1. In the left menu, under the Plan group, clicking \"Supply Protection\" opens the page. The top bar shows \"Plan\" and \"Supply Protection\". [RI-SP-1]\n2. In the control bar, \"Vendor\" is shown as selected. \"Distribution\" is greyed out and cannot be clicked; hovering over it shows \"Internal transfers — coming soon\". [RI-SP-2]\n3. The \"Window\" switch has two options, \"Plan window\" and \"Flex window\". \"Plan window\" is selected when the page opens. [RI-SP-3]\n4. Clicking the other window reloads the summary cards, the alerts panel, the distribution panel and the recommendations table for that window. While loading, \"Updating…\" shows above the cards and \"Loading recommendations…\" shows in the table. [RI-SP-4]\n5. In Plan window, four summary cards are shown: \"Revenue at Risk\", \"SKUs at Risk\", \"Service Level\" and \"Plan Orders\". [RI-SP-5]\n6. In Flex window, four summary cards are shown: \"Revenue at Risk\", \"Flex Triggers\", \"Auto-applied\" and \"Escalations\". [RI-SP-6]",
+        "customfield_10101": null,
+        "customfield_10102": "1. OPEN QUESTION (Supply Protection A7): Switching the window throws away unsaved Override, Ignore and Reason edits with no warning, and so do leaving the page or refreshing the browser. Is this intended, or should the user be warned first?\n2. OPEN QUESTION: The chosen window is not remembered; a browser refresh always goes back to Plan window. Is that intended?\n3. OPEN QUESTION: The \"DC: All DCs\" button looks like a drop-down but does nothing when clicked. Should test cases check that it does nothing (DC filter not built yet), or leave it out?\n4. OPEN QUESTION (Supply Protection A1): Which data does the test environment have for each window? An empty page (cards 0, \"No open alerts.\", \"No recommendations for this window.\") can also mean the data failed to load on the server, with no error shown. Testers need to know what to expect.",
+        "customfield_10016": null,
+        "status": { "name": "To Do" },
+        "priority": { "name": "High" },
+        "labels": ["supply-protection"],
+        "components": [{ "name": "Supply Protection" }],
+        "created": "2026-11-30T12:00:00.000+0530",
+        "updated": "2026-11-30T12:00:00.000+0530"
+      }
+    },
+    {
+      "id": "10203",
+      "key": "AUR-203",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10203",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-210", "fields": { "summary": "Supply Protection" } },
+        "summary": "Review at-risk SKUs in the alerts panel, distribution panel and recommendations table",
+        "description": "As a planner, I want to see which SKUs are at risk, how risk is spread and the full list of recommendations, so that I can decide what needs action first.\n\nPage: Supply Protection. Left: alerts panel. Right: distribution panel. Below: recommendations table (up to 200 rows, sorted by risk, no paging, search or column sort).\nAll roles from Viewer upwards can view this page.",
+        "customfield_10100": "1. The alerts panel shows at most 6 items. It is titled \"Risk Alerts\" in Plan window and \"Flex Alerts\" in Flex window, with an \"N open\" badge. Each item shows the SKU name and vendor · DC. When there is nothing to show, the panel says \"No open alerts.\". [RI-SP-7]\n2. In Plan window, the distribution panel is titled \"Days of Cover Distribution\" and shows four groups: \"0-7d\", \"7-14d\", \"14-30d\" and \"30+d\". Each group shows \"N SKUs\" and a percentage. [RI-SP-8]\n3. In Flex window, the distribution panel is titled \"Flex Outcome Distribution\" and shows the groups \"auto-applied\", \"escalated\" and \"blocked\". [RI-SP-9]\n4. In Plan window, the table is titled \"Planned Order Recommendations\" and has the columns SKU, VENDOR, DC, ZONE, DAYS COVER, SS (Z*), ON HAND, ON ORDER, REC QTY, OVERRIDE, REV AT RISK, IGNORE. [RI-SP-10]\n5. In Flex window, the table is titled \"Flex Recommendations\" and has the columns SKU, VENDOR, DC, DRIVER, DEVIATION, Q ORIGINAL, FLEX Δ, REVISED, OUTCOME, OVERRIDE, REV AT RISK, IGNORE. [RI-SP-11]\n6. The ZONE column shows the zone as a coloured badge: \"liquid\" (teal), \"slushy\" (purple) or any other value such as \"frozen\" (amber). [RI-SP-12]\n7. When a row has no days-of-cover value, DAYS COVER shows \"Unknown\" (grey, empty bar) instead of a number of days. [RI-SP-13]\n8. DAYS COVER is red for 7 days or less (critical), amber for 8 to 14 days (warning) and green for 15 days or more. The table header shows \"N critical\" (red) and \"N warning\" (amber) badges; ignored rows are not counted. [RI-SP-14]\n9. The \"Revenue at Risk\" card shows an amount, and each row's REV AT RISK cell shows an amount (or \"—\" when there is none). The format and the values are not checked; there is no fixed amount format. [RI-SP-21]",
+        "customfield_10101": null,
+        "customfield_10102": "1. OPEN QUESTION: In Plan window, rows with unknown days of cover are left out of the distribution panel and no count of them is shown anywhere. Is that intended?\n2. OPEN QUESTION: The table shows at most 200 rows and gives no message when more exist. Is that intended?\n3. OPEN QUESTION: Docs list \"frozen\" as a zone, but the screen gives it no colour of its own (amber, like any unknown value). Is amber the intended colour for frozen?\n4. OPEN QUESTION (Supply Protection A1): Exact counts, colours and amounts depend on the test environment data. Which rows (critical, warning, unknown cover, zero revenue at risk) exist there for testers to use?",
+        "customfield_10016": null,
+        "status": { "name": "To Do" },
+        "priority": { "name": "Medium" },
+        "labels": ["supply-protection"],
+        "components": [{ "name": "Supply Protection" }],
+        "created": "2026-11-30T12:00:00.000+0530",
+        "updated": "2026-11-30T12:00:00.000+0530"
+      }
+    },
+    {
+      "id": "10204",
+      "key": "AUR-204",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10204",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-210", "fields": { "summary": "Supply Protection" } },
+        "summary": "Change Override, Reason and Ignore on recommendations and save them",
+        "description": "As a planner with edit access (Cluster Planner, Manager, DMM, Head of Planning, Director of Planning or Admin), I want to change the order quantity, ignore a recommendation and add a reason, and then save my changes, so that my decisions are kept before approval.\n\nPage: Supply Protection, recommendations table (OVERRIDE and IGNORE columns) and the \"Save (N)\" button above the table.\nNothing is saved until \"Save\" is clicked. Viewer and Planner roles see the same controls, but Save fails for them with a red error.",
+        "customfield_10100": "1. The planner can type a new quantity in the OVERRIDE box of a row. In Plan window the box is shown only when REC QTY is above 0 (otherwise \"—\"); in Flex window it is always shown. Changing the value marks the row as changed and raises N in \"Save (N)\". Changing it back to the saved value removes the row from the count. [RI-SP-15]\n2. After a row's Override or Ignore is changed, a box with the placeholder \"reason (optional)\" appears under OVERRIDE. A Reason is saved together with the changed Override or Ignore; typing a Reason alone does not raise the Save count. [RI-SP-16]\n3. Ticking IGNORE on a row shows the row faded and raises the Save count. The row is left out of the alerts panel and the critical/warning badges. Unticking it before saving puts the row and counts back. [RI-SP-17]\n4. \"Save (N)\" shows the number of changed rows; with no changes it reads \"Save\" and is greyed out. Clicking it saves all changed rows at once (it shows \"Saving…\" meanwhile). After the page reloads, the saved Override, Ignore and Reason are kept, and saved ignored rows move to the bottom of the table. [RI-SP-18]",
+        "customfield_10101": null,
+        "customfield_10102": "1. OPEN QUESTION (Supply Protection A12, possible defect): When some rows save and some fail, the page reloads, the red \"Failed to save X of Y change(s): …\" error disappears almost at once, and the failed rows lose their edits. The intent appears to be that the error stays and failed rows keep their edits. Which behaviour should test cases expect?\n2. OPEN QUESTION (Supply Protection A4): What is the business maximum for Override? Today values up to 2,147,483,647 save and larger values fail with \"Failed to save 1 of 1 change: <SKU name>\".\n3. OPEN QUESTION (Supply Protection A5): What is the maximum length for Reason? No limit is enforced today.\n4. OPEN QUESTION (Supply Protection A10): A negative or too-large Override shows no error until \"Save\" is clicked. Should the box show an error straight away?\n5. OPEN QUESTION (Supply Protection A6): There is no success message after Save; success is seen only by the count and table refreshing. Is that intended?\n6. OPEN QUESTION: A Reason typed without a changed Override or Ignore is silently not saved. Is that intended?\n7. OPEN QUESTION (Supply Protection A3): Test accounts per role (e.g. TEST_USER_VIEWER, a Manager account) are not provided yet. They are needed to test that edit roles can save and view-only roles cannot.",
+        "customfield_10016": null,
+        "status": { "name": "To Do" },
+        "priority": { "name": "High" },
+        "labels": ["supply-protection"],
+        "components": [{ "name": "Supply Protection" }],
+        "created": "2026-11-30T12:00:00.000+0530",
+        "updated": "2026-11-30T12:00:00.000+0530"
+      }
+    },
+    {
+      "id": "10205",
+      "key": "AUR-205",
+      "self": "https://example.atlassian.net/rest/api/2/issue/10205",
+      "fields": {
+        "issuetype": { "id": "10001", "name": "Story", "subtask": false },
+        "project": { "id": "10000", "key": "AUR", "name": "Aurora" },
+        "parent": { "key": "AUR-210", "fields": { "summary": "Supply Protection" } },
+        "summary": "Approve all pending recommendations in one go",
+        "description": "As a planner with approval rights, I want to approve all pending recommendations in one click, so that the vendor orders can go ahead.\n\nPage: Supply Protection, \"Approve (N)\" button in the control bar.\nApprove uses the saved values only: unsaved edits are not saved first. There is no way to approve single rows.",
+        "customfield_10100": "1. \"Approve (N)\" shows the number of rows it will approve: rows in the table that are not yet approved and not ignored (including unsaved Ignore ticks). In Flex window, rows with OUTCOME \"blocked\" or \"escalated\" are not counted. When there are none, the button reads \"Approve\" and is greyed out. Clicking it approves all counted rows at once (it shows \"Working…\" meanwhile); ignored rows are not approved. [RI-SP-19]\n2. After approval, the page reloads: approved rows drop out of the table, so they can no longer be edited or ignored, and the summary cards and distribution panel refresh. [RI-SP-20]",
+        "customfield_10101": null,
+        "customfield_10102": "1. OPEN QUESTION (Supply Protection A13): The approval step can need an approver role that is set up per environment. A user who can Save may still get \"Role '<role name>' required to approve\". Which test accounts can approve in the test environment?\n2. OPEN QUESTION (Supply Protection A11): Cards and the distribution panel may keep showing older figures for up to about 5 minutes after Approve. How long should a tester wait before checking them (AC2)?\n3. OPEN QUESTION: In Plan window, if any counted row has an order quantity of 0, Approve fails for every row (\"Cannot approve recommendations: … order quantity must be greater than 0\"). Is all-or-nothing intended, or should the other rows still be approved?\n4. OPEN QUESTION: Approve does not save pending edits and throws them away on reload, with no warning. Is that intended?\n5. OPEN QUESTION (Supply Protection A6): There is no confirmation pop-up before approving all rows and no success message after. Is that intended?\n6. OPEN QUESTION: Approving changes test data and cannot be undone from the page. How is the test environment reset so approval tests can be repeated?\n7. OPEN QUESTION (Supply Protection A2): Approval error texts are technical server messages with internal codes. Should test cases check the exact text, or only that a red error appears and nothing is approved?",
+        "customfield_10016": null,
+        "status": { "name": "To Do" },
+        "priority": { "name": "High" },
+        "labels": ["supply-protection"],
+        "components": [{ "name": "Supply Protection" }],
+        "created": "2026-11-30T12:00:00.000+0530",
+        "updated": "2026-11-30T12:00:00.000+0530"
+      }
+    }
+  ]
+}

@@ -1,0 +1,434 @@
+{
+  "story": "AUR-205",
+  "story_summary": "Approve all pending recommendations in one go",
+  "generated": "2 Dec 2026",
+  "note": "Phase 0 output. UI test cases only. Status New, owner empty. TEST_USER / TEST_PASSWORD are placeholders.",
+  "page_model": {
+    "story": "AUR-205",
+    "page": "Supply Protection (control bar)",
+    "path": "Left menu > Plan > Supply Protection",
+    "fields": [],
+    "actions": [
+      {
+        "name": "Approve (N)",
+        "disabled_until": "at least one countable row",
+        "busy": "Working…",
+        "success": "no message; table reloads, approved rows drop out",
+        "confirmation": "none"
+      }
+    ],
+    "other_elements": [
+      "Save (N) (Approve uses saved values only)",
+      "Ignore checkboxes",
+      "Red error box"
+    ],
+    "figma": []
+  },
+  "acceptance_criteria": {
+    "AC1": "\"Approve (N)\" counts not-approved, not-ignored rows (incl. unsaved ticks); Flex excludes blocked/escalated; greyed \"Approve\" when none; \"Working…\"; ignored rows not approved",
+    "AC2": "After approval the page reloads; approved rows leave the table; cards and distribution panel refresh"
+  },
+  "test_cases": [
+    {
+      "id": "AUR-205-TC01",
+      "summary": "Approve (N) counts rows that are not ignored, including unsaved Ignore ticks",
+      "description": "Test ID: AUR-205-TC01\nGoal: the number in \"Approve (N)\" equals the rows that are not ignored, and an unsaved Ignore tick lowers it at once.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). TEST_USER can save changes on Supply Protection. The Plan window has 200 rows or fewer and at least one row that is not ignored.\nAcceptance criteria covered: AC1\nAssumptions: SP business rule 5\nNotes: Does not click Approve; no data is changed.",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-205",
+      "covers": [
+        "AC1"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Count the rows in the table that are not faded (not ignored). Look at the Approve button at the right of the control bar.",
+          "input_data": "",
+          "expected_outcome": "The button reads \"Approve (N)\", where N equals the number of rows that are not faded."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Tick the IGNORE box of the first row that is not faded. Do not click Save.",
+          "input_data": "",
+          "expected_outcome": "The row is faded. The Approve button shows one less than in step 2."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Untick the same IGNORE box.",
+          "input_data": "",
+          "expected_outcome": "The row is no longer faded. The Approve button shows the same number as in step 2."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-205-TC02",
+      "summary": "Flex window does not count blocked or escalated rows",
+      "description": "Test ID: AUR-205-TC02\nGoal: in the Flex window, rows with OUTCOME \"blocked\" or \"escalated\" are not counted; with nothing to approve the button reads \"Approve\" and is greyed out.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). TEST_USER can save changes on Supply Protection.\nAcceptance criteria covered: AC1\nAssumptions: SP business rule 5; SP A1 (data-dependent)\nNotes: Does not approve anything (the button is only clicked when it is greyed out).",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "ui-state"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 5,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-205",
+      "covers": [
+        "AC1"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "In the control bar, next to \"WINDOW\", click \"Flex window\". Wait until \"Loading recommendations…\" is no longer shown in the table.",
+          "input_data": "",
+          "expected_outcome": "\"Flex window\" is selected. The table is titled \"Flex Recommendations\" and has rows."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Count the rows that are not faded and whose OUTCOME badge reads \"auto-applied\" (not \"blocked\" or \"escalated\").",
+          "input_data": "",
+          "expected_outcome": "The number of such rows is noted (it can be 0)."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Look at the Approve button in the control bar.",
+          "input_data": "",
+          "expected_outcome": "If the number noted is 0, the button reads \"Approve\" (no number) and is greyed out. Otherwise it reads \"Approve (N)\" with N equal to the number noted."
+        },
+        {
+          "step_no": 5,
+          "step_description": "If the button reads \"Approve\" and is greyed out, click it.",
+          "input_data": "",
+          "expected_outcome": "Nothing happens: no \"Working…\", no reload, no error."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-205-TC03",
+      "summary": "Approve all pending rows in the Plan window",
+      "description": "Test ID: AUR-205-TC03\nGoal: clicking \"Approve (N)\" approves all counted rows at once; they leave the table, and the cards and distribution panel refresh.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). TEST_USER can save changes on Supply Protection. Fresh recommendation data has been loaded in the test environment just before this case (approving cannot be undone from the page). TEST_USER can approve (it has the approver role, SP A13). In the Plan window, every row counted by Approve has REC QTY above 0 and no saved Override of 0.\nAcceptance criteria covered: AC1, AC2\nAssumptions: SP A11: cards and distribution panel can lag up to about 5 minutes; Team decision 7: no confirmation or success message; Team decision 9: card values are not checked\nNotes: Not repeatable: approving changes the data and cannot be undone from the page. Load fresh recommendation data before running it again.",
+      "priority": "Critical",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "positive",
+        "not-repeatable"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 12,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-205",
+      "covers": [
+        "AC1",
+        "AC2"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Write down the number N on \"Approve (N)\" and the SKU names of the first two rows that are not faded (rows A and B).",
+          "input_data": "",
+          "expected_outcome": "N, row A and row B are noted."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Click \"Approve (N)\".",
+          "input_data": "",
+          "expected_outcome": "The button shows \"Working…\" and is greyed out; the Save button shows \"Saving…\" and the IGNORE boxes are greyed out. Then the table reloads. No red error box is shown under the control bar."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Look at the table.",
+          "input_data": "",
+          "expected_outcome": "Rows A and B are no longer in the table. Only faded (ignored) rows remain, or the table shows \"No recommendations for this window.\" if there were none."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Look at the Approve button.",
+          "input_data": "",
+          "expected_outcome": "It reads \"Approve\" (no number) and is greyed out."
+        },
+        {
+          "step_no": 6,
+          "step_description": "Look above the summary cards and in the distribution panel straight after the reload.",
+          "input_data": "",
+          "expected_outcome": "\"Updating…\" shows above the cards while they reload; then the cards show values again."
+        },
+        {
+          "step_no": 7,
+          "step_description": "Wait 5 minutes, then refresh the browser (press F5).",
+          "input_data": "Wait: 5 minutes",
+          "expected_outcome": "In the \"Days of Cover Distribution\" panel, every group shows \"0 SKUs\" (all open rows were approved; ignored rows are not counted)."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-205-TC04",
+      "summary": "Saved ignored rows are not approved and stay in the table",
+      "description": "Test ID: AUR-205-TC04\nGoal: a row with a saved Ignore is left out of the approval and is still in the table afterwards.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). TEST_USER can save changes on Supply Protection. Fresh recommendation data has been loaded in the test environment just before this case (approving cannot be undone from the page). TEST_USER can approve (it has the approver role, SP A13). In the Plan window, every row counted by Approve has REC QTY above 0 and no saved Override of 0.\nAcceptance criteria covered: AC1, AC2\nAssumptions: None\nNotes: Not repeatable: approving changes the data and cannot be undone from the page. Load fresh recommendation data before running it again.",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "not-repeatable"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 6,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-205",
+      "covers": [
+        "AC1",
+        "AC2"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Find the first row that is not faded. Write down its SKU name (row A).",
+          "input_data": "",
+          "expected_outcome": "Row A is noted."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Tick row A's IGNORE box and click \"Save (1)\".",
+          "input_data": "",
+          "expected_outcome": "The button shows \"Saving…\" for a moment, then the table reloads. No red error box appears under the control bar. The button reads \"Save\" (no number) and is greyed out. The \"reason (optional)\" box under the row is gone."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Click the \"Approve (N)\" button.",
+          "input_data": "",
+          "expected_outcome": "The button shows \"Working…\" and is greyed out; the Save button shows \"Saving…\" and the IGNORE boxes are greyed out. Then the table reloads. No red error box is shown under the control bar."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Look at the table.",
+          "input_data": "",
+          "expected_outcome": "Row A is still in the table, faded, with its IGNORE box ticked. Rows that were not faded before step 4 are no longer in the table."
+        },
+        {
+          "step_no": 6,
+          "step_description": "Cleanup: untick row A's IGNORE box and click \"Save (1)\".",
+          "input_data": "",
+          "expected_outcome": "Row A is no longer faded. The button reads \"Approve (1)\"."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-205-TC05",
+      "summary": "Unsaved Ignore tick keeps the row out of the approval",
+      "description": "Test ID: AUR-205-TC05\nGoal: a row ticked but not saved is not approved; the tick itself is thrown away by the reload.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). TEST_USER can save changes on Supply Protection. Fresh recommendation data has been loaded in the test environment just before this case (approving cannot be undone from the page). TEST_USER can approve (it has the approver role, SP A13). In the Plan window, every row counted by Approve has REC QTY above 0 and no saved Override of 0.\nAcceptance criteria covered: AC1\nAssumptions: SP business rule 7\nNotes: Not repeatable: approving changes the data and cannot be undone from the page. Load fresh recommendation data before running it again.",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "not-repeatable"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 5,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-205",
+      "covers": [
+        "AC1"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Find the first row that is not faded. Write down its SKU name (row A) and the number on \"Approve (N)\".",
+          "input_data": "",
+          "expected_outcome": "Row A and N are noted."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Tick row A's IGNORE box. Do not click Save.",
+          "input_data": "",
+          "expected_outcome": "Row A is faded. The Approve button shows one less than N. The Save button reads \"Save (1)\"."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Click the Approve button.",
+          "input_data": "",
+          "expected_outcome": "The button shows \"Working…\" and is greyed out; the Save button shows \"Saving…\" and the IGNORE boxes are greyed out. Then the table reloads. No red error box is shown under the control bar."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Find row A in the table.",
+          "input_data": "",
+          "expected_outcome": "Row A is still in the table. It is not faded and its IGNORE box is not ticked (the unsaved tick was thrown away). The Approve button reads \"Approve (1)\"."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)"
+      ]
+    },
+    {
+      "id": "AUR-205-TC06",
+      "summary": "Order quantity of 0 on one row: the other rows are still approved",
+      "description": "Test ID: AUR-205-TC06\nGoal: when one counted Plan row has an order quantity of 0, the other rows are approved and only that row shows an error.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). TEST_USER can save changes on Supply Protection. Fresh recommendation data has been loaded in the test environment just before this case (approving cannot be undone from the page). TEST_USER can approve (it has the approver role, SP A13).\nAcceptance criteria covered: AC1, AC2\nAssumptions: Team decision 8: all-or-nothing on a 0 quantity is a defect; SP A2: the exact error text is secondary\nNotes: Known defect (team decision 8): today Approve fails for every row with \"Cannot approve recommendations: … order quantity must be greater than 0\" and nothing is approved. Not repeatable: approving changes the data and cannot be undone from the page. Load fresh recommendation data before running it again.",
+      "priority": "High",
+      "labels": [
+        "supply-protection",
+        "functional",
+        "negative",
+        "known-defect",
+        "not-repeatable"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Functional",
+      "estimated_minutes": 6,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-205",
+      "covers": [
+        "AC1",
+        "AC2"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Find the first row that is not faded and shows a number box in OVERRIDE (row A), and the next such row (row B). Write down both SKU names.",
+          "input_data": "",
+          "expected_outcome": "Rows A and B are noted."
+        },
+        {
+          "step_no": 3,
+          "step_description": "In row A's OVERRIDE box, select the number and type 0. Click \"Save (1)\".",
+          "input_data": "0",
+          "expected_outcome": "The button shows \"Saving…\" for a moment, then the table reloads. No red error box appears under the control bar. The button reads \"Save\" (no number) and is greyed out. The \"reason (optional)\" box under the row is gone. Row A's box shows 0."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Click the \"Approve (N)\" button.",
+          "input_data": "",
+          "expected_outcome": "The button shows \"Working…\", then the page reloads."
+        },
+        {
+          "step_no": 5,
+          "step_description": "Look at the red box under the control bar.",
+          "input_data": "",
+          "expected_outcome": "A red error is shown that names row A's order quantity of 0 as the problem."
+        },
+        {
+          "step_no": 6,
+          "step_description": "Look at the table.",
+          "input_data": "",
+          "expected_outcome": "Row A is still in the table with Override 0. Row B and the other rows that were not faded are no longer in the table (they were approved)."
+        }
+      ],
+      "ui_test_types": [
+        "Functional (UI behaviour)",
+        "Negative input",
+        "UI states and messages"
+      ]
+    },
+    {
+      "id": "AUR-205-TC07",
+      "summary": "Approve all pending rows using only the keyboard",
+      "description": "Test ID: AUR-205-TC07\nGoal: the Approve button can be reached and pressed with the keyboard, with a visible focus outline.\nPreconditions: Signed in to Aurora as TEST_USER (password TEST_PASSWORD, real values given separately) and the Home page is open. The test environment has recommendations in the Plan window and the Flex window (SP A1). TEST_USER can save changes on Supply Protection. Fresh recommendation data has been loaded in the test environment just before this case (approving cannot be undone from the page). TEST_USER can approve (it has the approver role, SP A13). In the Plan window, every row counted by Approve has REC QTY above 0 and no saved Override of 0.\nAcceptance criteria covered: AC1\nAssumptions: None\nNotes: Not repeatable: approving changes the data and cannot be undone from the page. Load fresh recommendation data before running it again.",
+      "priority": "Medium",
+      "labels": [
+        "supply-protection",
+        "accessibility",
+        "not-repeatable"
+      ],
+      "status": "New",
+      "owner": "",
+      "category": "Accessibility",
+      "estimated_minutes": 3,
+      "module": "Supply Protection",
+      "requirement_id": "AUR-205",
+      "covers": [
+        "AC1"
+      ],
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, under the Plan group, click \"Supply Protection\".",
+          "input_data": "",
+          "expected_outcome": "The Supply Protection page opens. The top bar shows \"Plan › Supply Protection\". In the control bar, \"Plan window\" is selected. The table \"Planned Order Recommendations\" has rows and no \"Loading recommendations…\" line is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Click on an empty part of the control bar, then press Tab until the \"Approve (N)\" button has the focus.",
+          "input_data": "",
+          "expected_outcome": "A focus outline is visible on \"Approve (N)\"."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Press Enter.",
+          "input_data": "",
+          "expected_outcome": "The button shows \"Working…\" and is greyed out; the Save button shows \"Saving…\" and the IGNORE boxes are greyed out. Then the table reloads. No red error box is shown under the control bar. The button then reads \"Approve\" and is greyed out."
+        }
+      ],
+      "ui_test_types": [
+        "Accessibility"
+      ]
+    }
+  ]
+}

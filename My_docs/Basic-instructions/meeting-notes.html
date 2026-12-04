@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meeting Notes – Test Case Agents</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --card: #ffffff;
+    --line: #e4e1da; --accent: #2f5d8a; --accent-soft: #e8eff6; --warn: #8a5a12; --warn-soft: #fbf1df;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161615; --fg: #ecebe7; --muted: #a09e98; --card: #1f1f1d;
+      --line: #33322f; --accent: #8fb6dc; --accent-soft: #1e2a36; --warn: #e2b46a; --warn-soft: #2e2416; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 860px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .bar h1 { font-size: 18px; margin: 0; flex: 1; }
+  .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .toggle button { border: 0; background: transparent; color: var(--fg); padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .toggle button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+  nav { max-width: 860px; margin: 0 auto; padding: 0 16px 10px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+  nav a { color: var(--accent); text-decoration: none; }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+  section { margin: 0 0 36px; }
+  h2 { font-size: 22px; margin: 0 0 10px; }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 12px 0; }
+  .agent h3 { margin-top: 0; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; vertical-align: middle; }
+  .note { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 10px 14px; font-size: 14px; }
+  .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .flow span.step { background: var(--accent-soft); color: var(--accent); padding: 6px 12px; border-radius: 8px; font-size: 14px; }
+  .flow span.arrow { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  ol.script { padding-left: 2.6em; font-family: ui-monospace, Consolas, monospace; font-size: 14px; }
+  ol.script li { padding: 2px 0; }
+  ol.script li.unclear { color: var(--muted); font-style: italic; }
+  [data-lang="en"] .hi { display: none; }
+  [data-lang="hi"] .en { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1><span class="en">Meeting Notes: Test Case Agents</span><span class="hi">Meeting Notes: Test Case Agents</span></h1>
+    <div class="toggle" role="group" aria-label="Language">
+      <button type="button" data-set="en" aria-pressed="true">English</button>
+      <button type="button" data-set="hi" aria-pressed="false">Hinglish</button>
+    </div>
+  </div>
+  <nav>
+    <a href="#summary"><span class="en">Summary</span><span class="hi">Summary</span></a>
+    <a href="#agents"><span class="en">Agents</span><span class="hi">Agents</span></a>
+    <a href="#testcase"><span class="en">Writing a test case</span><span class="hi">Test case kaise likhein</span></a>
+    <a href="#todo"><span class="en">Action items</span><span class="hi">Karna kya hai</span></a>
+    <a href="#terms"><span class="en">Terms</span><span class="hi">Terms</span></a>
+    <a href="#raw"><span class="en">Raw script</span><span class="hi">Raw script</span></a>
+  </nav>
+</header>
+
+<main>
+  <p class="meta">
+    <span class="en">Transcribed 26 Nov 2026 from system audio using local Whisper (base model). The transcript has errors; words in quotes below are as heard.</span>
+    <span class="hi">26 Nov 2026 ko system audio se local Whisper (base model) se transcribe kiya. Transcript mein galtiyan hain; quotes wale words jaise sune waise hi likhe hain.</span>
+  </p>
+
+  <!-- SUMMARY -->
+  <section id="summary">
+    <h2><span class="en">Summary</span><span class="hi">Summary</span></h2>
+    <div class="en">
+      <p>We need to build a set of AI agents for the "CCA" project. The first and easiest one is a <b>Test Case Generation agent</b>: give it a requirement (for example, "I'm building the Supply Protection page"), and it lists the 10–15 things that must be tested, written as step-by-step test cases. Those test cases go into <b>QMetry</b>, a test case management tool.</p>
+      <p>Stage 2 is <b>automating</b> those tests (UI testing with Selenium or Playwright). Self-healing tests come later. Right now: do research, try writing test cases with Claude Code, and write a document on your understanding.</p>
+    </div>
+    <div class="hi">
+      <p>Humein "CCA" project ke liye kuch AI agents banane hain. Pehla aur sabse easy hai <b>Test Case Generation agent</b>: usko ek requirement do (jaise "main Supply Protection page bana raha hoon"), aur woh bataye ki kaunsi 10–15 cheezein test karni hain, step-by-step test cases ke form mein. Yeh test cases <b>QMetry</b> mein jayenge, jo ek test case management tool hai.</p>
+      <p>Stage 2 hai in tests ko <b>automate</b> karna (UI testing, Selenium ya Playwright se). Self-healing baad mein aayega. Abhi ka kaam: research karo, Claude Code se test cases likh ke try karo, aur apni understanding pe ek document banao.</p>
+    </div>
+    <div class="flow">
+      <span class="step"><span class="en">Requirement / app design</span><span class="hi">Requirement / app design</span></span><span class="arrow">→</span>
+      <span class="step"><span class="en">Stage 1: generate test cases</span><span class="hi">Stage 1: test cases banao</span></span><span class="arrow">→</span>
+      <span class="step"><span class="en">Save in QMetry</span><span class="hi">QMetry mein daalo</span></span><span class="arrow">→</span>
+      <span class="step"><span class="en">Stage 2: automate (Selenium / Playwright)</span><span class="hi">Stage 2: automate (Selenium / Playwright)</span></span><span class="arrow">→</span>
+      <span class="step"><span class="en">Later: self-healing</span><span class="hi">Baad mein: self-healing</span></span>
+    </div>
+  </section>
+
+  <!-- AGENTS -->
+  <section id="agents">
+    <h2><span class="en">The agents discussed</span><span class="hi">Meeting mein discuss hue agents</span></h2>
+
+    <div class="card agent">
+      <h3><span class="en">1. Test Case Generation agent</span><span class="hi">1. Test Case Generation agent</span><span class="tag">Stage 1 · <span class="en">start here</span><span class="hi">yahin se shuru</span></span></h3>
+      <div class="en">
+        <p><b>What it does:</b> Reads a requirement or app design and decides <i>what</i> to test. It outputs a list of test cases written for someone who knows nothing about the app.</p>
+        <p><b>Input:</b> A requirement such as "I'm building the Supply Protection page", plus the app design or docs.</p>
+        <p><b>Output:</b> About 10–15 test cases for that page, each a clear sequence of steps with an expected result. They are uploaded to QMetry.</p>
+        <p><b>Point of view:</b> Think like a user doing UI / black-box testing. You have no access to the code. You are handed the app and asked to test it.</p>
+        <p><b>Hard part:</b> We don't know exactly how the UI is structured, so the agent often has to guess the screens and menus.</p>
+        <p><b>Why it comes first:</b> It's the easiest, and it teaches us how good test cases are written. The other agents build on it.</p>
+      </div>
+      <div class="hi">
+        <p><b>Kya karta hai:</b> Requirement ya app design padh ke decide karta hai ki <i>kya</i> test karna hai. Output mein test cases deta hai, aise likhe hue ki jo banda app ke baare mein kuch nahi jaanta, woh bhi follow kar sake.</p>
+        <p><b>Input:</b> Ek requirement, jaise "main Supply Protection page bana raha hoon", saath mein app design ya docs.</p>
+        <p><b>Output:</b> Us page ke liye lagbhag 10–15 test cases, har ek mein clear steps aur expected result. Yeh QMetry mein upload hote hain.</p>
+        <p><b>Soch kaise rakhni hai:</b> Ek user ki tarah socho, yeh UI / black-box testing hai. Code ka koi access nahi. Bas app diya hai aur bola hai test karo.</p>
+        <p><b>Mushkil kya hai:</b> Humein exact pata nahi ki UI ka structure kaisa hai, toh agent ko aksar screens aur menus guess karne padte hain.</p>
+        <p><b>Pehle kyun:</b> Yeh sabse easy hai, aur isse samajh aata hai ki achhe test cases kaise likhe jaate hain. Baaki agents iske upar bante hain.</p>
+      </div>
+    </div>
+
+    <div class="card agent">
+      <h3><span class="en">2. UI Testing Automation agent</span><span class="hi">2. UI Testing Automation agent</span><span class="tag">Stage 2</span></h3>
+      <div class="en">
+        <p><b>What it does:</b> Takes the test cases from Stage 1 and runs them automatically in the browser, instead of a person clicking through by hand.</p>
+        <p><b>Tools mentioned:</b> Selenium or Playwright (web automation).</p>
+        <p><b>Team split:</b> One person works on test case generation, another on this UI automation.</p>
+      </div>
+      <div class="hi">
+        <p><b>Kya karta hai:</b> Stage 1 ke test cases leke unhe browser mein automatically chalata hai. Insaan ko haath se click karne ki zarurat nahi.</p>
+        <p><b>Tools jo bole gaye:</b> Selenium ya Playwright (web automation).</p>
+        <p><b>Team split:</b> Ek banda test case generation pe kaam karega, doosra is UI automation pe.</p>
+      </div>
+    </div>
+
+    <div class="card agent">
+      <h3><span class="en">3. Self-healing</span><span class="hi">3. Self-healing</span><span class="tag"><span class="en">later</span><span class="hi">baad mein</span></span></h3>
+      <div class="en">
+        <p>This was mentioned but not explained yet; it will be covered later. Usually "self-healing" means automated tests fix themselves when the UI changes, for example when a button's ID or position moves. <i>(That meaning is general background, not from the meeting.)</i></p>
+      </div>
+      <div class="hi">
+        <p>Iska naam liya gaya par abhi explain nahi kiya; baad mein samjhayenge. Aam taur pe "self-healing" ka matlab hai ki UI badalne pe automated tests khud ko fix kar lein, jaise button ki ID ya jagah badal jaaye. <i>(Yeh matlab general background hai, meeting se nahi.)</i></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEST CASE -->
+  <section id="testcase">
+    <h2><span class="en">How to write a test case</span><span class="hi">Test case kaise likhein</span></h2>
+    <div class="en">
+      <p>Write for a layman: assume the reader knows nothing. Every step must be spelled out. Example from the meeting:</p>
+    </div>
+    <div class="hi">
+      <p>Layman ke liye likho: maan ke chalo padhne wala kuch nahi jaanta. Har step clearly likhna hai. Meeting ka example:</p>
+    </div>
+    <div class="card">
+      <ol>
+        <li><span class="en">Log in.</span><span class="hi">Login karo.</span></li>
+        <li><span class="en">Find the menu on the left.</span><span class="hi">Left side mein menu dikhega.</span></li>
+        <li><span class="en">Click "Supply Protection" in that menu.</span><span class="hi">Us menu mein "Supply Protection" pe click karo.</span></li>
+        <li><span class="en">Enter a value (for example, a number).</span><span class="hi">Ek value daalo (jaise koi number).</span></li>
+        <li><span class="en">Click Save.</span><span class="hi">Save pe click karo.</span></li>
+        <li><span class="en"><b>Expected:</b> the value is saved. If it is, the test case passes.</span><span class="hi"><b>Expected:</b> value save ho jaani chahiye. Ho gayi toh test case pass.</span></li>
+      </ol>
+    </div>
+    <p class="en">Done by hand, this is manual testing. Types of UI tests mentioned: simple checks (is this button working?), flow / integration tests, and flow testing. Part of the research is listing all the standard types.</p>
+    <p class="hi">Yeh haath se karo toh manual testing kehlata hai. UI tests ke types jo bole gaye: simple checks (button chal raha hai ya nahi), flow / integration tests, aur flow testing. Research mein saare standard types ki list banana bhi shamil hai.</p>
+  </section>
+
+  <!-- TODO -->
+  <section id="todo">
+    <h2><span class="en">Action items</span><span class="hi">Karna kya hai</span></h2>
+    <div class="card">
+      <ul>
+        <li><span class="en">Research the types of test cases used in UI testing, and what makes a good test case.</span><span class="hi">UI testing mein kaunse types ke test cases hote hain, aur achha test case kaisa hota hai, iski research karo.</span></li>
+        <li><span class="en">Using Claude Code (no agent yet), look at reference examples and write test cases for them to get a feel.</span><span class="hi">Claude Code se (abhi agent nahi), reference examples dekho aur unke test cases likho, taaki feel aaye.</span></li>
+        <li><span class="en">Read up on QMetry and how test cases go into it.</span><span class="hi">QMetry ke baare mein padho, aur test cases usmein kaise jaate hain.</span></li>
+        <li><span class="en">Write a document on your understanding: the purpose, the standards, the flow. Then discuss it in detail.</span><span class="hi">Apni understanding pe ek document likho: purpose kya hai, standards kya hain, flow kya hai. Phir detail mein discuss karenge.</span></li>
+        <li><span class="en">Talk to [name] for the context they have on CCA; set up a call with the team for more detail.</span><span class="hi">CCA ka context lene ke liye [name] se baat karo; detail ke liye team ke saath call schedule karo.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- TERMS -->
+  <section id="terms">
+    <h2><span class="en">Terms (as heard → likely meaning)</span><span class="hi">Terms (jaise suna → shayad matlab)</span></h2>
+    <p class="note"><span class="en">Whisper misheard some words. These are best guesses; confirm with the team.</span><span class="hi">Whisper ne kuch words galat sune. Yeh best guess hain; team se confirm kar lena.</span></p>
+    <table>
+      <thead><tr><th><span class="en">Heard</span><span class="hi">Suna</span></th><th><span class="en">Likely</span><span class="hi">Shayad</span></th></tr></thead>
+      <tbody>
+        <tr><td>Q-Mentry</td><td>QMetry (<span class="en">test case management tool</span><span class="hi">test case management tool</span>)</td></tr>
+        <tr><td>CCIID / CCA</td><td><span class="en">Project / client name (unclear)</span><span class="hi">Project / client ka naam (clear nahi)</span></td></tr>
+        <tr><td>supply / sub-life / supplement protection</td><td><span class="en">One page in the app, likely "Supply Protection"</span><span class="hi">App ka ek page, shayad "Supply Protection"</span></td></tr>
+        <tr><td>lemon</td><td>layman</td></tr>
+        <tr><td>UID testing</td><td><span class="en">UI testing (user's point of view)</span><span class="hi">UI testing (user ke point of view se)</span></td></tr>
+        <tr><td>float integration / float testing</td><td><span class="en">Flow / integration testing</span><span class="hi">Flow / integration testing</span></td></tr>
+        <tr><td>Cloud Code</td><td>Claude Code</td></tr>
+        <tr><td>selenium of playwright</td><td>Selenium or Playwright</td></tr>
+        <tr><td>verb automation</td><td><span class="en">Web automation</span><span class="hi">Web automation</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- RAW -->
+  <section id="raw">
+    <h2><span class="en">Raw script</span><span class="hi">Raw script</span></h2>
+    <p class="meta"><span class="en">Exactly as Whisper output it, one line per ~5 s chunk. A person's name is replaced with [name].</span><span class="hi">Jaise Whisper ne diya waisa hi, har ~5 sec ka ek line. Ek insaan ka naam [name] se replace kiya hai.</span></p>
+    <ol class="script">
+      <li>give you some context. See, a lot of context we don't know on CCIID. We have to also get from</li>
+      <li>the team, so we are undestriving to schedule a call.</li>
+      <li>But broadly, there are certain agents.</li>
+      <li>that we have to build for CCA. Okay, so the first one is essentially around test.</li>
+      <li>In this case generation, that is easy. Okay, I think that I'm thinking of one of you.</li>
+      <li>You guys can work on test case generation. And one of you guys can work on this UI UI.</li>
+      <li>It's a testing automation. Automating the UI testing process.</li>
+      <li>And then self-healing and all of that. I'll explain that part. But first just focus on this.</li>
+      <li>is the easiest because that will give you some understanding on how the.</li>
+      <li>the best skills are generated and things like so, so rest of the things can.</li>
+      <li>I can kind of follow from there. So, for that I think discuss one with the [name].</li>
+      <li>And then basically, he'll give you as is. You can give.</li>
+      <li>And some context at least of what you know, anything more detail we can have a call. But it.</li>
+      <li>And it's what you understand till now that context you can give them. And do some research.</li>
+      <li>I'll just do some research I would say do some research. Create some documentation based on your</li>
+      <li>understanding then we can kind of discuss in more detail but essentially what are the different.</li>
+      <li>types of test cases. You might as well test in case of what are the different types of test cases.</li>
+      <li>In e-testing, that are generally done. How do you do?</li>
+      <li>We find in good test case instructions case. Because all.</li>
+      <li>This is called as manual testing. That means you say you have to test.</li>
+      <li>Let's say in our own right self, if I have to test like dimentlanny or</li>
+      <li>sub-life planning or sub-life protection page.</li>
+      <li>When you are giving a test case, no. You have to assume that the person who is reading</li>
+      <li>is a kind of lemon. So, he doesn't know anything.</li>
+      <li>Like essentially that's how you have to create a test case. You have to first log in.</li>
+      <li>Then you see a but then you see something on the left. For example, I'm just saying the new.</li>
+      <li>I see like what you say. Some.</li>
+      <li>Menu on the left. So click on the supply protection in that menu. The new.</li>
+      <li>Do this. Then you do this. You give a sequence of steps that someone has to follow. Right. This is called as.</li>
+      <li>The test case. Okay. Then you enter this number. If this number is working. If.</li>
+      <li>Then you save it. If you say it is working, then everything is fine. Then the test case is paused.</li>
+      <li>For example, you have to give it a dislevel at a test case. Is ko hame kya?</li>
+      <li class="unclear">[unclear audio]</li>
+      <li>So we want to know exactly how the UI is structured. So mostly we have to guess.</li>
+      <li>So we want to know exactly how the UI is structured. So we want to know exactly how the UI is structured.</li>
+      <li>So that's what I'm trying to say. So how do we create like a test case? Is?</li>
+      <li>One thing we need to figure out using agent and then but even before that.</li>
+      <li>exactly test case. What are the different types of test cases in UI testing, right?</li>
+      <li>Like where you say that button is working not working for example.</li>
+      <li>Then there is float integration tests, then there is float testing. So there are a lot of</li>
+      <li>types of tests. What are these types of tests?</li>
+      <li>And then, if you guys can also create some test cases for</li>
+      <li>a lot of taking as reference, not using agentic or anything, but</li>
+      <li>just use Cloud Code. Look at all of them.</li>
+      <li>And then maybe try to create some test cases for all of that. You will get some idea, right?</li>
+      <li>Yeah, basically there were verb automation, right? You.</li>
+      <li>using selenium of playwright.</li>
+      <li>First essentially what to test? What will you test?</li>
+      <li>Okay. Right. So, okay. Yeah, we are three. We are still.</li>
+      <li>Let's take the stage one. The automation is stage two. Stage one is let's say.</li>
+      <li>If I say that I'm building supply protection. To say that supply protection is working.</li>
+      <li>I need to test 10 things. That I'm not working.</li>
+      <li>Then let's say I'm going to enter a value and save it. It is getting saved.</li>
+      <li>I'm saying there are some 1015 things that I have to test. Okay. So, yeah.</li>
+      <li>I'm going to test it. If I give you a requirement that I'm building a supplement protection page, you have to.</li>
+      <li>I'm going to tell you that these are the 10 things that you should test. That is the point.</li>
+      <li>the step. Then you can automate the testing part. So, we are</li>
+      <li>the first part is called test case generation. So, that is where we are. So, first test case is</li>
+      <li>generated. What type of test case exist for UI testing?</li>
+      <li>So this is called as UID testing. That means we are like a user.</li>
+      <li>So assume that you are a user. You don't have any context on the code.</li>
+      <li>You just know you are given an app and you are basically asked to test the search.</li>
+      <li>So what on to test for in the app is what we need to first define.</li>
+      <li>Based on based on the app design based on some dot.</li>
+      <li>So.</li>
+      <li>this is the first part and this output should be dumped into something called as Q-Mentry.</li>
+      <li>Q-Mentry is a testing tool. Test case management tool. Subscribe for download.</li>
+      <li>So essentially this flow we need to automate using agents. So here.</li>
+      <li>I would say just read up on this. I think see I think see. I think see.</li>
+      <li>It would be like a little bit more context on what goes in and then you guys can read.</li>
+      <li>First two reasons. Create a document on your understanding. What is the point?</li>
+      <li>What is the standards and all of that then we can discuss.</li>
+      <li>Okay. Yeah. Got it. Yeah.</li>
+      <li>Okay. Okay.</li>
+      <li>I think you're working on it.</li>
+    </ol>
+  </section>
+</main>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll('.toggle button');
+    function setLang(lang) {
+      root.setAttribute('data-lang', lang);
+      root.setAttribute('lang', lang === 'hi' ? 'hi-Latn' : 'en');
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === lang)); });
+      try { localStorage.setItem('meeting-notes-lang', lang); } catch (e) {}
+    }
+    buttons.forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.set); }); });
+    try { var saved = localStorage.getItem('meeting-notes-lang'); if (saved) setLang(saved); } catch (e) {}
+  })();
+</script>
+</body>
+</html>
