@@ -1,0 +1,23 @@
+{
+  "_note": "Demo capture from the Aurora dev site, 2 Dec 2026. One wrong-password sign-in. Email, tokens and passwords removed; site address omitted.",
+  "request": {
+    "method": "POST",
+    "path": "/auth/login",
+    "body_fields_sent": [
+      "email",
+      "password"
+    ]
+  },
+  "response": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": {
+      "error": "unauthorized",
+      "message": "Invalid email or password"
+    }
+  },
+  "page_message_shown": "Login failed",
+  "page_message_source": "Read from the screenshot login-02-api-check.png (the automatic text read did not pick up the red box)",
+  "error_field_used_by_server": "message",
+  "error_field_read_by_page": "detail (not present, so the page falls back to \"Login failed\")"
+}

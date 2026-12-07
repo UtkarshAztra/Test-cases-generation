@@ -1,0 +1,164 @@
+"""Subcommand handlers. Each returns an exit code (0 OK, 1 issues, 2 stopped)."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+
+def _p(*a):
+    print(*a, flush=True)
+
+
+# ------------------------------------------------------------------ Part A
+def _generate_keys(keys: list[str], args, cfg, *, client=None) -> tuple[int, list]:
+    from testcase_gen.agent.llm import BudgetExceeded, StepFailed
+    from testcase_gen.agent.pipeline import export_results, generate
+    from testcase_gen.agent.read_story import InputStop
+
+    code, results = 0, []
+    for key in keys:
+        _p(f"== {key}")
+        try:
+            r = generate(key, cfg, dry_run=args.dry_run, client=client,
+                         assumptions_only=getattr(args, "assumptions_only", False))
+        except InputStop as e:
+            _p(f"STOPPED {key}: {e.reason}\nQUESTION: {e.question}")
+            code = max(code, 2)
+            continue
+        except (StepFailed, BudgetExceeded) as e:
+            _p(f"FAILED {key}: {e}")
+            code = max(code, 1)
+            continue
+        except ValueError as e:
+            if "auth" not in str(e).lower():
+                raise
+            # expired/invalid Databricks login: every later story would fail the same way
+            _p(f"STOPPED at {key}: Databricks login failed. Run `databricks auth login --profile "
+               f"{cfg.llm.get('databricks_profile') or 'DEFAULT'}` and re-run.")
+            code = max(code, 1)
+            break
+        results.append(r)
+        n_steps = sum(len(c["steps"]) for c in r.cases)
+        _p(f"{key}: {len(r.cases)} cases, {n_steps} steps, ACs covered "
+           f"{len({a for c in r.cases for a in c['covers']} & set(r.acs))}/{len(r.acs)}, "
+           f"review rounds {len(r.review_rounds)}, rule issues {len(r.issues)}, open flags {len(r.open_flags)}")
+        code = max(code, r.exit_code)
+    if results and not args.dry_run:
+        paths = export_results(results, cfg)
+        for p in paths:
+            _p(f"  wrote {p}")
+        _after_generate(results, cfg)
+        from testcase_gen.agent import tracking
+        if tracking.enabled(cfg):
+            for r in results:
+                arts = [p for p in paths if p.name.startswith(r.key) and p.suffix in (".md", ".json")]
+                _p(f"  mlflow run {tracking.log_story_result(cfg, r, arts)}")
+    elif args.dry_run:
+        _p("DRY RUN, nothing written.")
+    return code, results
+
+
+def _after_generate(results, cfg) -> None:
+    """Part C hook: persist questions raised by generation."""
+    try:
+        from testcase_gen.agent.human_loop import collect_questions
+    except ImportError:
+        return
+    qs = collect_questions(results, path=cfg.knowledge_dir / "decisions" / "questions.json")
+    _p(f"  open questions: {sum(1 for q in qs if q['status'] == 'open')}")
+
+
+def cmd_generate(args, cfg) -> int:
+    from testcase_gen.agent.pipeline import story_keys
+    if args.affected:
+        from testcase_gen.agent.human_loop import stories_to_regenerate
+        keys = stories_to_regenerate(cfg)
+        if not keys:
+            _p("No pending decisions: nothing to regenerate.")
+            return 0
+    else:
+        keys = story_keys(cfg) if args.all else [args.story]
+    code, _ = _generate_keys(keys, args, cfg)
+    return code
+
+
+def cmd_check(args, cfg) -> int:
+    from testcase_gen.agent import rules
+    from testcase_gen.agent.check_rules import check
+    files = sorted(Path(args.dir).rglob("*-testcases.json"))
+    if not files:
+        _p(f"no *-testcases.json under {args.dir}")
+        return 2
+    settings = rules.load_settings()
+    bad = 0
+    for f in files:
+        d = json.loads(f.read_text(encoding="utf-8"))
+        plan = {"ui_types": d["ui_type_plan"]} if d.get("ui_type_plan") else None
+        issues = check(d["test_cases"], d["acceptance_criteria"], plan, settings)
+        covered = {a for c in d["test_cases"] for a in c["covers"]} & set(d["acceptance_criteria"])
+        _p(f"{d['story']}: {len(d['test_cases'])} cases, ACs covered {len(covered)}/{len(d['acceptance_criteria'])}, "
+           f"issues {len(issues)}")
+        for i in issues:
+            _p(" ", d["story"], *i)
+        bad += len(issues)
+    _p("OK" if not bad else "ISSUES")
+    return 1 if bad else 0
+
+
+# ------------------------------------------------------------------ Part B
+def cmd_test(args, cfg) -> int:
+    from testcase_gen.runner.cli_test import run_test
+    return run_test(args, cfg)
+
+
+def cmd_all(args, cfg) -> int:
+    args.dry_run = False
+    args.assumptions_only = False
+    code, results = _generate_keys([args.story], args, cfg)
+    if code >= 2 or not results:
+        return code
+    args.all = False
+    args.include_irreversible = False
+    args.allow_lockout = False
+    return max(code, cmd_test(args, cfg))
+
+
+# ------------------------------------------------------------------ Part C
+def cmd_questions(args, cfg) -> int:
+    from testcase_gen.agent.knowledge import Knowledge
+    qs = [q for q in Knowledge(cfg.knowledge_dir).questions() if q.get("status") == "open"]
+    if not qs:
+        _p("No open questions.")
+    for q in qs:
+        _p(f"{q['id']} [{q['story']}] ({q['source']}: {q.get('source_ref', '')}) {q['text']}")
+        if q.get("cases_affected"):
+            _p(f"    cases: {', '.join(q['cases_affected'])} - meanwhile: {q.get('default_label', '')}")
+    return 0
+
+
+def cmd_decide(args, cfg) -> int:
+    from testcase_gen.agent.human_loop import AlreadyAnswered, affected_stories, record_decision
+    try:
+        d = record_decision(args.id, Path(args.file), kn_root=cfg.knowledge_dir)
+    except AlreadyAnswered as e:
+        _p(f"REFUSED: {e}")
+        return 1
+    except KeyError as e:
+        _p(f"unknown question: {e}")
+        return 1
+    _p(f"Recorded {d['id']} for {args.id}. Affected stories: {', '.join(affected_stories([d]))}")
+    _p("Run `testcase-gen generate --affected` to regenerate them.")
+    return 0
+
+
+def cmd_compare(args, cfg) -> int:
+    if args.step:
+        from testcase_gen.eval.step_parity import run_step_parity
+        return run_step_parity(args, cfg)
+    from testcase_gen.eval.compare_gold import run_compare_cli
+    return run_compare_cli(args, cfg)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(0)

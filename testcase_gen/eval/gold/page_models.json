@@ -1,0 +1,208 @@
+{
+  "AUR-201": {
+    "story": "AUR-201",
+    "page": "Login (Sign in)",
+    "path": "Opens by itself when signed out; address AURORA_URL/login",
+    "fields": [
+      {
+        "name": "Email",
+        "type": "email text box",
+        "required": true,
+        "max_length": 254,
+        "rules": "spaces at start/end ignored, not case-sensitive, no format check on the page",
+        "placeholder": "you@example.com"
+      },
+      {
+        "name": "Password",
+        "type": "password box (hidden)",
+        "required": true,
+        "max_length": 128,
+        "rules": "case-sensitive, spaces count",
+        "placeholder": "••••••••"
+      }
+    ],
+    "actions": [
+      {
+        "name": "Sign in",
+        "busy": "Signing in…",
+        "success": "Home opens (or the page asked for)",
+        "keyboard": "Enter in either box"
+      },
+      {
+        "name": "Continue with SSO",
+        "shown": "only when single sign-on is on (off in the test environment)"
+      }
+    ],
+    "messages": [
+      {
+        "text": "Email and password are required.",
+        "where": "page",
+        "source": "phase0"
+      },
+      {
+        "text": "Invalid email or password",
+        "where": "page",
+        "source": "phase0"
+      },
+      {
+        "text": "email too long",
+        "where": "page",
+        "source": "phase0"
+      },
+      {
+        "text": "password too long",
+        "where": "page",
+        "source": "phase0"
+      },
+      {
+        "text": "Too many failed login attempts — try again later",
+        "where": "page",
+        "source": "phase0"
+      },
+      {
+        "text": "Account temporarily locked — try again later",
+        "where": "page",
+        "source": "phase0"
+      },
+      {
+        "text": "Login failed (today, for every refusal: known defect)",
+        "where": "page",
+        "source": "phase0"
+      }
+    ],
+    "other_elements": [
+      "Left brand panel (wide screens only)",
+      "Footer note \"Access is provisioned by your workspace admin.\""
+    ],
+    "figma": []
+  },
+  "AUR-202": {
+    "story": "AUR-202",
+    "page": "Supply Protection",
+    "path": "Left menu > Plan > Supply Protection (or Ctrl+K > Supply Protection); address AURORA_URL/supply",
+    "fields": [],
+    "actions": [
+      {
+        "name": "Vendor",
+        "state": "selected, no effect"
+      },
+      {
+        "name": "Distribution",
+        "state": "disabled",
+        "hover": "Internal transfers — coming soon"
+      },
+      {
+        "name": "Plan window / Flex window",
+        "default": "Plan window",
+        "loading": [
+          "Updating…",
+          "Loading recommendations…"
+        ]
+      },
+      {
+        "name": "DC: All DCs",
+        "state": "does nothing (DC filter not built)"
+      }
+    ],
+    "other_elements": [
+      "Summary cards (4 per window)",
+      "Risk Alerts / Flex Alerts panel",
+      "Days of Cover / Flex Outcome Distribution panel",
+      "Planned Order Recommendations / Flex Recommendations table"
+    ],
+    "figma": [],
+    "messages": []
+  },
+  "AUR-203": {
+    "story": "AUR-203",
+    "page": "Supply Protection",
+    "path": "Left menu > Plan > Supply Protection",
+    "fields": [],
+    "actions": [
+      {
+        "name": "Plan window / Flex window",
+        "default": "Plan window"
+      }
+    ],
+    "other_elements": [
+      "Alerts panel (max 6 items, \"N open\")",
+      "Distribution panel (4 Plan groups / 3 Flex groups)",
+      "Recommendations table (up to 200 rows, fixed order, no paging, search or sort)",
+      "Badges \"N critical\" / \"N warning\"",
+      "ZONE and DAYS COVER colour rules"
+    ],
+    "figma": [],
+    "messages": []
+  },
+  "AUR-204": {
+    "story": "AUR-204",
+    "page": "Supply Protection (recommendations table)",
+    "path": "Left menu > Plan > Supply Protection",
+    "fields": [
+      {
+        "name": "Override",
+        "type": "number",
+        "required": false,
+        "min": 0,
+        "max": null,
+        "whole_number": true,
+        "rules": "decimals cut; empty or text becomes 0; negative refused on Save; Plan: shown only when REC QTY > 0",
+        "error": "Failed to save X of Y change(s): <SKU names>"
+      },
+      {
+        "name": "Reason",
+        "type": "text",
+        "required": false,
+        "max_length": 500,
+        "placeholder": "reason (optional)",
+        "rules": "shown after Override or Ignore is changed; saved only with a changed Override or Ignore"
+      },
+      {
+        "name": "Ignore",
+        "type": "checkbox",
+        "rules": "fades the row; greyed out while Save or Approve runs"
+      }
+    ],
+    "actions": [
+      {
+        "name": "Save (N)",
+        "disabled_until": "at least one changed row",
+        "busy": "Saving…",
+        "success": "no message; table reloads"
+      }
+    ],
+    "other_elements": [
+      "Red error box under the control bar"
+    ],
+    "figma": [],
+    "messages": [
+      {
+        "text": "Failed to save X of Y change(s): <SKU names>",
+        "where": "field:Override",
+        "source": "phase0"
+      }
+    ]
+  },
+  "AUR-205": {
+    "story": "AUR-205",
+    "page": "Supply Protection (control bar)",
+    "path": "Left menu > Plan > Supply Protection",
+    "fields": [],
+    "actions": [
+      {
+        "name": "Approve (N)",
+        "disabled_until": "at least one countable row",
+        "busy": "Working…",
+        "success": "no message; table reloads, approved rows drop out",
+        "confirmation": "none"
+      }
+    ],
+    "other_elements": [
+      "Save (N) (Approve uses saved values only)",
+      "Ignore checkboxes",
+      "Red error box"
+    ],
+    "figma": [],
+    "messages": []
+  }
+}

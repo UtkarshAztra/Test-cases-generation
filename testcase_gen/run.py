@@ -1,0 +1,77 @@
+"""TestCase-Gen command line.
+
+Exit codes: 0 = OK, 1 = issues left, 2 = stopped (input validation, unapproved
+scripts, safety abort, restore failure).
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+
+SUBCOMMANDS = ("generate", "check", "test", "all", "questions", "decide", "compare")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="testcase-gen", description="Generate, check and run Aurora UI test cases.")
+    ap.add_argument("--config", default=None, help="path to agent.yaml (default: testcase_gen/config/agent.yaml)")
+    ap.add_argument("--knowledge", default=None, help="override paths.knowledge (used by tests)")
+    ap.add_argument("--out", default=None, help="override paths.out")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    g = sub.add_parser("generate", help="Part A: story -> test cases, review, Excel")
+    gx = g.add_mutually_exclusive_group(required=True)
+    gx.add_argument("--story")
+    gx.add_argument("--all", action="store_true")
+    gx.add_argument("--affected", action="store_true", help="only stories touched by pending decisions")
+    g.add_argument("--dry-run", action="store_true")
+    g.add_argument("--assumptions-only", action="store_true")
+
+    c = sub.add_parser("check", help="rule checks on existing test-case JSON")
+    c.add_argument("--dir", required=True)
+
+    t = sub.add_parser("test", help="Part B: run cases on the dev environment")
+    tx = t.add_mutually_exclusive_group(required=True)
+    tx.add_argument("--story")
+    tx.add_argument("--all", action="store_true")
+    t.add_argument("--dry-run", action="store_true")
+    t.add_argument("--include-irreversible", action="store_true")
+    t.add_argument("--allow-lockout", action="store_true")
+    t.add_argument("--cases", default=None, help="case JSON file/folder instead of out/<story> (e.g. Phase 0 gold)")
+    t.add_argument("--run-fields", default=None, help="JSON of extra run fields per case ID (gold input)")
+
+    a = sub.add_parser("all", help="generate then test one story")
+    a.add_argument("--story", required=True)
+
+    sub.add_parser("questions", help="list open questions (Part C)")
+
+    d = sub.add_parser("decide", help="record a decision for a question")
+    d.add_argument("--id", required=True)
+    d.add_argument("--file", required=True)
+
+    cp = sub.add_parser("compare", help="compare with the Phase 0 gold set")
+    cp.add_argument("--gold", required=True)
+    cp.add_argument("--repeats", type=int, default=3)
+    cp.add_argument("--step", choices=["page_model", "plan"], default=None)
+    cp.add_argument("--rescore", default=None, help="score an existing run dir without regenerating")
+    return ap
+
+
+def _cfg(args):
+    from testcase_gen.agent.config import load_config
+    cfg = load_config(args.config)
+    overrides = {}
+    if args.knowledge:
+        overrides["knowledge"] = args.knowledge
+    if args.out:
+        overrides["out"] = args.out
+    return cfg.with_paths(**overrides) if overrides else cfg
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    from testcase_gen import cli
+    return int(getattr(cli, f"cmd_{args.cmd}")(args, _cfg(args)) or 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

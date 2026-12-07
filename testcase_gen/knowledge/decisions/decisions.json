@@ -1,0 +1,335 @@
+[
+  {
+    "id": "D-001",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Login errors expect the server's own message (AC4, test-data.md); cases labelled known-defect.",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-201"
+    ],
+    "pages": [
+      "login"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #1"
+  },
+  {
+    "id": "D-002",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Lockout uses the defaults (5 tries, 15 minutes); cases marked Run last, with one successful sign-in afterwards.",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-201"
+    ],
+    "pages": [
+      "login"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #2"
+  },
+  {
+    "id": "D-003",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Single sign-on is off in dev; no SSO cases.",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-201"
+    ],
+    "pages": [
+      "login"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #3"
+  },
+  {
+    "id": "D-004",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Unsaved edits are lost with no warning on window switch, page leave or refresh (intended).",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-202",
+      "AUR-204"
+    ],
+    "pages": [
+      "supply-protection"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #4"
+  },
+  {
+    "id": "D-005",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Partial save failure: expected result is kept (valid rows saved, invalid row keeps its value, red error stays), but the team has not answered; labelled needs-confirmation (assumptions.md, decision 4, 2 Dec 2026).",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-204"
+    ],
+    "pages": [
+      "supply-protection"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #5"
+  },
+  {
+    "id": "D-006",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Override has no maximum (no maximum-boundary case); Reason limit is 500 characters.",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-204"
+    ],
+    "pages": [
+      "supply-protection"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #6"
+  },
+  {
+    "id": "D-007",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "No success or confirmation messages after Save or Approve.",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-204",
+      "AUR-205"
+    ],
+    "pages": [
+      "supply-protection"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #7"
+  },
+  {
+    "id": "D-008",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Quantity 0 making Approve fail for all rows is a defect; expected: other rows approved (known-defect).",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-205"
+    ],
+    "pages": [
+      "supply-protection"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #8"
+  },
+  {
+    "id": "D-009",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Functionality, not numbers: amounts are only checked as shown.",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-202",
+      "AUR-203",
+      "AUR-205"
+    ],
+    "pages": [
+      "supply-protection"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #9"
+  },
+  {
+    "id": "D-010",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Home Supply Protection card is dummy data; no cases for its numbers.",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-203"
+    ],
+    "pages": [
+      "supply-protection"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #10"
+  },
+  {
+    "id": "D-011",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Approve cases: precondition \"fresh recommendation data\", labelled not-repeatable.",
+    "why": "Phase 0 team decision (rounds 1-2), recorded in build.py.",
+    "stories": [
+      "AUR-205"
+    ],
+    "pages": [
+      "supply-protection"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [],
+      "labelled": {}
+    },
+    "would_change_it": null,
+    "legacy_ref": "build.py #11"
+  },
+  {
+    "id": "D-012",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "The account lock cannot be tested in dev. In dev, the test account never really locks. After 5 wrong passwords, the Sign in page only refuses for a while with \"Too many failed login attempts — try again later\". We cannot make the account show \"Account temporarily locked — try again later\".",
+    "why": "There is only one test account, and nothing on the Sign in page can lock it. A case that cannot be run would always be blocked.",
+    "stories": [
+      "AUR-201"
+    ],
+    "pages": [
+      "login"
+    ],
+    "cases_affected": {
+      "removed": [
+        "AUR-201-TC30"
+      ],
+      "changed": [],
+      "labelled": {
+        "run-last": [
+          "AUR-201-TC29"
+        ]
+      }
+    },
+    "would_change_it": "An environment, or a second test account, where the team can lock and unlock an account on request. Then add the locked-account case back.",
+    "legacy_ref": "assumptions.md #1"
+  },
+  {
+    "id": "D-013",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Too-long email or password should show the server's message. For an email over 254 characters, the expected message is \"email too long\". For a password over 128 characters, it is \"password too long\".",
+    "why": "We checked the dev site on 2 Dec 2026, with one try each: A 255-character email: the server answered \"email too long\", but the page showed \"Login failed\". A 129-character password: the server answered \"password too long\", but the page showed \"Login failed\". The team has already confirmed that the page will be fixed to show the server's message. Until then these cases fail, so they are labelled known-defect.",
+    "stories": [
+      "AUR-201"
+    ],
+    "pages": [
+      "login"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [
+        "AUR-201-TC18",
+        "AUR-201-TC20"
+      ],
+      "labelled": {
+        "known-defect": [
+          "AUR-201-TC18",
+          "AUR-201-TC20"
+        ]
+      }
+    },
+    "would_change_it": "The team choosing a different text for users to see, for example a friendlier sentence. Then update TC18 and TC20. Once the page fix is released, remove the \"known-defect\" label from both.",
+    "legacy_ref": "assumptions.md #2"
+  },
+  {
+    "id": "D-014",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Test functionality, not exact numbers; mark cases that need missing data as blocked. We test what the page does, not exact numbers. So we removed the case that needed rows with exactly 7, 8, 14 and 15 days of cover. We keep two cases that need data dev may not have: a row with a recommended quantity of 0, and a row with a \"frozen\" zone. They are labelled \"blocked\". Their preconditions say they can run only when such data exists in dev.",
+    "why": "Dev did not have rows with those exact days of cover, a \"frozen\" zone or a zero quantity (checked 30 Nov 2026). A case that depends on exact values is fragile and adds little. The quantity-0 and \"frozen\" cases still check real screen behaviour (no Override box; amber zone badge), so they are worth keeping for when the data exists.",
+    "stories": [
+      "AUR-203",
+      "AUR-204"
+    ],
+    "pages": [
+      "supply-protection"
+    ],
+    "cases_affected": {
+      "removed": [
+        "AUR-203-TC11"
+      ],
+      "changed": [],
+      "labelled": {
+        "blocked": [
+          "AUR-203-TC09",
+          "AUR-203-TC12",
+          "AUR-204-TC02"
+        ]
+      }
+    },
+    "would_change_it": "New dev data with a \"frozen\" zone row, a quantity-0 row, or rows in each days-of-cover group: remove \"blocked\" from that case. If the team wants the exact colour limits tested again, add the 7/8/14/15-day case back, together with matching test data.",
+    "legacy_ref": "assumptions.md #3"
+  },
+  {
+    "id": "D-015",
+    "date": "2026-12-02",
+    "question": null,
+    "decided": "Partial save is waiting for a team answer. We keep the expected result for a Save where one row fails: the valid rows are saved; the invalid row keeps its value on screen; the red error stays visible. The case is labelled \"needs-confirmation\". Its description says a failure is not a confirmed defect until the team answers.",
+    "why": "Today the page reloads, the red error disappears almost at once and the failed row loses its edit. That looks wrong, but the team has not confirmed what should happen. So we should not report it as a defect yet.",
+    "stories": [
+      "AUR-204"
+    ],
+    "pages": [
+      "supply-protection"
+    ],
+    "cases_affected": {
+      "removed": [],
+      "changed": [
+        "AUR-204-TC17"
+      ],
+      "labelled": {
+        "needs-confirmation": [
+          "AUR-204-TC17"
+        ]
+      }
+    },
+    "would_change_it": "The team's answer. If they agree with the expected result: change the label to \"known-defect\". If they say today's behaviour is intended: change the expected result to match it and remove the label.",
+    "legacy_ref": "assumptions.md #4"
+  }
+]

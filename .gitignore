@@ -250,3 +250,5 @@ $RECYCLE.BIN/
 
 # Office lock/temp files
 ~$*
+# TestCase-Gen agent outputs
+out/

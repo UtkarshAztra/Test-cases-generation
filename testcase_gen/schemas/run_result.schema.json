@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "run_result",
+  "type": "object",
+  "required": [
+    "test_id",
+    "story",
+    "result"
+  ],
+  "properties": {
+    "test_id": {
+      "type": "string"
+    },
+    "story": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "priority": {
+      "type": "string"
+    },
+    "result": {
+      "enum": [
+        "Pass",
+        "Fail",
+        "Failed (known defect)",
+        "Failed (needs confirmation)",
+        "Blocked",
+        "Skipped",
+        "Not finished"
+      ]
+    },
+    "failed_at_step": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "expected": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "actual": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "screenshot": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "skip_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "restore_ok": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  }
+}

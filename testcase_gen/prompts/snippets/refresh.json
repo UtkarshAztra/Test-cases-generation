@@ -1,0 +1,7 @@
+{
+  "use_when": "A step refreshes the browser (F5) and waits for the table.",
+  "actions": [
+    {"do": "reload"},
+    {"do": "wait_for_text", "text": "Planned Order Recommendations"}
+  ]
+}

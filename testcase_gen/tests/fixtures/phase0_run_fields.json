@@ -1,0 +1,92 @@
+{
+  "_comment": "Phase 0 gold JSON lacks run fields; this overlay adds them (plan 04 T36). wrong_signins = wrong sign-in attempts the case makes in a row; TC12, TC13 and TC17 make two each.",
+  "AUR-201-TC10": {
+    "wrong_signins": 1,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC11": {
+    "wrong_signins": 1,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC12": {
+    "wrong_signins": 2,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC13": {
+    "wrong_signins": 2,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC14": {
+    "wrong_signins": 1,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC15": {
+    "wrong_signins": 1,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC16": {
+    "wrong_signins": 1,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC17": {
+    "wrong_signins": 2,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC18": {
+    "wrong_signins": 1,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC19": {
+    "wrong_signins": 1,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC20": {
+    "wrong_signins": 1,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-201-TC29": {
+    "wrong_signins": 5,
+    "known_defect_expect": "Login failed"
+  },
+  "AUR-204-TC05": {
+    "saves_data": true,
+    "irreversible": true
+  },
+  "AUR-204-TC07": {
+    "saves_data": true
+  },
+  "AUR-204-TC08": {
+    "saves_data": true
+  },
+  "AUR-204-TC09": {
+    "saves_data": true
+  },
+  "AUR-204-TC10": {
+    "saves_data": true
+  },
+  "AUR-204-TC11": {
+    "saves_data": true
+  },
+  "AUR-204-TC14": {
+    "saves_data": true,
+    "irreversible": true
+  },
+  "AUR-204-TC15": {
+    "saves_data": true,
+    "irreversible": true
+  },
+  "AUR-204-TC16": {
+    "saves_data": true,
+    "irreversible": true
+  },
+  "AUR-204-TC17": {
+    "saves_data": true
+  },
+  "AUR-204-TC20": {
+    "saves_data": true
+  },
+  "AUR-204-TC21": {
+    "saves_data": true,
+    "irreversible": true
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "question",
+  "type": "object",
+  "required": [
+    "id",
+    "status",
+    "source",
+    "story",
+    "text"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^Q\\d+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "answered",
+        "withdrawn"
+      ]
+    },
+    "source": {
+      "enum": [
+        "mapper",
+        "story_oq",
+        "reviewer",
+        "test_run"
+      ]
+    },
+    "source_ref": {
+      "type": "string"
+    },
+    "story": {
+      "type": "string"
+    },
+    "page": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "text": {
+      "type": "string"
+    },
+    "cases_affected": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "default_label": {
+      "type": "string"
+    },
+    "raised": {
+      "type": "string"
+    },
+    "decision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

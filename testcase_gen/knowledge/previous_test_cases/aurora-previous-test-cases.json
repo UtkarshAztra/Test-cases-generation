@@ -1,0 +1,313 @@
+{
+  "_demo_note": "DEMO previous test cases for Aurora, same content as the .xlsx. Use them as few-shot examples. Not real QMetry data.",
+  "test_cases": [
+    {
+      "entity_key": "AUR-TC-1",
+      "summary": "Open the Suppliers page from the left menu",
+      "description": "Goal: the Suppliers page opens and its main parts are visible.\nPrecondition: user is logged in to Aurora.",
+      "priority": "Critical",
+      "status": "Approved",
+      "owner": "",
+      "labels": [
+        "suppliers",
+        "smoke",
+        "positive"
+      ],
+      "category": "Smoke",
+      "estimated_minutes": 2,
+      "testing_type": "Manual",
+      "module": "Suppliers",
+      "requirement_id": "AUR-041",
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "In the left menu, click \"Suppliers\".",
+          "input_data": "",
+          "expected_outcome": "The Suppliers page opens and the page title \"Suppliers\" is shown."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Look at the area above the table.",
+          "input_data": "",
+          "expected_outcome": "A Search box and an \"Add supplier\" button are visible."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Look at the table header.",
+          "input_data": "",
+          "expected_outcome": "The columns Supplier name, Code, Email and Lead time (days) are shown."
+        }
+      ]
+    },
+    {
+      "entity_key": "AUR-TC-2",
+      "summary": "Add a supplier with valid details",
+      "description": "Goal: a supplier with valid details is saved and shown in the list.\nPrecondition: user is logged in and is on the Suppliers page.",
+      "priority": "Critical",
+      "status": "Approved",
+      "owner": "",
+      "labels": [
+        "suppliers",
+        "functional",
+        "positive"
+      ],
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "testing_type": "Manual",
+      "module": "Suppliers",
+      "requirement_id": "AUR-042",
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Click \"Add supplier\".",
+          "input_data": "",
+          "expected_outcome": "The Add supplier form opens with empty fields."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Fill in all fields.",
+          "input_data": "Supplier name: Demo Metals Ltd\nCode: DML01\nEmail: orders@demo-metals.example\nLead time (days): 30",
+          "expected_outcome": "Each value is shown in its field. No error message is shown."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Click Save.",
+          "input_data": "",
+          "expected_outcome": "The message \"Supplier added\" appears and the form closes."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Type the supplier name in the Search box.",
+          "input_data": "Demo Metals Ltd",
+          "expected_outcome": "The table shows one row with the values entered in step 2."
+        }
+      ]
+    },
+    {
+      "entity_key": "AUR-TC-3",
+      "summary": "Supplier name is required",
+      "description": "Goal: the form cannot be saved without a supplier name.\nPrecondition: user is logged in and the Add supplier form is open.",
+      "priority": "High",
+      "status": "Approved",
+      "owner": "",
+      "labels": [
+        "suppliers",
+        "validation",
+        "negative"
+      ],
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "testing_type": "Manual",
+      "module": "Suppliers",
+      "requirement_id": "AUR-042",
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Leave Supplier name empty and fill in the other fields.",
+          "input_data": "Code: DML02\nEmail: a@demo.example\nLead time (days): 10",
+          "expected_outcome": "The values are shown in their fields."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Click Save.",
+          "input_data": "",
+          "expected_outcome": "The form stays open. \"This field is required\" is shown under Supplier name, and the field is outlined in red."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Type a supplier name.",
+          "input_data": "Demo Plastics",
+          "expected_outcome": "The error message under Supplier name disappears."
+        }
+      ]
+    },
+    {
+      "entity_key": "AUR-TC-4",
+      "summary": "Lead time accepts 1 and 365 days",
+      "description": "Goal: the lowest and highest allowed lead times are accepted.\nPrecondition: user is logged in and the Add supplier form is open with valid name, code and email.",
+      "priority": "Medium",
+      "status": "Approved",
+      "owner": "",
+      "labels": [
+        "suppliers",
+        "boundary",
+        "positive"
+      ],
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "testing_type": "Manual",
+      "module": "Suppliers",
+      "requirement_id": "AUR-042",
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Enter the lowest allowed lead time.",
+          "input_data": "1",
+          "expected_outcome": "No error message is shown under Lead time (days)."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Clear the field and enter the highest allowed lead time.",
+          "input_data": "365",
+          "expected_outcome": "No error message is shown under Lead time (days)."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Click Save.",
+          "input_data": "",
+          "expected_outcome": "The message \"Supplier added\" appears. The new row shows Lead time (days) = 365."
+        }
+      ]
+    },
+    {
+      "entity_key": "AUR-TC-5",
+      "summary": "Lead time of 0 and 366 days is rejected",
+      "description": "Goal: lead times just outside the allowed range (1-365) are rejected.\nPrecondition: user is logged in and the Add supplier form is open with valid name, code and email.",
+      "priority": "Medium",
+      "status": "Approved",
+      "owner": "",
+      "labels": [
+        "suppliers",
+        "boundary",
+        "negative"
+      ],
+      "category": "Functional",
+      "estimated_minutes": 4,
+      "testing_type": "Manual",
+      "module": "Suppliers",
+      "requirement_id": "AUR-042",
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Enter a lead time just below the range.",
+          "input_data": "0",
+          "expected_outcome": "\"Enter a number from 1 to 365\" is shown under Lead time (days)."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Click Save.",
+          "input_data": "",
+          "expected_outcome": "The form stays open. No supplier is added."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Clear the field and enter a lead time just above the range.",
+          "input_data": "366",
+          "expected_outcome": "\"Enter a number from 1 to 365\" is shown under Lead time (days)."
+        },
+        {
+          "step_no": 4,
+          "step_description": "Click Save.",
+          "input_data": "",
+          "expected_outcome": "The form stays open. No supplier is added."
+        }
+      ]
+    },
+    {
+      "entity_key": "AUR-TC-6",
+      "summary": "Supplier search shows an empty state when nothing matches",
+      "description": "Goal: a search with no results shows a clear message.\nPrecondition: user is logged in and is on the Suppliers page with at least one supplier.",
+      "priority": "Medium",
+      "status": "Ready",
+      "owner": "",
+      "labels": [
+        "suppliers",
+        "functional",
+        "negative"
+      ],
+      "category": "Functional",
+      "estimated_minutes": 2,
+      "testing_type": "Manual",
+      "module": "Suppliers",
+      "requirement_id": "AUR-043",
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Type a name that no supplier has in the Search box.",
+          "input_data": "zzz-no-match",
+          "expected_outcome": "The table is replaced by the message \"No suppliers found\"."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Clear the Search box.",
+          "input_data": "",
+          "expected_outcome": "All suppliers are shown again."
+        }
+      ]
+    },
+    {
+      "entity_key": "AUR-TC-7",
+      "summary": "Use the Add supplier form with the keyboard only",
+      "description": "Goal: the form can be filled and saved without a mouse.\nPrecondition: user is logged in and is on the Suppliers page.",
+      "priority": "Medium",
+      "status": "Ready",
+      "owner": "",
+      "labels": [
+        "suppliers",
+        "accessibility"
+      ],
+      "category": "Accessibility",
+      "estimated_minutes": 4,
+      "testing_type": "Manual",
+      "module": "Suppliers",
+      "requirement_id": "AUR-042",
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Press Tab until \"Add supplier\" is focused, then press Enter.",
+          "input_data": "",
+          "expected_outcome": "The Add supplier form opens. Focus is in the Supplier name field."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Press Tab to move through the fields.",
+          "input_data": "",
+          "expected_outcome": "Focus moves in this order: Supplier name, Code, Email, Lead time (days), Cancel, Save. A focus outline is visible on each one."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Fill in valid values, press Tab to reach Save, then press Enter.",
+          "input_data": "Demo Glass Co / DGC01 / sales@demo-glass.example / 14",
+          "expected_outcome": "The message \"Supplier added\" appears and focus returns to the \"Add supplier\" button."
+        }
+      ]
+    },
+    {
+      "entity_key": "AUR-TC-8",
+      "summary": "Profile page matches the approved design",
+      "description": "Goal: the Profile page looks like the approved Figma frame.\nPrecondition: user is logged in. The approved Figma frame 'Profile / Desktop' is open next to the app.",
+      "priority": "Low",
+      "status": "Ready",
+      "owner": "",
+      "labels": [
+        "profile",
+        "visual"
+      ],
+      "category": "Functional",
+      "estimated_minutes": 3,
+      "testing_type": "Manual",
+      "module": "Account",
+      "requirement_id": "AUR-055",
+      "steps": [
+        {
+          "step_no": 1,
+          "step_description": "Click the avatar at the top right, then click \"Profile\".",
+          "input_data": "",
+          "expected_outcome": "The Profile page opens."
+        },
+        {
+          "step_no": 2,
+          "step_description": "Compare the layout with the Figma frame.",
+          "input_data": "Figma frame: Profile / Desktop",
+          "expected_outcome": "Section order, labels and button positions match the frame."
+        },
+        {
+          "step_no": 3,
+          "step_description": "Compare texts and button colours with the frame.",
+          "input_data": "",
+          "expected_outcome": "Texts match word for word. The primary button uses the same colour as in the frame."
+        }
+      ]
+    }
+  ]
+}
