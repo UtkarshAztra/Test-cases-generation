@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "test_case_file",
+  "type": "object",
+  "required": [
+    "story",
+    "story_summary",
+    "generated",
+    "page_model",
+    "acceptance_criteria",
+    "test_cases"
+  ],
+  "properties": {
+    "story": {
+      "type": "string"
+    },
+    "story_summary": {
+      "type": "string"
+    },
+    "generated": {
+      "type": "string"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "page_model": {
+      "type": "object"
+    },
+    "acceptance_criteria": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "test_cases": {
+      "type": "array",
+      "items": {
+        "$ref": "test_case"
+      }
+    },
+    "assumptions": {
+      "type": "array"
+    },
+    "ui_type_plan": {
+      "type": "array"
+    },
+    "outline": {
+      "type": "array"
+    },
+    "review": {
+      "type": "object"
+    },
+    "open_flags": {
+      "type": "array"
+    },
+    "not_written": {
+      "type": "array"
+    },
+    "decisions_applied": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "questions": {
+      "type": "array"
+    },
+    "knowledge_hash": {
+      "type": "string"
+    },
+    "config_hash": {
+      "type": "string"
+    },
+    "prompt_hashes": {
+      "type": "object"
+    },
+    "model": {
+      "type": "string"
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

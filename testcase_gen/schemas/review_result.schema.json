@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "review_result",
+  "type": "object",
+  "required": [
+    "ac_coverage",
+    "ui_type_coverage",
+    "flags",
+    "quality_issues"
+  ],
+  "properties": {
+    "story": {
+      "type": "string"
+    },
+    "round": {
+      "type": "integer"
+    },
+    "ac_coverage": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "ui_type_coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "applies"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "applies": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": "string"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "reason",
+          "fix"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "case": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "quality_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "case",
+          "rule",
+          "detail"
+        ],
+        "properties": {
+          "case": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rule_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "case",
+          "detail"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "case": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "open_flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "flag",
+          "detail",
+          "action"
+        ],
+        "properties": {
+          "flag": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

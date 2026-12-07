@@ -1,0 +1,95 @@
+{
+  "_note": "DEMO / ASSUMED values for a presentation. These are NOT our real QMetry project settings.",
+  "_source": "Field names follow the QMetry Support article 'How to manage test cases?' (Add Test Case screen).",
+  "_updated": "2 Dec 2026: labels, modules and requirement ID aligned with the generated Aurora test cases (testcase-gen-agent/test-cases, AUR-201 to AUR-205). Labels blocked and needs-confirmation added (decisions 3 and 4, see My_docs/assumptions.md).",
+  "project": "Demo Project (Demo / assumed)",
+
+  "testCaseFields": [
+    "Summary",
+    "Priority",
+    "Labels",
+    "Status",
+    "Owner",
+    "Test Case Category",
+    "Estimated Time (In Minutes)",
+    "Description"
+  ],
+  "stepFields": ["Step Description", "Input Data", "Expected Outcome"],
+
+  "priority": [
+    { "value": "Critical", "rule": "Blocks the main purpose of the page or causes data loss or a security risk." },
+    { "value": "High",     "rule": "Core feature works wrong for most users, but a workaround exists." },
+    { "value": "Medium",   "rule": "Validation, boundary or less-used paths that affect some users." },
+    { "value": "Low",      "rule": "Cosmetic, wording or layout issues with no effect on the result." }
+  ],
+
+  "status": ["New", "Reviewed", "Ready", "Approved", "Deprecated"],
+  "statusRule": "The agent always creates cases as 'New'. People move them forward after review.",
+
+  "testCaseCategory": [
+    "Functional",
+    "Regression",
+    "Smoke",
+    "Security",
+    "Integration",
+    "Performance",
+    "Accessibility"
+  ],
+  "testCaseCategoryUsed": ["Functional", "Smoke", "Accessibility"],
+
+  "labels": {
+    "_note": "Demo / assumed. Only labels used by the generated test cases.",
+    "pages": [
+      { "value": "login", "meaning": "Case tests the Sign in page." },
+      { "value": "supply-protection", "meaning": "Case tests the Supply Protection page." }
+    ],
+    "testTypes": [
+      { "value": "smoke", "meaning": "The page opens and its main parts are there." },
+      { "value": "functional", "meaning": "An action does what the story says, as seen on screen." },
+      { "value": "positive", "meaning": "Valid input or the normal path; the action is expected to succeed." },
+      { "value": "negative", "meaning": "Wrong or unexpected input; the action is expected to be refused." },
+      { "value": "validation", "meaning": "Required fields, formats and their error messages." },
+      { "value": "boundary", "meaning": "Values at and just past a limit." },
+      { "value": "equivalence", "meaning": "One value from each group of inputs that behave the same." },
+      { "value": "flow", "meaning": "A user journey across pages or a redirect and return." },
+      { "value": "ui-state", "meaning": "Empty states, disabled or busy buttons, loading texts, colours and messages." },
+      { "value": "layout", "meaning": "Elements are placed and look as described." },
+      { "value": "responsive", "meaning": "Layout at different window widths." },
+      { "value": "accessibility", "meaning": "Keyboard use, focus outline, information not shown by colour alone." }
+    ],
+    "statusAndRun": [
+      { "value": "known-defect", "meaning": "Expected result is the intended behaviour; the case fails until a known defect is fixed." },
+      { "value": "not-repeatable", "meaning": "Changes data that cannot be undone from the page; needs fresh recommendation data before each run." },
+      { "value": "run-last", "meaning": "Blocks the test account for a while; run after all other cases of the page." },
+      { "value": "blocked", "meaning": "Can run only when the test data it needs exists in dev (for example a quantity-0 row or a \"frozen\" zone row)." },
+      { "value": "needs-confirmation", "meaning": "The team has not confirmed the expected result yet; a failure is not a confirmed defect until they answer." }
+    ],
+    "rule": "Each case gets one page label, one or more test-type labels, and any status/run labels that apply."
+  },
+
+  "owner": {
+    "value": "",
+    "rule": "Left empty. The Testing Lead assigns an owner after review."
+  },
+
+  "testingType": {
+    "value": "Manual",
+    "rule": "Read-only in QMetry. Cases imported from Excel are marked Manual; only Automation API imports are marked Automated."
+  },
+
+  "userDefinedFields": [
+    {
+      "name": "Module",
+      "type": "dropdown",
+      "options": ["Authentication", "Supply Protection"],
+      "example": "Supply Protection",
+      "rule": "The Jira component of the story (Authentication for the Sign in page)."
+    },
+    {
+      "name": "Requirement ID",
+      "type": "text",
+      "format": "AUR-<number> (Jira story key)",
+      "example": "AUR-201"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+# TestCase-Gen agent configuration. Secrets are NEVER stored here: `secrets`
+# maps logical names to the names of .env variables.
+paths:
+  stories: testcase_gen/knowledge/jira/aurora-jira-stories-real.json
+  knowledge: testcase_gen/knowledge
+  out: out
+
+llm:
+  provider: databricks            # adapters: databricks | fake   (D1, provisional)
+  model: databricks-claude-sonnet-5-5
+  temperature: 0
+  max_output_tokens: 32000
+  schema_retries: 2
+  max_calls_per_story: 100
+  timeout_s: 300
+  databricks_profile: DEFAULT    # Databricks CLI profile; env DATABRICKS_CONFIG_PROFILE overrides
+  steps:                          # per-step model override (null = llm.model)
+    reviewer: {model: databricks-claude-opus-5-5}
+    judge: {model: databricks-claude-opus-5-5}
+    translate: {model: null}
+
+review:
+  max_rounds: 2
+
+generation:
+  examples_per_case: 3
+  writer_batch_size: 10
+  missing_page_doc: stop          # stop | assumptions_only   (D4)
+  vision: false                   # D3
+
+excel:
+  per_story: true
+  combined: true
+  combined_name: aurora-testcases.xlsx
+
+run:
+  browser: chromium
+  viewport: [1440, 900]
+  headless: true
+  allowed_hosts: []               # person fills in the dev host pattern(s)
+  max_wrong_signins: 4
+  never_click: ["Approve"]
+  blocked_requests: []            # person fills in the Approve endpoint pattern(s)
+  stop_on_restore_failure: true
+  screenshot_on_fail: true
+  mask_selectors: ["Email"]
+  step_timeout_ms: 15000
+  auto_recheck: 1
+  include_irreversible: false
+
+trace:
+  jsonl: true
+  mlflow: false
+
+secrets:
+  TEST_USER: AURORA_ID
+  TEST_PASSWORD: AURORA_PASSWORD
+  AURORA_URL: AURORA_URL
+  LLM_API_KEY: LLM_API_KEY

@@ -1,0 +1,38 @@
+{
+  "AUR-201": {
+    "AC1": "Signed-out user is sent to Sign in, then back to the page asked for (or Home)",
+    "AC2": "Session ends: background renewal; if it fails, Sign in then back to the same page",
+    "AC3": "Valid sign-in opens Home; \"Signing in…\" busy state; Enter works like Sign in",
+    "AC4": "Error messages in the red box (required, invalid, too many attempts, locked)",
+    "AC5": "\"Continue with SSO\" shown only when single sign-on is on"
+  },
+  "AUR-202": {
+    "AC1": "Left menu > Plan > Supply Protection opens the page; top bar shows Plan and Supply Protection",
+    "AC2": "Vendor selected; Distribution greyed out with hover \"Internal transfers — coming soon\"",
+    "AC3": "Window switch with Plan window / Flex window; Plan window selected on open",
+    "AC4": "Switching reloads cards, alerts, distribution and table; \"Updating…\" and \"Loading recommendations…\"",
+    "AC5": "Plan window cards: Revenue at Risk, SKUs at Risk, Service Level, Plan Orders",
+    "AC6": "Flex window cards: Revenue at Risk, Flex Triggers, Auto-applied, Escalations"
+  },
+  "AUR-203": {
+    "AC1": "Alerts panel: at most 6 items; Risk Alerts / Flex Alerts; \"N open\"; SKU name and vendor · DC; \"No open alerts.\"",
+    "AC2": "Days of Cover Distribution: 0-7d, 7-14d, 14-30d, 30+d with \"N SKUs\" and %",
+    "AC3": "Flex Outcome Distribution: auto-applied, escalated, blocked",
+    "AC4": "Planned Order Recommendations columns",
+    "AC5": "Flex Recommendations columns",
+    "AC6": "ZONE badge colours: liquid teal, slushy purple, others amber",
+    "AC7": "DAYS COVER \"Unknown\" (grey, empty bar)",
+    "AC8": "DAYS COVER colours and the \"N critical\" / \"N warning\" badges (ignored rows not counted)",
+    "AC9": "Revenue at Risk card and REV AT RISK cells show amounts (or \"—\")"
+  },
+  "AUR-204": {
+    "AC1": "Override box (Plan: only when REC QTY > 0; Flex: always); change raises Save count; change back removes it",
+    "AC2": "\"reason (optional)\" box appears after a change; Reason saved with the change; Reason alone not counted",
+    "AC3": "Ignore tick fades the row, raises the count, leaves alerts and badges; untick restores",
+    "AC4": "\"Save (N)\" / greyed \"Save\"; saves all at once with \"Saving…\"; kept after reload; ignored rows to the bottom"
+  },
+  "AUR-205": {
+    "AC1": "\"Approve (N)\" counts not-approved, not-ignored rows (incl. unsaved ticks); Flex excludes blocked/escalated; greyed \"Approve\" when none; \"Working…\"; ignored rows not approved",
+    "AC2": "After approval the page reloads; approved rows leave the table; cards and distribution panel refresh"
+  }
+}

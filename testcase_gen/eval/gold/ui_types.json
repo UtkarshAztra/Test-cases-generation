@@ -1,0 +1,337 @@
+{
+  "AUR-201": [
+    {
+      "type": "Smoke",
+      "applies": true,
+      "why": "Always"
+    },
+    {
+      "type": "Functional (UI behaviour)",
+      "applies": true,
+      "why": "Sign in by click and by Enter (AC3)"
+    },
+    {
+      "type": "Form validation",
+      "applies": true,
+      "why": "Both boxes required (AC4); no format check on the page"
+    },
+    {
+      "type": "Negative input",
+      "applies": true,
+      "why": "Email and password boxes (AC4)"
+    },
+    {
+      "type": "Boundary value",
+      "applies": true,
+      "why": "Email 254/255 and password 128/129 characters (Login fields table)"
+    },
+    {
+      "type": "Equivalence partitioning",
+      "applies": true,
+      "why": "Email groups: valid as typed / upper case / with spaces / unknown well-formed / badly formed"
+    },
+    {
+      "type": "UI flow",
+      "applies": true,
+      "why": "Redirect to Sign in and back to the page asked for (AC1, AC2)"
+    },
+    {
+      "type": "UI states and messages",
+      "applies": true,
+      "why": "Red error box, busy \"Signing in…\" state, hidden password"
+    },
+    {
+      "type": "Visual / layout",
+      "applies": true,
+      "why": "No Figma given; the story and UI doc describe the page content, so one Low case checks the brand panel"
+    },
+    {
+      "type": "Accessibility",
+      "applies": true,
+      "why": "Always (at least one case per page)"
+    },
+    {
+      "type": "Responsive",
+      "applies": true,
+      "why": "The UI docs give a 1024 px breakpoint for the Login page"
+    },
+    {
+      "type": "Cross-browser",
+      "applies": false,
+      "why": "No supported-browser list in the story or project settings"
+    },
+    {
+      "type": "Display formats / localization",
+      "applies": false,
+      "why": "No date, number or language display on the page"
+    }
+  ],
+  "AUR-202": [
+    {
+      "type": "Smoke",
+      "applies": true,
+      "why": "Always"
+    },
+    {
+      "type": "Functional (UI behaviour)",
+      "applies": true,
+      "why": "Window switch (AC3, AC4)"
+    },
+    {
+      "type": "Form validation",
+      "applies": false,
+      "why": "No input fields in this story"
+    },
+    {
+      "type": "Negative input",
+      "applies": false,
+      "why": "No input fields in this story"
+    },
+    {
+      "type": "Boundary value",
+      "applies": false,
+      "why": "No limits in this story"
+    },
+    {
+      "type": "Equivalence partitioning",
+      "applies": false,
+      "why": "No ranges or input groups in this story"
+    },
+    {
+      "type": "UI flow",
+      "applies": true,
+      "why": "Reaching the page from the menu and from the command bar (AC1)"
+    },
+    {
+      "type": "UI states and messages",
+      "applies": true,
+      "why": "Disabled Distribution with hover text, loading texts, selected window"
+    },
+    {
+      "type": "Visual / layout",
+      "applies": false,
+      "why": "No Figma given; layout parts are checked in the smoke case"
+    },
+    {
+      "type": "Accessibility",
+      "applies": true,
+      "why": "Always (at least one case per page)"
+    },
+    {
+      "type": "Responsive",
+      "applies": false,
+      "why": "No screen sizes for this page in the story; table scrolling is covered in AUR-203"
+    },
+    {
+      "type": "Cross-browser",
+      "applies": false,
+      "why": "No supported-browser list"
+    },
+    {
+      "type": "Display formats / localization",
+      "applies": false,
+      "why": "Team decision 9: amounts and formats are not checked"
+    }
+  ],
+  "AUR-203": [
+    {
+      "type": "Smoke",
+      "applies": true,
+      "why": "Covered by AUR-202-TC01 (page opens with panels and table); not repeated here"
+    },
+    {
+      "type": "Functional (UI behaviour)",
+      "applies": true,
+      "why": "Panel and table content per window, badge counts (AC1–AC5, AC8)"
+    },
+    {
+      "type": "Form validation",
+      "applies": false,
+      "why": "No input fields in this story"
+    },
+    {
+      "type": "Negative input",
+      "applies": false,
+      "why": "No input fields in this story"
+    },
+    {
+      "type": "Boundary value",
+      "applies": false,
+      "why": "Decision 3 (2 Dec 2026): we test functionality, not numbers; the case checking exact days of cover 7, 8, 14 and 15 was removed"
+    },
+    {
+      "type": "Equivalence partitioning",
+      "applies": true,
+      "why": "ZONE values and DAYS COVER groups (AC6, AC8)"
+    },
+    {
+      "type": "UI flow",
+      "applies": false,
+      "why": "One page; no movement between screens"
+    },
+    {
+      "type": "UI states and messages",
+      "applies": true,
+      "why": "Empty alerts panel, \"Unknown\" cover, colour states"
+    },
+    {
+      "type": "Visual / layout",
+      "applies": false,
+      "why": "No Figma given; colours are checked in the state cases"
+    },
+    {
+      "type": "Accessibility",
+      "applies": true,
+      "why": "Always (at least one case per page)"
+    },
+    {
+      "type": "Responsive",
+      "applies": true,
+      "why": "UI docs: the table scrolls sideways when it does not fit"
+    },
+    {
+      "type": "Cross-browser",
+      "applies": false,
+      "why": "No supported-browser list"
+    },
+    {
+      "type": "Display formats / localization",
+      "applies": false,
+      "why": "Team decision 9: amount formats and values are not checked"
+    }
+  ],
+  "AUR-204": [
+    {
+      "type": "Smoke",
+      "applies": true,
+      "why": "Covered by AUR-202-TC01 (page opens with the table and Save button); not repeated here"
+    },
+    {
+      "type": "Functional (UI behaviour)",
+      "applies": true,
+      "why": "Override, Ignore and Save actions (AC1–AC4)"
+    },
+    {
+      "type": "Form validation",
+      "applies": true,
+      "why": "Override must be a whole number of 0 or more; Reason limit 500 (team decision 6)"
+    },
+    {
+      "type": "Negative input",
+      "applies": true,
+      "why": "Override: negative, minus sign, decimal, empty, text"
+    },
+    {
+      "type": "Boundary value",
+      "applies": true,
+      "why": "Override 0 / -1 (no maximum, team decision 6); Reason 500 / 501"
+    },
+    {
+      "type": "Equivalence partitioning",
+      "applies": true,
+      "why": "Override typical (150) and large (99999); Reason special characters"
+    },
+    {
+      "type": "UI flow",
+      "applies": false,
+      "why": "One page; leaving the page is covered as a state case (TC18)"
+    },
+    {
+      "type": "UI states and messages",
+      "applies": true,
+      "why": "Save button states, \"Saving…\", faded rows, red save error, no unsaved-changes warning"
+    },
+    {
+      "type": "Visual / layout",
+      "applies": false,
+      "why": "No Figma given"
+    },
+    {
+      "type": "Accessibility",
+      "applies": true,
+      "why": "Always (at least one case per page)"
+    },
+    {
+      "type": "Responsive",
+      "applies": false,
+      "why": "Covered for the page in AUR-203-TC16"
+    },
+    {
+      "type": "Cross-browser",
+      "applies": false,
+      "why": "No supported-browser list"
+    },
+    {
+      "type": "Display formats / localization",
+      "applies": false,
+      "why": "No formats in this story"
+    }
+  ],
+  "AUR-205": [
+    {
+      "type": "Smoke",
+      "applies": true,
+      "why": "Covered by AUR-202-TC01 (Approve button visible); not repeated here"
+    },
+    {
+      "type": "Functional (UI behaviour)",
+      "applies": true,
+      "why": "Approve count and approval (AC1, AC2)"
+    },
+    {
+      "type": "Form validation",
+      "applies": false,
+      "why": "No input fields in this story"
+    },
+    {
+      "type": "Negative input",
+      "applies": true,
+      "why": "Order quantity of 0 (team decision 8)"
+    },
+    {
+      "type": "Boundary value",
+      "applies": false,
+      "why": "No limits in this story"
+    },
+    {
+      "type": "Equivalence partitioning",
+      "applies": false,
+      "why": "Row groups (ignored / blocked / escalated / countable) are covered by the functional cases"
+    },
+    {
+      "type": "UI flow",
+      "applies": false,
+      "why": "One page"
+    },
+    {
+      "type": "UI states and messages",
+      "applies": true,
+      "why": "Greyed \"Approve\", \"Working…\", red error"
+    },
+    {
+      "type": "Visual / layout",
+      "applies": false,
+      "why": "No Figma given"
+    },
+    {
+      "type": "Accessibility",
+      "applies": true,
+      "why": "Always (at least one case per page)"
+    },
+    {
+      "type": "Responsive",
+      "applies": false,
+      "why": "Covered for the page in AUR-203-TC16"
+    },
+    {
+      "type": "Cross-browser",
+      "applies": false,
+      "why": "No supported-browser list"
+    },
+    {
+      "type": "Display formats / localization",
+      "applies": false,
+      "why": "No formats in this story"
+    }
+  ]
+}

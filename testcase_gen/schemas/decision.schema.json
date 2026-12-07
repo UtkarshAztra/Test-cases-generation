@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "decision",
+  "type": "object",
+  "required": [
+    "id",
+    "date",
+    "decided",
+    "why",
+    "stories"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^D-\\d{3,}$"
+    },
+    "date": {
+      "type": "string"
+    },
+    "question": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decided": {
+      "type": "string"
+    },
+    "why": {
+      "type": "string"
+    },
+    "stories": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cases_affected": {
+      "type": "object",
+      "properties": {
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "labelled": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "would_change_it": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "legacy_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

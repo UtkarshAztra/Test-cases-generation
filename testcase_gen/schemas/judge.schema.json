@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "judge",
+  "type": "object",
+  "required": [
+    "match",
+    "candidate_id",
+    "reason"
+  ],
+  "properties": {
+    "match": {
+      "type": "boolean"
+    },
+    "candidate_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    }
+  }
+}

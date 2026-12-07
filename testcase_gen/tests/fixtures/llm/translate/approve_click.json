@@ -1,0 +1,7 @@
+{"case": "AUR-201-TC03", "source_hash": "ignored", "actions": [
+  {"step": 1, "do": "goto", "target": "/login"},
+  {"step": 2, "do": "fill", "label": "Email", "value": "$TEST_USER"},
+  {"step": 2, "do": "fill", "label": "Password", "value": "$TEST_PASSWORD"},
+  {"step": 3, "do": "click", "role": "button", "name": "Approve"},
+  {"step": 3, "do": "wait_for_text", "text": "Home"}
+]}

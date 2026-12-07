@@ -1,0 +1,122 @@
+{
+  "AUR-201": [
+    [
+      "AC5 only partly covered",
+      "Team decision 3: single sign-on is off in dev, so no SSO cases are written. TC01 checks only that \"Continue with SSO\" and the \"or\" divider are not shown. The \"SSO on\" half of AC5 has no case.",
+      "Accept, or add SSO cases when an environment with single sign-on is available."
+    ],
+    [
+      "AC4 locked-account message has no case",
+      "The former TC30 (\"Account temporarily locked — try again later\") was removed on 2 Dec 2026, because the account cannot be locked in dev. The 5-failure lockout (TC29) gives the \"Too many failed login attempts\" text instead, so the locked-account part of AC4 is not tested.",
+      "Add a case if an environment where an account can be locked becomes available."
+    ],
+    [
+      "Ending a session on purpose (TC25)",
+      "AUR-201 open question 3 is still open. TC25 clears the site data in the browser to end the session, which is a guess. The background renewal (first half of AC2) cannot be seen on screen and has no separate case.",
+      "Team to confirm a way to end or expire a session in dev."
+    ],
+    [
+      "Failed-attempt count shared between cases",
+      "TC11, TC12, TC15, TC16, TC19 and TC20 each make one failed attempt for TEST_USER and end with one successful sign-in to reset the count. If a step is skipped, 5 failures in a row would block the account for 15 minutes.",
+      "Keep the reset step when editing these cases."
+    ]
+  ],
+  "AUR-202": [
+    [
+      "Card titles shown in capitals",
+      "The screen shows the card titles in capital letters (\"SKUS AT RISK\"), the story writes them in normal case (\"SKUs at Risk\"). Cases name both. This is display styling, not a defect.",
+      "None; information only."
+    ],
+    [
+      "Refresh goes back to Plan window (TC04)",
+      "AUR-202 open question 2 (is not remembering the window intended?) is still open. TC04 expects the documented behaviour (back to Plan window).",
+      "Team to confirm; update TC04 if the window should be remembered."
+    ],
+    [
+      "\"DC: All DCs\" not tested",
+      "AUR-202 open question 3 is open: the button looks like a drop-down but does nothing. No case was written for it.",
+      "Team to decide whether a case should check that it does nothing."
+    ],
+    [
+      "Empty data looks like a load failure",
+      "AUR-202 open question 4 / SP A1: cases assume both windows have rows. An empty page can also mean the data failed to load with no error.",
+      "Team to confirm the test environment data before the run."
+    ]
+  ],
+  "AUR-203": [
+    [
+      "Data-dependent cases (TC09, TC12)",
+      "Dev data seen on 30 Nov 2026 has mostly \"0d\" and \"Unknown\" rows and no \"frozen\" zone. TC09 needs a non-liquid/slushy zone and is labelled blocked (decision 3). TC12 needs one row per days-of-cover group and is also labelled blocked. AUR-203 open question 4 is still open.",
+      "Team to confirm or add test rows; otherwise mark these cases blocked."
+    ],
+    [
+      "Frozen colour (TC09)",
+      "AUR-203 open question 3: amber for \"frozen\" is not confirmed as intended. TC09 follows AC6 (amber).",
+      "Team to confirm."
+    ],
+    [
+      "Unknown-cover rows in the distribution panel",
+      "AUR-203 open question 1 is open (unknown rows are left out of the panel). No case checks this.",
+      "Team to confirm; add a case if a count of unknown rows is wanted."
+    ],
+    [
+      "200-row limit",
+      "AUR-203 open question 2 is open. No case checks the 200-row limit, because the test data has fewer rows.",
+      "Team to confirm; add a case if a message is wanted."
+    ]
+  ],
+  "AUR-204": [
+    [
+      "Saved Reason cannot be checked on the page",
+      "AC2 and AC4 say the Reason is saved and kept, but after a reload the page does not show the saved Reason anywhere (the box appears only after a new change). TC05, TC14 and TC16 can only check that the save succeeds. The activity feed (SP rule 13) shows demo messages, so it cannot be used either.",
+      "Team to confirm where a tester can see a saved Reason."
+    ],
+    [
+      "Reason 501 characters (TC15)",
+      "Team decision 6 sets a 500-character limit, but SP A5 says no limit is enforced today, so TC15 will probably fail. The exact way of refusing (box stops at 500, or an error on Save) and the message are not confirmed.",
+      "Team to confirm the intended behaviour and message."
+    ],
+    [
+      "Partial save failure expectation (TC17, needs-confirmation)",
+      "No team answer yet (decision 4, 2 Dec 2026). TC17 expects: valid rows are saved and kept, the failed row keeps its value and the red error stays. Today the error disappears and the failed row loses its edit, so TC17 fails; this is not a confirmed defect until the team answers.",
+      "Team to confirm the intended behaviour; then relabel TC17 known-defect or change its expected result."
+    ],
+    [
+      "Row with REC QTY \"—\" (TC02, blocked)",
+      "Needs a Plan row with a recommendation of 0; dev data seen on 30 Nov 2026 may not have one. Labelled blocked (decision 3).",
+      "Team to confirm the test data."
+    ],
+    [
+      "Saves change shared test data",
+      "Cases TC05, TC07–TC10, TC14–TC17, TC20 and TC21 save changes and then put the original values back. A saved Override equal to the original value still counts as an override record.",
+      "Accept, or reset data between runs."
+    ]
+  ],
+  "AUR-205": [
+    [
+      "Approver role for TEST_USER",
+      "SP A13 / AUR-205 open question 1: a user who can Save may still get \"Role '…' required to approve\". All approve cases assume TEST_USER can approve.",
+      "Team to confirm before running TC03–TC07."
+    ],
+    [
+      "Fresh data for each approve case",
+      "TC03–TC07 each need fresh recommendation data, because approving cannot be undone (AUR-205 open question 6).",
+      "Team to confirm how and how often dev data can be reset."
+    ],
+    [
+      "Cards and distribution refresh (TC03)",
+      "SP A11: cards and the distribution panel can lag for about 5 minutes. TC03 waits 5 minutes. Its last check assumes all open Plan rows fit in the table (200 rows or fewer).",
+      "Team to confirm the wait time."
+    ],
+    [
+      "Unsaved Override edits on Approve",
+      "AUR-205 open question 4: Approve does not save pending Override edits. No case checks this, because the approved row leaves the table and the saved value cannot be seen afterwards.",
+      "Team to decide whether a case is needed."
+    ],
+    [
+      "Error text for the 0-quantity row (TC06)",
+      "Team decision 8 sets the outcome (only that row fails), but not the message text. TC06 checks only that a red error names row A.",
+      "Team to confirm the intended message."
+    ]
+  ]
+}

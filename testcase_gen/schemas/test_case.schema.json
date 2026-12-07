@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "test_case",
+  "type": "object",
+  "required": [
+    "id",
+    "summary",
+    "description",
+    "priority",
+    "labels",
+    "status",
+    "owner",
+    "category",
+    "estimated_minutes",
+    "module",
+    "requirement_id",
+    "covers",
+    "ui_test_types",
+    "steps"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z]+-\\d+-TC\\d{2,}$"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "description_parts": {
+      "type": "object",
+      "required": [
+        "goal",
+        "preconditions"
+      ],
+      "properties": {
+        "goal": {
+          "type": "string"
+        },
+        "preconditions": {
+          "type": "string"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "priority": {
+      "enum": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low"
+      ]
+    },
+    "labels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "const": "New"
+    },
+    "owner": {
+      "const": ""
+    },
+    "category": {
+      "type": "string"
+    },
+    "estimated_minutes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "module": {
+      "type": "string"
+    },
+    "requirement_id": {
+      "type": "string"
+    },
+    "covers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ui_test_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "step_no",
+          "step_description",
+          "input_data",
+          "expected_outcome"
+        ],
+        "properties": {
+          "step_no": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "step_description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input_data": {
+            "type": "string"
+          },
+          "expected_outcome": {
+            "type": "string"
+          },
+          "shared_step": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "saves_data": {
+      "type": "boolean"
+    },
+    "irreversible": {
+      "type": "boolean"
+    },
+    "wrong_signins": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "known_defect_expect": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outline_key": {
+      "type": "string"
+    },
+    "extra_minutes": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "use_when": "A step finds a row and writes down its value (row A). Note the value so it can be restored; later actions use row \"@A\".",
+  "actions": [
+    {"do": "note_value", "label": "Override", "row": "#1", "name": "A", "window": "Plan window"},
+    {"do": "fill", "label": "Override", "row": "@A", "value": "150"},
+    {"do": "restore_value", "label": "Override", "row": "@A", "name": "A"}
+  ]
+}
