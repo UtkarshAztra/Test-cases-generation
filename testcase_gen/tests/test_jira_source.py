@@ -1,5 +1,6 @@
 """Jira input source: mocked Jira Cloud responses (no network)."""
 import copy
+import json
 import re
 
 import pytest
@@ -248,8 +249,17 @@ def test_secrets_come_from_env_and_are_redacted(monkeypatch, cfg):
 
 
 # ------------------------------------------------------------------ source switch
-def test_file_source_is_default_and_still_works():
-    cfg = C.load_config()
+def test_shipped_defaults_are_jira_and_qmetry():
+    import yaml
+    from testcase_gen.tests.conftest import PKG
+    shipped = yaml.safe_load((PKG / "config" / "agent.yaml").read_text(encoding="utf-8"))
+    assert shipped["input"]["source"] == "jira" and shipped["output"]["target"] == "qmetry"
+    assert shipped["jira"]["project_key"] == "KAN"
+    assert shipped["jira"]["jql"] == "project = KAN AND labels = aurora ORDER BY key"
+
+
+def test_file_source_fallback_still_works():
+    cfg = C.load_config().with_overrides({"input": {"source": "file"}})
     assert pipeline.story_source(cfg) == "file"
     assert pipeline.story_keys(cfg) == ["AUR-201", "AUR-202", "AUR-203", "AUR-204", "AUR-205"]
     s = pipeline.read_story(cfg, "AUR-203", knowledge_root=KNOW)
@@ -287,3 +297,51 @@ def test_cli_stops_cleanly_on_jira_error(monkeypatch, capsys):
     args = build_parser().parse_args(["generate", "--all", "--source", "jira"])
     assert cli.cmd_generate(args, _cfg(args)) == 2
     assert "STOPPED: Jira refused" in capsys.readouterr().out
+
+
+# ------------------------------------------------------------------ old AUR keys (eval / gold set)
+def test_key_map_inline_and_file(tmp_path):
+    cfg = C.load_config().with_overrides({"jira": {"key_map_file": str(tmp_path / "missing.json")}})
+    assert js.story_key_map(cfg)["AUR-201"] == "KAN-4"           # inline fallback
+    f = tmp_path / "map.json"
+    f.write_text(json.dumps({"AUR-201": "KAN-40"}), encoding="utf-8")
+    cfg = C.load_config().with_overrides({"jira": {"key_map_file": str(f)}})
+    assert js.story_key_map(cfg)["AUR-201"] == "KAN-40" and js.story_key_map(cfg)["AUR-205"] == "KAN-8"
+
+
+def test_old_key_is_fetched_from_jira_but_keeps_its_name(monkeypatch, kan, cfg, client_for):
+    seen = []
+
+    def fake_client(_cfg, session=None):
+        c = client_for(kan)
+        real = c.issue
+        c.issue = lambda key, *a, **k: (seen.append(key), real(key, *a, **k))[1]
+        return c
+    monkeypatch.setattr(js, "client_from_config", fake_client)
+    s = pipeline.read_story(cfg, "AUR-203", knowledge_root=KNOW)
+    f = pipeline.read_story(cfg.with_overrides({"input": {"source": "file"}}), "AUR-203", knowledge_root=KNOW)
+    assert seen == ["KAN-6"] and s["key"] == "AUR-203"
+    assert s["acceptance_criteria"] == f["acceptance_criteria"] and s["page_labels"] == f["page_labels"]
+
+
+def test_eval_maps_jira_keys_back_to_gold_keys(monkeypatch, cfg, tmp_path):
+    from testcase_gen.eval import compare_gold as cg
+    monkeypatch.setattr(pipeline, "story_keys", lambda c: ["KAN-4", "KAN-8", "KAN-99"])
+    monkeypatch.setattr(cg, "fresh_knowledge", lambda c, p: tmp_path / "k")
+    got = []
+    monkeypatch.setattr(pipeline, "generate", lambda key, c: got.append(key))
+    monkeypatch.setattr(pipeline, "export_results", lambda r, c: [])
+    try:
+        cg.generate_run(cfg, tmp_path / "run")
+    except Exception:
+        pass                                    # later steps need real results; only the keys matter here
+    assert got == ["AUR-201", "AUR-205", "KAN-99"]
+
+
+def test_cli_target_flag():
+    from testcase_gen.agent import qmetry
+    from testcase_gen.run import _cfg, build_parser
+    a = build_parser().parse_args(["generate", "--story", "KAN-4", "--target", "disk"])
+    assert qmetry.target(_cfg(a)) == "disk"
+    a = build_parser().parse_args(["generate", "--story", "KAN-4", "--target", "qmetry", "--source", "file"])
+    assert qmetry.target(_cfg(a)) == "qmetry" and pipeline.story_source(_cfg(a)) == "file"

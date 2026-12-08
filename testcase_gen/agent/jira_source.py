@@ -224,6 +224,21 @@ def default_jql(cfg) -> str:
     raise JiraError("set jira.jql or jira.project_key in agent.yaml")
 
 
+def story_key_map(cfg) -> dict[str, str]:
+    """Old story key (AUR-201) -> Jira key (KAN-4): jira.key_map, overridden by jira.key_map_file if it exists."""
+    import json
+    from .config import REPO_ROOT
+    from pathlib import Path
+    j = _jira(cfg)
+    m = dict(j.get("key_map") or {})
+    f = j.get("key_map_file")
+    if f:
+        p = Path(f) if Path(f).is_absolute() else REPO_ROOT / f
+        if p.exists():
+            m.update(json.loads(p.read_text(encoding="utf-8")))
+    return m
+
+
 def story_keys(cfg, jql: str | None = None, client: JiraClient | None = None) -> list[str]:
     client = client or client_from_config(cfg)
     issues, _ = client.search(jql or default_jql(cfg), fields=["summary"],

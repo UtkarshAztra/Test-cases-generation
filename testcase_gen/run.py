@@ -27,6 +27,8 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--assumptions-only", action="store_true")
     g.add_argument("--source", choices=["file", "jira"], default=None,
                    help="where stories come from (default: input.source in agent.yaml)")
+    g.add_argument("--target", choices=["disk", "qmetry"], default=None,
+                   help="override output.target for this run (disk = files only)")
     g.add_argument("--jql", default=None, help="with --all and --source jira: which issues (default: jira.jql)")
 
     c = sub.add_parser("check", help="rule checks on existing test-case JSON")
@@ -75,7 +77,10 @@ def _cfg(args):
         overrides["out"] = args.out
     cfg = cfg.with_paths(**overrides) if overrides else cfg
     source = getattr(args, "source", None) or ("jira" if getattr(args, "jql", None) else None)
-    return cfg.with_overrides({"input": {"source": source}}) if source else cfg
+    if source:
+        cfg = cfg.with_overrides({"input": {"source": source}})
+    target = getattr(args, "target", None)
+    return cfg.with_overrides({"output": {"target": target}}) if target else cfg
 
 
 def main(argv: list[str] | None = None) -> int:

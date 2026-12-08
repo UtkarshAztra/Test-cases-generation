@@ -38,8 +38,12 @@ def read_story(cfg, story_key: str, *, knowledge_root, assumptions_only: bool = 
     """Story input from the configured source (raises read_story.InputStop the same way for both)."""
     if story_source(cfg) == "jira":
         from testcase_gen.agent import jira_source
-        return jira_source.read_one(cfg, story_key, knowledge_root=knowledge_root,
-                                    assumptions_only=assumptions_only, warnings=warnings)
+        # old keys (AUR-201) are fetched as their Jira story (KAN-4) but keep the old key, so case
+        # IDs and the eval / gold set stay the same
+        jira_key = jira_source.story_key_map(cfg).get(story_key, story_key)
+        story = jira_source.read_one(cfg, jira_key, knowledge_root=knowledge_root,
+                                     assumptions_only=assumptions_only, warnings=warnings)
+        return story if jira_key == story_key else {**story, "key": story_key}
     return read_one(cfg.path("stories"), story_key, knowledge_root=knowledge_root,
                     assumptions_only=assumptions_only, warnings=warnings)
 

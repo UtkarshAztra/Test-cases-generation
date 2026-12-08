@@ -186,8 +186,8 @@ def _setup(tmp_path, cases_by_story=None, **qm):
 
 # ------------------------------------------------------------------ config / defaults
 
-def test_default_target_is_disk():
-    cfg = C.load_config()
+def test_disk_target_fallback():
+    cfg = C.load_config().with_overrides({"output": {"target": "disk"}})
     assert Q.target(cfg) == "disk"
     assert cfg.qmetry.project_key == "KAN" and cfg.qmetry.results.enabled is False
 
@@ -232,7 +232,7 @@ def test_preview_is_read_only_and_reports(tmp_path, env):
 
 
 def test_mismatches_shown_with_fixes(tmp_path, env):
-    cfg = _setup(tmp_path, priority_map={}, status_map={}, create_missing_labels=False)
+    cfg = _setup(tmp_path, priority_map=None, status_map=None, create_missing_labels=False)
     plan = Q.preview(cfg, client=_client(cfg, FakeQMetry()), jira_exists=None)
     kinds = {p["kind"]: p for p in plan.problems}
     assert set(kinds) == {"priority", "status", "labels"}
@@ -315,7 +315,7 @@ def test_push_needs_matching_code(tmp_path, env):
 
 
 def test_push_blocked_by_problems(tmp_path, env):
-    cfg = _setup(tmp_path, priority_map={})
+    cfg = _setup(tmp_path, priority_map=None)
     fake = FakeQMetry()
     code = Q.preview(cfg, client=_client(cfg, fake), jira_exists=None).code
     with pytest.raises(Q.NotApproved, match="problem"):

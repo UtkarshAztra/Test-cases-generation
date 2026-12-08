@@ -263,9 +263,9 @@ def folder_for(case: dict, cfg) -> list[str] | None:
 
 
 def story_key_for(case: dict, cfg) -> str:
+    from .jira_source import story_key_map
     rid = case.get("requirement_id") or case.get("_story") or ""
-    smap = cfg.qmetry.get("story_map").to_dict() if cfg.qmetry.get("story_map") else {}
-    return smap.get(rid, rid)
+    return story_key_map(cfg).get(rid, rid)
 
 
 def fields_for(case: dict, cfg) -> dict:

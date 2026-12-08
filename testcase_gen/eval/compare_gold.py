@@ -179,7 +179,11 @@ def generate_run(cfg, run_dir: Path) -> None:
     kroot = fresh_knowledge(cfg, run_dir.parent / f"{run_dir.name}-knowledge")
     rcfg = cfg.with_paths(knowledge=kroot, out=run_dir)
     results = []
-    for key in story_keys(rcfg):
+    # with input.source jira the stories come back as KAN keys: generate them under their
+    # old AUR keys (jira.key_map / story-key-map.json) so they match the gold set
+    from testcase_gen.agent.jira_source import story_key_map
+    old = {v: k for k, v in story_key_map(rcfg).items()}
+    for key in [old.get(k, k) for k in story_keys(rcfg)]:
         print(f"  generating {key}", flush=True)
         results.append(generate(key, rcfg))
     export_results(results, rcfg)

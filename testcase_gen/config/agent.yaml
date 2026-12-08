@@ -6,7 +6,8 @@ paths:
   out: out
 
 input:
-  source: file                    # file = paths.stories JSON | jira = live Jira (settings below)
+  source: jira                    # jira = live Jira (settings below) | file = paths.stories JSON (fallback)
+                                  # one-off switch: `generate --source file`
 
 jira:                             # used when input.source = jira (or `generate --source jira`)
   project_key: KAN                # default query when jql is empty: project = <key> ORDER BY key
@@ -15,6 +16,13 @@ jira:                             # used when input.source = jira (or `generate 
   drop_labels: [aurora]           # labels that are not page labels (first remaining label = page)
   extra_fields: []                # extra Jira field ids to fetch, e.g. [customfield_10100]
   max_results: 50                 # page size for JQL searches
+  key_map_file: experiments/jira-login/story-key-map.json   # old AUR key -> Jira key (eval / gold set)
+  key_map:                        # used when key_map_file is missing; the file wins when present
+    AUR-201: KAN-4
+    AUR-202: KAN-5
+    AUR-203: KAN-6
+    AUR-204: KAN-7
+    AUR-205: KAN-8
   timeout_s: 30
 
 llm:
@@ -41,9 +49,9 @@ generation:
   vision: false                   # D3
 
 output:
-  target: disk                    # disk | qmetry. disk = files in paths.out only (default).
-                                  # qmetry = files on disk as before, plus a QMetry push preview after
-                                  # `generate`; `testcase-gen qmetry push --approve <code>` is then allowed.
+  target: qmetry                  # qmetry = files on disk as before, plus a QMetry push preview after
+                                  # `generate`; pushing still needs `testcase-gen qmetry push --approve <code>`.
+                                  # disk = files in paths.out only (fallback). One-off: `generate --target disk`
 
 qmetry:                           # QTM4J Cloud; QMETRY_BASE_URL and QMETRY_API_KEY come from .env
   project_key: KAN
@@ -52,16 +60,10 @@ qmetry:                           # QTM4J Cloud; QMETRY_BASE_URL and QMETRY_API_
   folders:                        # page label (first case label) -> QMetry folder
     login: Login
     supply-protection: Supply Protection
-  priority_map: {}                # our priority -> QMetry priority name, e.g. {Critical: Blocker}
-  status_map: {}                  # our status -> QMetry status name, e.g. {New: To Do}
-  create_missing_labels: false    # true = create labels missing in QMetry during push
-  link_requirements: true         # link each case to its Jira story
-  story_map:                      # requirement_id -> Jira key (cases generated from the JSON file)
-    AUR-201: KAN-4
-    AUR-202: KAN-5
-    AUR-203: KAN-6
-    AUR-204: KAN-7
-    AUR-205: KAN-8
+  priority_map: {Critical: Blocker}   # our priority -> QMetry priority name (KAN has no "Critical")
+  status_map: {New: To Do}        # our status -> QMetry status name (KAN has no "New")
+  create_missing_labels: true     # create labels missing in QMetry, only during an approved push
+  link_requirements: true         # link each case to its Jira story (AUR keys via jira.key_map)
   on_existing: update             # update | skip, for cases already in QMetry
   map_file: qmetry-map.json       # under paths.out: our case id -> QMetry id/key/version
   timeout_s: 30
