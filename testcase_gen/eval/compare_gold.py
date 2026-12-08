@@ -174,16 +174,22 @@ def leakage(run_dir: Path, gold: dict, knowledge_dir: Path | None = None) -> lis
     hits = set()
     for tf in run_dir.glob("*/trace/*.jsonl"):
         agent_said = ""  # normalised LLM responses seen so far in this trace (chronological file order)
-        for line in tf.read_text(encoding="utf-8").splitlines():
-            rec = json.loads(line)
-            if rec.get("step") == "judge":
-                continue
-            prompt = _norm(" ".join(m.get("content", "") for m in rec.get("messages") or []
-                                    if m.get("role") in ("system", "user")))
-            for s, gid in sums.items():
-                if s in prompt and s not in agent_said:
-                    hits.add(gid)
-            agent_said += " " + _norm(rec.get("response") or "")
+        with open(tf, encoding="utf-8") as fh:  # one line at a time: traces can be large
+            for line in fh:
+                if not line.strip():
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:  # last line of a run that was stopped mid-write
+                    continue
+                if rec.get("step") == "judge":
+                    continue
+                prompt = _norm(" ".join(m.get("content", "") for m in rec.get("messages") or []
+                                        if m.get("role") in ("system", "user")))
+                for s, gid in sums.items():
+                    if s in prompt and s not in agent_said:
+                        hits.add(gid)
+                agent_said += " " + _norm(rec.get("response") or "")
     return sorted(hits)
 
 
