@@ -1,0 +1,96 @@
+{
+  "status": "PROVISIONAL - 2-run baseline (run-1, run-2). NOT the plan's median of 3. Redo with run-3 before use.",
+  "provisional": true,
+  "runs_used": [
+    "run-1",
+    "run-2"
+  ],
+  "aggregation": "average of 2 runs (statistics.median of 2 values = their average)",
+  "date": "2026-12-07",
+  "median_overall": 0.3976,
+  "per_run_overall": {
+    "run-1": {
+      "matched": 33,
+      "gold": 83,
+      "overall": 0.3976
+    },
+    "run-2": {
+      "matched": 33,
+      "gold": 83,
+      "overall": 0.3976
+    }
+  },
+  "per_story": {
+    "AUR-201": {
+      "gold": 29,
+      "matched_per_run": [
+        13,
+        11
+      ],
+      "average": 0.4138
+    },
+    "AUR-202": {
+      "gold": 11,
+      "matched_per_run": [
+        4,
+        5
+      ],
+      "average": 0.4091
+    },
+    "AUR-203": {
+      "gold": 15,
+      "matched_per_run": [
+        6,
+        5
+      ],
+      "average": 0.3667
+    },
+    "AUR-204": {
+      "gold": 21,
+      "matched_per_run": [
+        8,
+        9
+      ],
+      "average": 0.4048
+    },
+    "AUR-205": {
+      "gold": 7,
+      "matched_per_run": [
+        2,
+        3
+      ],
+      "average": 0.3571
+    }
+  },
+  "gate": 0.8,
+  "gate_passed": false,
+  "leakage_flags": {
+    "run-1": [
+      "AUR-201-TC26",
+      "AUR-203-TC14"
+    ],
+    "run-2": [
+      "AUR-202-TC04"
+    ]
+  },
+  "leakage_note": "All 3 flags reviewed and judged false positives: 2 are the agent's own summaries echoed into reviewer prompts; 1 (AUR-202-TC04) is a requirement sentence in knowledge/ui_common/requirements-index.md. compare_gold still marks the runs invalid.",
+  "model": "databricks-qwen35-122b-a10b",
+  "llm_settings": {
+    "temperature": 0.6,
+    "max_output_tokens": 12000,
+    "writer_batch_size": 4
+  },
+  "prompt_hashes": {
+    "_system": "4a1f0e742337",
+    "fix": "a15786c5616a",
+    "judge": "a42ca1da80a4",
+    "map_ui": "a02cb1abea34",
+    "page_model": "743676c7cc80",
+    "plan": "e4312ad1dbab",
+    "review": "9c9696600d18",
+    "single_prompt_baseline": "7f88f2f7c548",
+    "translate": "b8832fb8d98e",
+    "write": "c687631e88d8"
+  },
+  "knowledge_hash": "a485834344180b5d"
+}

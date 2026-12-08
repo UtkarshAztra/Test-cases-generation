@@ -252,3 +252,6 @@ $RECYCLE.BIN/
 ~$*
 # TestCase-Gen agent outputs
 out/
+
+experiments
+.auth/
