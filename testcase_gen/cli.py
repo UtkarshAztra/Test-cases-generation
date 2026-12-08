@@ -12,6 +12,7 @@ def _p(*a):
 
 # ------------------------------------------------------------------ Part A
 def _generate_keys(keys: list[str], args, cfg, *, client=None) -> tuple[int, list]:
+    from testcase_gen.agent.jira_source import JiraError, StoryNotFound
     from testcase_gen.agent.llm import BudgetExceeded, StepFailed
     from testcase_gen.agent.pipeline import export_results, generate
     from testcase_gen.agent.read_story import InputStop
@@ -25,6 +26,15 @@ def _generate_keys(keys: list[str], args, cfg, *, client=None) -> tuple[int, lis
         except InputStop as e:
             _p(f"STOPPED {key}: {e.reason}\nQUESTION: {e.question}")
             code = max(code, 2)
+            continue
+        except JiraError as e:
+            # auth/network problem: every later story would fail the same way
+            _p(f"STOPPED at {key}: {e}")
+            code = max(code, 2)
+            break
+        except StoryNotFound as e:
+            _p(f"FAILED {key}: {e.args[0] if e.args else e}")
+            code = max(code, 1)
             continue
         except (StepFailed, BudgetExceeded) as e:
             _p(f"FAILED {key}: {e}")
@@ -78,7 +88,15 @@ def cmd_generate(args, cfg) -> int:
             _p("No pending decisions: nothing to regenerate.")
             return 0
     else:
-        keys = story_keys(cfg) if args.all else [args.story]
+        from testcase_gen.agent.jira_source import JiraError
+        try:
+            keys = story_keys(cfg, getattr(args, "jql", None)) if args.all else [args.story]
+        except JiraError as e:
+            _p(f"STOPPED: {e}")
+            return 2
+        if not keys:
+            _p("No stories matched.")
+            return 0
     code, _ = _generate_keys(keys, args, cfg)
     return code
 

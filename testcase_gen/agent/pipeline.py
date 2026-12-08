@@ -18,8 +18,30 @@ from testcase_gen.agent.trace import NullTrace, Trace, new_run_id
 from testcase_gen.agent.write_cases import StoryCtx, load_registry, save_registry, write
 
 
-def story_keys(cfg) -> list[str]:
+def story_source(cfg) -> str:
+    """'file' (default: paths.stories JSON) or 'jira' (live Jira, see agent.yaml `jira`)."""
+    src = ((cfg.to_dict().get("input") or {}).get("source") or "file").lower()
+    if src not in ("file", "jira"):
+        raise ValueError(f"input.source must be 'file' or 'jira', not {src!r}")
+    return src
+
+
+def story_keys(cfg, jql: str | None = None) -> list[str]:
+    if story_source(cfg) == "jira":
+        from testcase_gen.agent import jira_source
+        return jira_source.story_keys(cfg, jql)
     return [i["key"] for i in load_jira(cfg.path("stories")).get("issues", [])]
+
+
+def read_story(cfg, story_key: str, *, knowledge_root, assumptions_only: bool = False,
+               warnings: list | None = None) -> dict:
+    """Story input from the configured source (raises read_story.InputStop the same way for both)."""
+    if story_source(cfg) == "jira":
+        from testcase_gen.agent import jira_source
+        return jira_source.read_one(cfg, story_key, knowledge_root=knowledge_root,
+                                    assumptions_only=assumptions_only, warnings=warnings)
+    return read_one(cfg.path("stories"), story_key, knowledge_root=knowledge_root,
+                    assumptions_only=assumptions_only, warnings=warnings)
 
 
 def previous_file(out_dir: Path, key: str) -> Path:
@@ -53,7 +75,7 @@ def generate(story_key: str, cfg, *, dry_run: bool = False, client=None, assumpt
 
     warnings: list[str] = []
     mode = assumptions_only or cfg.generation.missing_page_doc == "assumptions_only"
-    story = read_one(cfg.path("stories"), story_key, knowledge_root=kroot, assumptions_only=mode, warnings=warnings)
+    story = read_story(cfg, story_key, knowledge_root=kroot, assumptions_only=mode, warnings=warnings)
     settings = rules.load_settings()
     try:
         page_model = build_page_model(story, client, kn)
