@@ -40,6 +40,36 @@ generation:
   missing_page_doc: stop          # stop | assumptions_only   (D4)
   vision: false                   # D3
 
+output:
+  target: disk                    # disk | qmetry. disk = files in paths.out only (default).
+                                  # qmetry = files on disk as before, plus a QMetry push preview after
+                                  # `generate`; `testcase-gen qmetry push --approve <code>` is then allowed.
+
+qmetry:                           # QTM4J Cloud; QMETRY_BASE_URL and QMETRY_API_KEY come from .env
+  project_key: KAN
+  project_id: 10001               # Jira project id of KAN (QMetry's projectId)
+  folder_root: Aurora             # cases go to <folder_root>/<page folder>; folders are created only if missing
+  folders:                        # page label (first case label) -> QMetry folder
+    login: Login
+    supply-protection: Supply Protection
+  priority_map: {}                # our priority -> QMetry priority name, e.g. {Critical: Blocker}
+  status_map: {}                  # our status -> QMetry status name, e.g. {New: To Do}
+  create_missing_labels: false    # true = create labels missing in QMetry during push
+  link_requirements: true         # link each case to its Jira story
+  story_map:                      # requirement_id -> Jira key (cases generated from the JSON file)
+    AUR-201: KAN-4
+    AUR-202: KAN-5
+    AUR-203: KAN-6
+    AUR-204: KAN-7
+    AUR-205: KAN-8
+  on_existing: update             # update | skip, for cases already in QMetry
+  map_file: qmetry-map.json       # under paths.out: our case id -> QMetry id/key/version
+  timeout_s: 30
+  results:                        # test run results -> new QMetry Test Cycle
+    enabled: false
+    cycle_summary: "{product} UI test run {run}"
+    result_map: {}                # our result -> QMetry execution result; defaults in agent/qmetry.py
+
 excel:
   per_story: true
   combined: true
@@ -71,4 +101,6 @@ secrets:
   LLM_API_KEY: LLM_API_KEY
   JIRA_URL: JIRA_URL
   JIRA_USER: JIRA_ID              # Atlassian login email
+  QMETRY_BASE_URL: QMETRY_BASE_URL
+  QMETRY_API_KEY: QMETRY_API_KEY
   JIRA_API_TOKEN: JIRA_API_TOKEN
