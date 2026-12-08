@@ -245,5 +245,24 @@ def cmd_compare(args, cfg) -> int:
     return run_compare_cli(args, cfg)
 
 
+# ------------------------------------------------------------------ UI
+LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
+
+
+def cmd_ui(args, cfg) -> int:
+    """Start the local web UI. Phase 1 is local only: any other host is refused."""
+    ui = cfg.to_dict().get("ui") or {}
+    host = args.host or ui.get("host") or "127.0.0.1"
+    port = int(args.port or ui.get("port") or 8765)
+    if host not in LOCAL_HOSTS:
+        _p(f"REFUSED: the UI is local only (host must be one of {', '.join(LOCAL_HOSTS)}), not {host!r}.")
+        return 1
+    import uvicorn
+    from testcase_gen.ui.server import create_app
+    _p(f"TestCase-Gen UI on http://{'127.0.0.1' if host == 'localhost' else host}:{port}/  (Ctrl+C to stop)")
+    uvicorn.run(create_app(cfg), host=host, port=port, log_level="info")
+    return 0
+
+
 if __name__ == "__main__":  # pragma: no cover
     sys.exit(0)

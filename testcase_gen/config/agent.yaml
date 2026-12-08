@@ -106,3 +106,11 @@ secrets:
   QMETRY_BASE_URL: QMETRY_BASE_URL
   QMETRY_API_KEY: QMETRY_API_KEY
   JIRA_API_TOKEN: JIRA_API_TOKEN
+
+ui:                               # local web UI (`testcase-gen ui`)
+  host: 127.0.0.1                 # local only in Phase 1
+  port: 8765
+  max_generate_jobs: 2            # generation jobs at the same time
+  poll_ms: 1000                   # how often the page polls a running job
+  push_enabled: true              # UI QMetry push (Approve and commit sends); output.target must also be qmetry
+  jql: null                       # story list query; null = jira.jql

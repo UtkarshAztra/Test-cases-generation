@@ -64,6 +64,9 @@ def build_parser() -> argparse.ArgumentParser:
     qm.add_argument("--story", action="append", default=None, help="story key (repeatable); default: all in --out")
     qm.add_argument("--approve", default=None, help="approval code shown by the preview")
     qm.add_argument("--run-dir", default=None, help="results: run folder with results.json (out/runs/<time>)")
+    u = sub.add_parser("ui", help="local web UI: stories, generate, edit, preview and approve QMetry commits")
+    u.add_argument("--host", default=None, help="default: ui.host (local only)")
+    u.add_argument("--port", type=int, default=None, help="default: ui.port")
     return ap
 
 

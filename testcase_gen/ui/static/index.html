@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TestCase-Gen</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#ffffff; --ink:#1b1f24; --muted:#5d6670; --line:#e3e6ea; --soft:#eef1f4;
+  --accent:#2f5bd3; --accent-ink:#ffffff; --accent-soft:#e8eefc;
+  --good:#0aac23; --good-ink:#006c10; --good-soft:#e6f6e9;
+  --warn:#fbb315; --warn-ink:#7a5200; --warn-soft:#fff5dc;
+  --bad:#dc3c3d; --bad-ink:#a8232a; --bad-soft:#fdeaea;
+  --axis:#c2c2c2;
+}
+[data-theme="dark"]{
+  --bg:#121417; --card:#1b1e22; --ink:#e9ecef; --muted:#9aa3ad; --line:#2c3137; --soft:#23272c;
+  --accent:#6d8ff0; --accent-ink:#0d1220; --accent-soft:#1f2a45;
+  --good:#0aac23; --good-ink:#53c556; --good-soft:#15291a;
+  --warn:#fbb315; --warn-ink:#f5c451; --warn-soft:#2e2611;
+  --bad:#dc3c3d; --bad-ink:#f08a8a; --bad-soft:#341819;
+  --axis:#474747;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+
+header{background:var(--card);border-bottom:1px solid var(--line);flex:none}
+header .in{display:flex;align-items:center;gap:14px;min-height:64px;padding:0 24px;flex-wrap:wrap}
+.brand{font-size:20px;font-weight:650}
+.pill{font-size:12px;font-weight:650;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--muted);background:var(--soft)}
+.pill.off{color:var(--warn-ink);background:var(--warn-soft);border-color:var(--warn)}
+.spacer{flex:1}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:36px}
+.ghost:hover{background:var(--soft)}
+
+.app{flex:1;min-height:0;display:grid;grid-template-columns:340px 1fr}
+.left{border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;min-height:0}
+.left .top{padding:18px 18px 10px}
+.left h2{font-size:15px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+input[type=search]{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.banner{margin:8px 0 0;font-size:13px;border-radius:9px;padding:8px 10px;background:var(--warn-soft);color:var(--warn-ink)}
+.banner.bad{background:var(--bad-soft);color:var(--bad-ink)}
+.stories{list-style:none;margin:0;padding:6px 10px 20px;overflow:auto;flex:1}
+.story{width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:12px;padding:12px 14px;margin-bottom:4px;display:block}
+.story:hover{background:var(--soft)}
+.story.cur{background:var(--accent-soft);border-color:var(--accent)}
+.story .k{font-weight:700;font-size:14px}
+.story .t{display:block;margin:2px 0 6px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skel{height:64px;border-radius:12px;background:var(--soft);margin:6px 0;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:2px 10px}
+.st .dot{width:8px;height:8px;border-radius:50%}
+.st.none{background:var(--soft);color:var(--muted)} .st.none .dot{background:var(--axis)}
+.st.draft{background:var(--warn-soft);color:var(--warn-ink)} .st.draft .dot{background:var(--warn)}
+.st.committed{background:var(--good-soft);color:var(--good-ink)} .st.committed .dot{background:var(--good)}
+.st.generating,.st.committing{background:var(--accent-soft);color:var(--accent)} .st.generating .dot,.st.committing .dot{background:var(--accent)}
+.st.needs_input{background:var(--warn-soft);color:var(--warn-ink)} .st.needs_input .dot{background:var(--warn)}
+.st.failed{background:var(--bad-soft);color:var(--bad-ink)} .st.failed .dot{background:var(--bad)}
+.stale{font-size:12px;color:var(--warn-ink);margin-left:6px}
+.udot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+
+.right{overflow:auto;min-height:0}
+.pane{max-width:920px;margin:0 auto;padding:30px 32px 140px}
+.pane .key{color:var(--muted);font-weight:700}
+.pane .key small{font-weight:500;margin-left:8px}
+h1{font-size:25px;margin:2px 0 4px;font-weight:650;line-height:1.3}
+.meta{color:var(--muted);margin:0 0 18px;font-size:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+details.box2{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:14px}
+details.box2 summary{cursor:pointer;padding:13px 16px;font-weight:650}
+details.box2 ol,details.box2 ul{margin:0;padding:0 20px 14px 40px}
+details.box2 li{padding:3px 0;white-space:pre-line}
+.note{border-radius:12px;padding:14px 16px;margin-bottom:14px;background:var(--warn-soft);color:var(--warn-ink)}
+.note.bad{background:var(--bad-soft);color:var(--bad-ink)}
+.note.info{background:var(--accent-soft);color:var(--ink)}
+.note b{display:block;margin-bottom:4px}
+.note .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+
+a.btn{text-decoration:none;display:inline-block}
+.btn{border:0;border-radius:12px;padding:12px 22px;font-size:16px;font-weight:650;background:var(--accent);color:var(--accent-ink);min-height:36px}
+.btn:hover:not(:disabled){filter:brightness(1.07)}
+.btn.sec{background:var(--soft);border:1px solid var(--line);color:var(--ink)}
+.btn.small{padding:7px 13px;font-size:14px;border-radius:9px}
+.btn.danger{background:var(--bad-soft);color:var(--bad-ink);border:1px solid transparent}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:34px;text-align:center;background:var(--card);margin-top:12px}
+.empty p{color:var(--muted);margin:0 0 18px}
+.prog{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--card);margin-top:12px}
+.progline{margin:0 0 8px;color:var(--muted);font-size:15px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.progline b{color:var(--ink)}
+.bar{height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .5s ease}
+
+.listhead{display:flex;align-items:center;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
+.listhead h2{font-size:18px;margin:0;flex:1}
+.cases{display:flex;flex-direction:column;gap:8px}
+.case{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.case.open{border-color:var(--accent)}
+.case.err{border-color:var(--bad)}
+.case>.head{width:100%;display:flex;gap:12px;align-items:center;background:none;border:0;padding:12px 14px;text-align:left}
+.case>.head:hover{background:var(--soft);border-radius:12px}
+.chev{color:var(--muted);transition:transform .2s;flex:none}
+.case.open .chev{transform:rotate(90deg)}
+.cid{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;min-width:118px;flex:none}
+.sum{flex:1;min-width:0}
+.prio{font-size:13px;font-weight:650;border-radius:6px;padding:2px 9px;flex:none}
+.prio.Critical{background:var(--bad);color:#fff}
+.prio.High{background:var(--bad-soft);color:var(--bad-ink)}
+.prio.Medium{background:var(--warn-soft);color:var(--warn-ink)}
+.prio.Low{background:var(--soft);color:var(--muted)}
+.cs{font-size:13px;white-space:nowrap;flex:none}
+.cs.ok{color:var(--good-ink);font-weight:650}
+.cs.new{color:var(--muted)}
+.cs.chg{color:var(--warn-ink);font-weight:600}
+.cs.snd{color:var(--accent);font-weight:600}
+.cs.bad{color:var(--bad-ink);font-weight:650}
+
+.edit{border-top:1px solid var(--line);padding:16px 18px 18px;background:var(--bg);border-radius:0 0 12px 12px}
+.edit label.f{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:0 0 4px}
+.edit input[type=text],.edit select,.edit textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+.edit textarea{resize:vertical;min-height:42px}
+.edit .bad{border-color:var(--bad)!important;background:var(--bad-soft)!important}
+.frow{display:grid;grid-template-columns:1fr 160px;gap:14px;margin-bottom:16px}
+.stephead,.step{display:grid;grid-template-columns:28px 1fr .7fr 1fr 96px;gap:8px}
+.stephead{font-size:13px;font-weight:650;color:var(--muted);margin-bottom:4px}
+.step{align-items:start;margin-bottom:8px}
+.step .n{padding-top:9px;color:var(--muted);font-weight:650;text-align:right}
+.step .tools{display:flex;gap:4px}
+.step .tools button{border:1px solid var(--line);background:var(--card);border-radius:8px;width:30px;height:40px}
+.step .tools .x{color:var(--bad-ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--card);font-size:13px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.more{font-size:13px;color:var(--muted);margin-top:8px}
+.erow{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.plist{margin:6px 0 0;padding-left:20px}
+.plist li{cursor:pointer}
+
+.commitbar{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,transparent);padding:22px 0 18px;display:flex;gap:14px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:14px}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:20}
+.modal.show{display:flex}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;width:min(760px,94vw);max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.box h3{margin:0 0 6px;font-size:20px}
+.box p{margin:0 0 12px;color:var(--muted)}
+.box .row{display:flex;gap:12px;justify-content:flex-end;margin-top:18px}
+table.pv{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.pv th,table.pv td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.pv th{color:var(--muted);font-weight:650}
+.act{font-weight:650;border-radius:6px;padding:1px 8px;font-size:12px}
+.act.create{background:var(--good-soft);color:var(--good-ink)}
+.act.update{background:var(--warn-soft);color:var(--warn-ink)}
+.act.skip{background:var(--soft);color:var(--muted)}
+.counts{font-weight:650;margin:6px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:30;display:none;max-width:90vw}
+.toast.show{display:block}
+footer{flex:none;color:var(--muted);font-size:12px;text-align:center;padding:6px;border-top:1px solid var(--line);background:var(--card)}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .left{max-height:36vh;border-right:0;border-bottom:1px solid var(--line)}
+  .frow,.step,.stephead{grid-template-columns:1fr}
+  .stephead{display:none}
+  .pane{padding:20px 16px 140px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="brand">TestCase-Gen</div>
+  <span class="pill" id="envPill">Jira · QMetry</span>
+  <span class="pill" id="pushPill"></span>
+  <div class="spacer"></div>
+  <button class="ghost" id="refreshBtn">Refresh from Jira</button>
+  <button class="ghost" id="themeBtn">Dark mode</button>
+</div></header>
+
+<div class="app">
+  <nav class="left" aria-label="Stories">
+    <div class="top"><h2>Stories</h2>
+      <input type="search" id="search" placeholder="Search by key or title" aria-label="Search stories">
+      <div id="listBanner"></div></div>
+    <ul class="stories" id="stories"></ul>
+  </nav>
+  <section class="right" id="right"><div class="pane" id="pane"></div></section>
+</div>
+<footer>Jira is read-only. Nothing is sent to QMetry without your approval.</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="box" id="mBox"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ helpers */
+const $ = s => document.querySelector(s);
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})){
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "dataset") Object.assign(n.dataset, v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)){
+    if (c === null || c === undefined || c === false) continue;
+    n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return n;
+}
+/* replace a node's children, skipping empty values (null / undefined / false never become text) */
+function fill(n, ...kids){
+  n.replaceChildren();
+  for (const c of kids.flat(Infinity)){
+    if (c === null || c === undefined || c === false || c === "") continue;
+    n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return n;
+}
+async function api(method, path, body){
+  const opt = {method, headers: {"X-TCG-UI": "1"}};
+  if (body !== undefined){ opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+  let r;
+  try { r = await fetch(path, opt); }
+  catch (e) { throw {status: 0, code: "NETWORK", message: "The UI server is not reachable."}; }
+  let data = null;
+  try { data = await r.json(); } catch (e) { data = null; }
+  if (!r.ok) throw Object.assign({status: r.status}, (data && data.error) || {code: "HTTP_" + r.status, message: "Request failed."});
+  return data;
+}
+let toastT = null;
+function toast(msg){
+  const t = $("#toast"); t.textContent = (msg === null || msg === undefined || msg === "") ? "Something went wrong." : String(msg);
+  t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 4200);
+}
+function fmtDate(s){
+  if (!s) return "";
+  const d = new Date(s); return isNaN(d) ? s : d.toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"});
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ------------------------------------------------------------------ state */
+const S = {
+  meta: null, list: null, cur: null, detail: null,
+  draft: null, deleted: [], dirty: false, touched: new Set(),
+  open: null, problems: [], notes: [], newN: 0,
+  genTimer: null, commitJob: null, commitTimer: null, loadingList: true,
+};
+
+/* ------------------------------------------------------------------ theme */
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $("#themeBtn").textContent = t === "dark" ? "Light mode" : "Dark mode";
+}
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+$("#themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+/* ------------------------------------------------------------------ left */
+function renderLeft(){
+  const ul = $("#stories"); ul.replaceChildren();
+  const ban = $("#listBanner"); ban.replaceChildren();
+  if (S.loadingList){ for (let i = 0; i < 5; i++) ul.append(el("li", {class: "skel"})); return; }
+  if (S.listError){
+    ban.append(el("div", {class: "banner bad"}, S.listError, " ",
+      el("button", {class: "btn small sec", onclick: () => loadList(true)}, "Try again")));
+    return;
+  }
+  if (S.list.from_cache && S.list.refresh_error)
+    ban.append(el("div", {class: "banner"}, "Could not reach Jira. Showing the copy from " + fmtDate(S.list.fetched_at) + "."));
+  const q = $("#search").value.trim().toLowerCase();
+  const rows = S.list.stories.filter(s => !q || s.key.toLowerCase().includes(q) || s.summary.toLowerCase().includes(q));
+  if (!S.list.stories.length) ul.append(el("li", {class: "hint", text: "No stories found."}));
+  for (const s of rows){
+    const cur = S.cur === s.key;
+    ul.append(el("li", {}, el("button", {class: "story" + (cur ? " cur" : ""), dataset: {key: s.key},
+        "aria-current": cur ? "true" : null, onclick: () => selectStory(s.key)},
+      el("span", {class: "k"}, s.key, cur && S.dirty ? el("span", {class: "udot", title: "Unsaved changes"}) : null),
+      el("span", {class: "t", title: s.summary, text: s.summary}),
+      el("span", {class: "st " + s.status}, el("span", {class: "dot"}), s.status_text),
+      s.stale ? el("span", {class: "stale", text: "Jira changed"}) : null)));
+  }
+}
+$("#search").addEventListener("input", renderLeft);
+
+async function loadList(refresh){
+  try {
+    S.list = refresh ? await api("POST", "/api/stories/refresh") : await api("GET", "/api/stories");
+    S.listError = null;
+    if (refresh && S.list.refresh_error) toast("Could not reach Jira: " + S.list.refresh_error.message);
+  } catch (e) {
+    if (!S.list) S.listError = e.message || "Could not load the stories.";
+    else toast(e.message);
+  }
+  S.loadingList = false; renderLeft();
+}
+$("#refreshBtn").onclick = async () => { await loadList(true); if (S.cur && !S.dirty) await loadDetail(); };
+
+/* ------------------------------------------------------------------ select / load */
+async function selectStory(key){
+  if (key === S.cur) return;
+  if (S.dirty && !confirm("You have unsaved changes. Leave them?")) return;
+  S.cur = key; resetEdit(); S.detail = null;
+  renderLeft(); renderRight(); await loadDetail();
+}
+function resetEdit(){
+  S.draft = null; S.deleted = []; S.dirty = false; S.touched = new Set(); S.open = null; S.problems = []; S.notes = [];
+}
+async function loadDetail(){
+  const key = S.cur;
+  try {
+    const d = await api("GET", "/api/stories/" + encodeURIComponent(key));
+    if (key !== S.cur) return;
+    S.detail = d;
+    if (!S.dirty) S.draft = d.testcases ? clone(d.testcases.test_cases) : null;
+    if (d.job && d.job.kind === "generate") watchJob(d.job.job_id);
+  } catch (e) { S.detail = {error: e}; }
+  renderRight(); refreshListQuietly();
+}
+async function refreshListQuietly(){
+  try { S.list = await api("GET", "/api/stories"); renderLeft(); } catch (e) { /* keep the old list */ }
+}
+
+/* ------------------------------------------------------------------ right */
+const pane = () => $("#pane");
+function renderRight(){
+  const p = pane(); const keepScroll = $("#right").scrollTop;
+  p.replaceChildren();
+  if (!S.cur){ p.append(el("div", {class: "empty"}, el("p", {text: "Pick a story on the left."}))); return; }
+  const d = S.detail;
+  if (!d){ p.append(el("div", {class: "skel"}), el("div", {class: "skel"})); return; }
+  if (d.error){ p.append(el("div", {class: "note bad"}, el("b", {text: "Could not load the story."}), d.error.message)); return; }
+
+  p.append(el("div", {class: "key"}, d.key, d.internal_key !== d.key ? el("small", {text: "agent key " + d.internal_key}) : null));
+  p.append(el("h1", {text: d.summary}));
+  p.append(el("div", {class: "meta"},
+    el("span", {text: ["Jira", d.jira.type, d.jira.status].filter(Boolean).join(" · ")}),
+    d.jira.updated ? el("span", {text: "updated " + fmtDate(d.jira.updated)}) : null,
+    d.jira.url ? el("a", {href: d.jira.url, target: "_blank", rel: "noopener noreferrer", text: "Open in Jira"}) : null,
+    el("span", {class: "st " + d.status, id: "detailStatus"}, el("span", {class: "dot"}), d.status_text)));
+
+  if (d.stale && d.testcases) p.append(el("div", {class: "note"}, el("b", {text: "This story changed in Jira after the cases were generated."}),
+    el("div", {class: "row"}, el("button", {class: "btn small sec", onclick: () => startGenerate("regenerate")}, "Regenerate"))));
+
+  const story = d.story;
+  if (story){
+    const ac = el("details", {class: "box2 ac", open: true}, el("summary", {text: `Acceptance criteria (${story.acceptance_criteria.length})`}),
+      el("ol", {}, story.acceptance_criteria.map(a => el("li", {text: a.text, title: a.id}))));
+    p.append(ac);
+    const oq = (story.open_questions || []).map(q => q.text).concat((d.questions || []).map(q => q.text));
+    if (oq.length) p.append(el("details", {class: "box2"}, el("summary", {text: `Open questions (${oq.length})`}),
+      el("ul", {}, oq.map(t => el("li", {text: t})))));
+  }
+  const warns = (d.warnings || []).concat(d.testcases ? d.testcases.warnings : []);
+  if (warns.length) p.append(el("div", {class: "note"}, el("b", {text: "Warnings"}), el("ul", {class: "plist"}, warns.map(w => el("li", {text: w})))));
+
+  const job = d.job && d.job.kind === "generate" ? d.job : null;
+  const last = d.last_job;
+  if (job){ p.append(progressPanel(job)); }
+  else if (!d.testcases && (d.input_stop || (last && last.kind === "generate" && ["stopped", "failed", "cancelled"].includes(last.state)))){
+    p.append(stopPanel(d));
+  }
+  if (!job && !d.testcases){
+    if (!d.input_stop) p.append(el("div", {class: "empty"}, el("p", {text: "No test cases yet."}),
+      el("button", {class: "btn", id: "genBtn", onclick: () => startGenerate("new")}, "Generate test cases")));
+  }
+  if (d.testcases && S.draft) renderCases(p, d);
+  $("#right").scrollTop = keepScroll;
+}
+
+function stopPanel(d){
+  const last = d.last_job || {};
+  const err = last.error || (d.input_stop ? {code: "INPUT_STOP", message: d.input_stop.reason, question: d.input_stop.question} : null);
+  if (last.state === "cancelled") return el("div", {class: "note info"}, el("b", {text: "Generation cancelled."}),
+    el("div", {class: "row"}, el("button", {class: "btn small", onclick: () => startGenerate("new")}, "Start over")));
+  const stopped = err && err.code === "INPUT_STOP";
+  const box = el("div", {class: "note" + (stopped ? "" : " bad"), id: "stopPanel"},
+    el("b", {text: stopped ? "The agent needs input before it can write cases." : "Generation failed."}),
+    err ? el("div", {text: err.message}) : null,
+    err && err.question ? el("div", {text: err.question, style: "margin-top:6px"}) : null);
+  const row = el("div", {class: "row"});
+  row.append(el("button", {class: "btn small", onclick: () => startGenerate("new")}, stopped ? "Try again" : "Start over"));
+  if (stopped && /page/i.test((err.message || "") + (err.question || "")))
+    row.append(el("button", {class: "btn small sec", onclick: () => startGenerate("new", true)}, "Generate with assumptions"));
+  box.append(row);
+  return box;
+}
+
+function progressPanel(job){
+  const pct = Math.round(100 * (job.step_index + 1) / job.steps_total);
+  return el("div", {class: "prog", id: "progress"},
+    el("div", {class: "progline"},
+      el("span", {}, el("b", {id: "progStep", text: job.step_label}), ` · step ${job.step_index + 1} of ${job.steps_total}`),
+      el("span", {text: Math.round(job.elapsed_s) + " s"}),
+      el("button", {class: "btn small sec", id: "cancelBtn", onclick: () => cancelJob(job.job_id)}, "Cancel")),
+    el("div", {class: "bar"}, el("i", {style: `width:${pct}%`})),
+    el("p", {class: "hint", text: "The agent reads the story, models the page, plans, writes and reviews the cases. This can take a few minutes."}));
+}
+
+/* ------------------------------------------------------------------ generate */
+async function startGenerate(mode, assumptions){
+  if (mode === "regenerate"){
+    if (S.dirty && !confirm("You have unsaved changes. Regenerating will discard them. Continue?")) return;
+    if (!confirm("Regenerating replaces the current draft. Your edits are kept in history. Committed cases keep their QMetry keys when their IDs stay the same.")) return;
+  }
+  try {
+    const r = await api("POST", `/api/stories/${encodeURIComponent(S.cur)}/generate`, {mode, assumptions_only: !!assumptions});
+    resetEdit(); await loadDetail(); watchJob(r.job_id);
+  } catch (e) {
+    if (e.code === "HAS_EDITS") return startGenerate("regenerate", assumptions);
+    toast(e.message);
+  }
+}
+function watchJob(id){
+  clearInterval(S.genTimer);
+  const ms = (S.meta && S.meta.poll_ms) || 1000;
+  S.genTimer = setInterval(async () => {
+    let j;
+    try { j = await api("GET", "/api/jobs/" + id); } catch (e) { clearInterval(S.genTimer); return; }
+    if (S.detail && S.detail.internal_key === j.internal_key){
+      if (j.state === "queued" || j.state === "running"){
+        S.detail.job = j;
+        const old = $("#progress"); if (old) old.replaceWith(progressPanel(j)); else renderRight();
+        refreshListQuietly();
+        return;
+      }
+    }
+    clearInterval(S.genTimer);
+    if (j.state === "done") toast(`${j.result.case_count} test cases written.`);
+    if (S.cur && S.detail && S.detail.internal_key === j.internal_key){ resetEdit(); await loadDetail(); }
+    else refreshListQuietly();
+  }, ms);
+}
+async function cancelJob(id){
+  try { await api("POST", `/api/jobs/${id}/cancel`); toast("Cancelling at the next step…"); } catch (e) { toast(e.message); }
+}
+
+/* ------------------------------------------------------------------ cases */
+function commitLabel(c){
+  const live = S.commitJob && S.commitJob.items.find(i => i.case_id === c.id);
+  if (live){
+    if (live.state === "sending") return el("span", {class: "cs snd", text: "Sending…"});
+    if (live.state === "ok") return el("span", {class: "cs ok", text: "✓ Committed · " + (live.qmetry_key || "")});
+    if (live.state === "failed") return el("span", {class: "cs bad", text: "✕ Failed", title: live.error || ""});
+  }
+  if (S.touched.has(c.id)) return el("span", {class: "cs chg", text: "Edited (not saved)"});
+  const st = c.commit || {state: "new"};
+  if (st.state === "committed") return el("span", {class: "cs ok", text: "✓ Committed · " + (st.qmetry_key || "")});
+  if (st.state === "changed") return el("span", {class: "cs chg", text: "Changed"});
+  return el("span", {class: "cs new", text: "Not committed"});
+}
+function caseProblems(id){ return S.problems.filter(p => p.case === id); }
+
+function renderCases(p, d){
+  const busy = !!(d.job || (S.commitJob && ["queued", "running"].includes(S.commitJob.state)));
+  p.append(el("div", {class: "listhead"},
+    el("h2", {text: `Test cases (${S.draft.length})`}),
+    el("button", {class: "btn small sec", id: "addCase", disabled: busy, onclick: addCase}, "+ Add case"),
+    el("button", {class: "btn small sec", disabled: busy, onclick: () => startGenerate("regenerate")}, "Regenerate"),
+    el("a", {class: "btn small sec", href: `/api/stories/${encodeURIComponent(d.key)}/files/xlsx`, text: "Excel"}),
+    el("a", {class: "btn small sec", href: `/api/stories/${encodeURIComponent(d.key)}/files/review`, text: "Review"})));
+  if (S.problems.length) p.append(el("div", {class: "note bad", id: "problems"},
+    el("b", {text: `${S.problems.length} problem(s) to fix before saving`}),
+    el("ul", {class: "plist"}, S.problems.map(x => el("li", {text: `${x.case || ""} ${x.message}`, onclick: () => { S.open = x.case; renderRight(); }})))));
+  if (S.notes.length) p.append(el("details", {class: "box2"}, el("summary", {text: `Notes from the rule check (${S.notes.length})`}),
+    el("ul", {}, S.notes.map(n => el("li", {text: `${n.case ? n.case + ": " : ""}${n.detail}`})))));
+  const list = el("div", {class: "cases", id: "cases"});
+  for (const c of S.draft){
+    const open = S.open === c.id;
+    const err = caseProblems(c.id).length > 0;
+    const box = el("div", {class: "case" + (open ? " open" : "") + (err ? " err" : ""), dataset: {id: c.id}},
+      el("button", {class: "head", "aria-expanded": String(open), onclick: () => { S.open = open ? null : c.id; renderRight(); }},
+        el("span", {class: "chev", text: "▸"}),
+        el("span", {class: "cid", text: c.id.startsWith("new-") ? "New case" : c.id}),
+        el("span", {class: "sum", text: c.summary || "(no summary)"}),
+        el("span", {class: "prio " + c.priority, text: c.priority}),
+        commitLabel(c)));
+    if (open) box.append(editor(c, busy));
+    list.append(box);
+  }
+  p.append(list);
+  if (d.testcases.removed_committed.length) p.append(el("details", {class: "box2"},
+    el("summary", {text: `Removed here, still in QMetry (${d.testcases.removed_committed.length})`}),
+    el("ul", {}, d.testcases.removed_committed.map(r => el("li", {text: `${r.case_id} · ${r.qmetry_key || ""}`})))));
+  p.append(commitBar(d, busy));
+}
+
+function markDirty(c){
+  S.dirty = true; if (c) S.touched.add(c.id);
+  const sb = $("#saveBtn"); if (sb){ sb.disabled = false; sb.hidden = false; }
+  const pb = $("#previewBtn"); if (pb) pb.disabled = true;
+  const h = $("#commitHint"); if (h) h.textContent = "Save your changes first.";
+  renderLeft();
+}
+
+function editor(c, busy){
+  const meta = S.meta || {priorities: ["Critical", "High", "Medium", "Low"]};
+  const bad = path => caseProblems(c.id).some(x => x.path === path);
+  const head = el("div", {class: "case-head-ref"});
+  const sum = el("input", {type: "text", id: "f-sum", value: c.summary, class: bad("summary") ? "bad" : null, disabled: busy,
+    "aria-label": "Summary", oninput: e => { c.summary = e.target.value; markDirty(c);
+      const s = e.target.closest(".case").querySelector(".sum"); s.textContent = c.summary || "(no summary)"; }});
+  const prio = el("select", {id: "f-prio", disabled: busy, "aria-label": "Priority", onchange: e => { c.priority = e.target.value; markDirty(c); renderRight(); }},
+    meta.priorities.map(x => el("option", {value: x, selected: x === c.priority}, x)));
+  const steps = el("div", {});
+  c.steps.forEach((s, i) => {
+    const ta = (k, label) => el("textarea", {rows: 2, "aria-label": `Step ${i + 1} ${label}`, dataset: {step: i, k},
+      class: bad(`steps[${i}].${k}`) ? "bad" : null, disabled: busy,
+      oninput: e => { s[k] = e.target.value; markDirty(c); }}, s[k] || "");
+    steps.append(el("div", {class: "step"},
+      el("span", {class: "n", text: i + 1}),
+      ta("step_description", "action"), ta("input_data", "input data"), ta("expected_outcome", "expected result"),
+      el("span", {class: "tools"},
+        el("button", {title: "Move up", "aria-label": "Move step up", disabled: busy || i === 0, onclick: () => moveStep(c, i, -1)}, "↑"),
+        el("button", {title: "Move down", "aria-label": "Move step down", disabled: busy || i === c.steps.length - 1, onclick: () => moveStep(c, i, 1)}, "↓"),
+        el("button", {class: "x", title: "Delete step", "aria-label": "Delete step", dataset: {delstep: i}, disabled: busy || c.steps.length < 2,
+          onclick: () => { c.steps.splice(i, 1); markDirty(c); renderRight(); }}, "✕"))));
+  });
+  const acs = (S.detail.story && S.detail.story.acceptance_criteria) || Object.keys(S.detail.testcases.acceptance_criteria || {}).map(id => ({id}));
+  const chips = el("div", {class: "chips", role: "group", "aria-label": "Acceptance criteria covered"},
+    acs.map(a => el("button", {class: "chip" + ((c.covers || []).includes(a.id) ? " on" : ""), title: a.text || a.id, disabled: busy,
+      "aria-pressed": String((c.covers || []).includes(a.id)),
+      onclick: () => { c.covers = c.covers || []; const k = c.covers.indexOf(a.id); if (k >= 0) c.covers.splice(k, 1); else c.covers.push(a.id); markDirty(c); renderRight(); }}, a.id)));
+  const more = c.id.startsWith("new-") ? "Labels, module and category are filled in when you save." :
+    `Labels: ${(c.labels || []).join(", ")} · Module: ${c.module || ""} · Category: ${c.category || ""} · ${c.estimated_minutes || 0} min · ${(c.ui_test_types || []).join(", ")}`;
+  return el("div", {class: "edit"}, head,
+    el("div", {class: "frow"}, el("div", {}, el("label", {class: "f", for: "f-sum", text: "Summary"}), sum),
+      el("div", {}, el("label", {class: "f", for: "f-prio", text: "Priority"}), prio)),
+    el("div", {class: "stephead"}, el("span", {}), el("span", {text: "Action"}), el("span", {text: "Input data"}), el("span", {text: "Expected result"}), el("span", {})),
+    steps,
+    el("div", {class: "erow"}, el("button", {class: "btn small sec", id: "addStep", disabled: busy, onclick: () => {
+      c.steps.push({step_no: c.steps.length + 1, step_description: "", input_data: "", expected_outcome: ""}); markDirty(c); renderRight(); }}, "+ Add step")),
+    el("label", {class: "f", text: "Acceptance criteria covered", style: "margin-top:14px"}), chips,
+    el("div", {class: "more", text: more}),
+    el("div", {class: "erow"},
+      el("button", {class: "btn small danger", id: "delCase", disabled: busy, onclick: () => deleteCase(c)}, "Delete case"),
+      el("span", {class: "spacer"}),
+      el("button", {class: "btn small", id: "doneEdit", onclick: () => { S.open = null; renderRight(); }}, "Done")));
+}
+function moveStep(c, i, dir){ const s = c.steps.splice(i, 1)[0]; c.steps.splice(i + dir, 0, s); markDirty(c); renderRight(); }
+function addCase(){
+  const id = "new-" + (++S.newN);
+  S.draft.push({id, summary: "", priority: "Medium", covers: [], steps: [{step_no: 1, step_description: "", input_data: "", expected_outcome: ""}]});
+  S.open = id; markDirty({id}); renderRight();
+  const f = $("#f-sum"); if (f) f.focus();
+}
+function deleteCase(c){
+  const committed = c.commit && c.commit.state !== "new";
+  if (committed && !confirm(`${c.id} is in QMetry. Deleting it here does not delete it in QMetry. Delete it here?`)) return;
+  S.draft = S.draft.filter(x => x !== c);
+  if (!c.id.startsWith("new-")) S.deleted.push(c.id);
+  S.open = null; markDirty(null); renderRight();
+}
+
+/* ------------------------------------------------------------------ save */
+async function save(){
+  const d = S.detail;
+  try {
+    const r = await api("PUT", `/api/stories/${encodeURIComponent(d.key)}/cases`,
+      {base_version: d.testcases.version, test_cases: S.draft, deleted: S.deleted});
+    const notes = r.notes || [];
+    resetEdit(); S.notes = notes; await loadDetail(); toast("Saved.");
+  } catch (e) {
+    if (e.code === "INVALID_CASES"){ S.problems = e.fields || []; S.open = (S.problems[0] || {}).case || S.open; renderRight(); toast(e.message); }
+    else if (e.code === "VERSION_CONFLICT") toast(e.message);
+    else toast(e.message);
+  }
+}
+
+/* ------------------------------------------------------------------ commit */
+function pending(){ return S.draft.filter(c => !c.commit || c.commit.state !== "committed").length; }
+function commitBar(d, busy){
+  const n = pending();
+  let reason = "";
+  if (busy) reason = "Wait for the running job to finish.";
+  else if (S.dirty) reason = "Save your changes first.";
+  else if (!n) reason = "Nothing to commit.";
+  const pushOff = S.meta && !S.meta.push_enabled;
+  return el("div", {class: "commitbar"},
+    el("button", {class: "btn sec", id: "saveBtn", hidden: !S.dirty, disabled: !S.dirty || busy, onclick: save}, "Save"),
+    el("button", {class: "btn", id: "previewBtn", disabled: !!reason, onclick: openPreview}, `Preview commit (${n})`),
+    el("span", {class: "hint", id: "commitHint", text: reason || (pushOff ? "QMetry push is off: approving does a dry run." : "You will see exactly what is sent before you approve.")}));
+}
+async function openPreview(){
+  const d = S.detail;
+  const box = $("#mBox");
+  fill(box, el("h3", {id: "mTitle", text: "Preparing the preview…"}), el("p", {text: "Reading QMetry (read-only)."}));
+  showModal(true);
+  let pv;
+  try { pv = await api("POST", `/api/stories/${encodeURIComponent(d.key)}/commit/preview`, {version: d.testcases.version}); }
+  catch (e) { fill(box, el("h3", {id: "mTitle", text: "Could not prepare the preview"}), el("p", {text: e.message}),
+    el("div", {class: "row"}, el("button", {class: "btn small sec", onclick: () => showModal(false)}, "Close"))); return; }
+  const c = pv.counts;
+  const rows = pv.items.map(i => {
+    const tr = el("tr", {}, el("td", {}, el("span", {class: "act " + i.action, text: {create: "Create", update: "Update", skip: "Unchanged"}[i.action]})),
+      el("td", {text: i.case_id}), el("td", {text: i.fields.summary}), el("td", {text: i.fields.priority}),
+      el("td", {text: String(i.fields.steps.length)}), el("td", {text: i.qmetry_key || ""}));
+    tr.style.cursor = "pointer";
+    const det = el("tr", {hidden: true}, el("td", {colspan: 6}, el("ol", {}, i.fields.steps.map(s =>
+      el("li", {text: `${s.stepDetails}${s.testData ? " [" + s.testData + "]" : ""} → ${s.expectedResult}`})))));
+    tr.onclick = () => { det.hidden = !det.hidden; };
+    return [tr, det];
+  });
+  fill(box, 
+    el("h3", {id: "mTitle", text: `Commit ${d.key} to QMetry?`}),
+    el("p", {text: `Project ${pv.project_key}. Each case is linked to ${d.key}. Click a row to see its steps.`}),
+    pv.push_enabled ? null : el("div", {class: "note", id: "pushOffBanner"}, el("b", {text: "QMetry push is off (dry run)."}), "Approving records the approval only. Nothing is sent."),
+    el("div", {class: "counts", id: "pvCounts", text: `${c.create} new, ${c.update} update, ${c.skip} unchanged (not sent)`}),
+    el("table", {class: "pv"}, el("thead", {}, el("tr", {}, ["Action", "Case", "Summary", "Priority", "Steps", "QMetry key"].map(h => el("th", {text: h})))),
+      el("tbody", {}, rows)),
+    pv.folders_to_create.length ? el("p", {text: "Folders that will be created: " + pv.folders_to_create.join(", ")}) : null,
+    pv.labels_to_create.length ? el("p", {text: "Labels that will be created: " + pv.labels_to_create.join(", ")}) : null,
+    pv.notes.length ? el("ul", {class: "plist hint"}, pv.notes.map(n => el("li", {text: n}))) : null,
+    pv.problems.length ? el("div", {class: "note bad", id: "pvProblems"}, el("b", {text: "Fix these first. Nothing can be sent while they remain."}),
+      el("ul", {class: "plist"}, pv.problems.map(x => el("li", {text: `${x.kind}: ${x.detail}. Fix: ${x.fix}`})))) : null,
+    el("div", {class: "row"},
+      el("button", {class: "btn small sec", id: "mNo", onclick: () => showModal(false)}, "Cancel"),
+      pv.blocking || (c.create + c.update === 0 && pv.push_enabled) ? null :
+        el("button", {class: "btn small", id: "approveBtn", onclick: () => approve(pv)}, pv.push_enabled ? "Approve and commit" : "Approve (dry run)")));
+  const a = $("#approveBtn"); if (a) a.focus();
+}
+async function approve(pv){
+  const d = S.detail;
+  const a = $("#approveBtn"); if (a) a.disabled = true;
+  try {
+    const r = await api("POST", `/api/stories/${encodeURIComponent(d.key)}/commit`, {code: pv.code, approve: true});
+    showModal(false);
+    if (r.dry_run){ toast(r.message || "QMetry push is off. Nothing was sent."); return; }
+    watchCommit(r.commit_id);
+  } catch (e) {
+    showModal(false);
+    toast(e.code === "PREVIEW_INVALID" ? "QMetry or the cases changed after the preview. Preview again." : e.message);
+  }
+}
+function watchCommit(id){
+  clearInterval(S.commitTimer);
+  const tick = async () => {
+    let j; try { j = await api("GET", "/api/commits/" + id); } catch (e) { clearInterval(S.commitTimer); return; }
+    S.commitJob = j; renderRight(); refreshListQuietly();
+    if (!["queued", "running"].includes(j.state)){
+      clearInterval(S.commitTimer);
+      toast(j.state === "done" ? "Committed to QMetry." : "Commit stopped: " + ((j.error && j.error.message) || j.state));
+      await loadDetail();
+      if (j.state === "done") S.commitJob = null;
+      renderRight();
+    }
+  };
+  S.commitTimer = setInterval(tick, (S.meta && S.meta.poll_ms) || 1000); tick();
+}
+
+/* ------------------------------------------------------------------ modal */
+function showModal(on){ $("#modal").classList.toggle("show", on); if (!on) { const b = $("#previewBtn"); if (b) b.focus(); } }
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") showModal(false); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("#modal").classList.contains("show")) showModal(false);
+  if (e.key === "Tab" && $("#modal").classList.contains("show")){
+    const f = [...$("#mBox").querySelectorAll("button,a,[tabindex]")].filter(x => !x.disabled);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus(); }
+  }
+});
+window.addEventListener("beforeunload", e => { if (S.dirty){ e.preventDefault(); e.returnValue = ""; } });
+
+/* ------------------------------------------------------------------ start */
+(async function init(){
+  renderLeft(); renderRight();
+  try {
+    S.meta = await api("GET", "/api/meta");
+    const h = await api("GET", "/api/health");
+    $("#envPill").textContent = `Jira: ${S.meta.jira_project || "?"} · QMetry: ${S.meta.qmetry_project || "?"}`;
+    const pp = $("#pushPill");
+    pp.textContent = S.meta.push_enabled ? "QMetry push: on" : "QMetry push: off";
+    pp.classList.toggle("off", !S.meta.push_enabled);
+    if (!h.jira_configured) toast("Jira is not configured in .env.");
+  } catch (e) { toast(e.message); }
+  await loadList(false);
+})();
+</script>
+</body>
+</html>
