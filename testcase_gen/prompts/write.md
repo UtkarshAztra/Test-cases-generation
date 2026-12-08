@@ -9,7 +9,7 @@ PRIORITY RULES (playbook 4.5):
 {{shared_steps}}
 
 Case rules:
-- One case per outline item, in the same order. Copy the item's `key` into `outline_key`, and use its `ui_types` (as `ui_test_types`), `covers`, `priority` and `labels` unless a rule below forces a change.
+- One case per outline item, in the same order. Copy the item's `key` into `outline_key`, and use its `ui_types` (as `ui_test_types`), `covers`, `priority` and `labels` unless a rule below forces a change. When the item has `checks`, the case must set up and prove each of them: the steps create that condition on the page and the expected outcomes show its result.
 - `description_parts`: `goal` (one sentence: what the case proves), `preconditions` (state, account, data; use the shared preconditions), `assumptions` (list of strings, each starting with the assumption ID it relies on, e.g. "SP A4: no maximum for Override"; empty list if none), `notes` (string or null).
 - Status/run labels and the exact note text the description must contain (put the note text in `notes` or `preconditions`):
 {{run_labels}}
