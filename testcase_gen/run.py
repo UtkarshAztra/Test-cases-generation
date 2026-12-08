@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-SUBCOMMANDS = ("generate", "check", "test", "all", "questions", "decide", "compare")
+SUBCOMMANDS = ("generate", "check", "test", "all", "questions", "decide", "compare", "qmetry")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -53,6 +53,12 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--repeats", type=int, default=3)
     cp.add_argument("--step", choices=["page_model", "plan"], default=None)
     cp.add_argument("--rescore", default=None, help="score an existing run dir without regenerating")
+
+    qm = sub.add_parser("qmetry", help="QMetry output: preview (read-only), push after approval, run results")
+    qm.add_argument("action", choices=["preview", "push", "results"])
+    qm.add_argument("--story", action="append", default=None, help="story key (repeatable); default: all in --out")
+    qm.add_argument("--approve", default=None, help="approval code shown by the preview")
+    qm.add_argument("--run-dir", default=None, help="results: run folder with results.json (out/runs/<time>)")
     return ap
 
 

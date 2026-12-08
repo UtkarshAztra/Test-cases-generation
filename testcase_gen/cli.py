@@ -49,6 +49,7 @@ def _generate_keys(keys: list[str], args, cfg, *, client=None) -> tuple[int, lis
         for p in paths:
             _p(f"  wrote {p}")
         _after_generate(results, cfg)
+        _qmetry_after_generate(results, cfg)
         from testcase_gen.agent import tracking
         if tracking.enabled(cfg):
             for r in results:
@@ -67,6 +68,72 @@ def _after_generate(results, cfg) -> None:
         return
     qs = collect_questions(results, path=cfg.knowledge_dir / "decisions" / "questions.json")
     _p(f"  open questions: {sum(1 for q in qs if q['status'] == 'open')}")
+
+
+def _qmetry_after_generate(results, cfg) -> None:
+    """output.target: qmetry -> show the push preview (read-only). Never pushes."""
+    from testcase_gen.agent import qmetry
+    if qmetry.target(cfg) != "qmetry":
+        return
+    keys = [r.key for r in results]
+    try:
+        plan = qmetry.preview(cfg, stories=keys)
+    except qmetry.QMetryError as e:
+        _p(f"  QMetry preview not available: {e}")
+        return
+    _p(plan.render())
+    _p(f"  To push: testcase-gen qmetry push {' '.join('--story ' + k for k in keys)} --approve {plan.code}")
+
+
+def cmd_qmetry(args, cfg) -> int:
+    from testcase_gen.agent import qmetry
+    try:
+        if args.action == "results":
+            return _qmetry_results(args, cfg)
+        plan = qmetry.preview(cfg, stories=args.story)
+        _p(plan.render())
+        if args.action == "preview" or not args.approve:
+            if args.action == "push":
+                _p("Nothing pushed: re-run with --approve <code> after checking the preview.")
+            elif qmetry.target(cfg) != "qmetry":
+                _p("output.target is disk: set output.target: qmetry in agent.yaml before pushing.")
+            return 1 if plan.problems else 0
+        done = qmetry.push(cfg, approve=args.approve, stories=args.story, log=_p)
+    except qmetry.NotApproved as e:
+        _p(f"NOT PUSHED: {e}")
+        return 2
+    except qmetry.QMetryError as e:
+        _p(f"STOPPED: {e}")
+        return 2
+    _p(f"Pushed: {done['created']} created, {done['updated']} updated, {done['skipped']} unchanged. "
+       f"Mapping: {done['map_file']}")
+    return 0
+
+
+def _qmetry_results(args, cfg) -> int:
+    from testcase_gen.agent import qmetry
+    if not args.run_dir:
+        _p("results needs --run-dir out/runs/<time>")
+        return 2
+    rows = json.loads((Path(args.run_dir) / "results.json").read_text(encoding="utf-8"))
+    rq = cfg.qmetry.get("results")
+    summary = (rq.get("cycle_summary") if rq else None) or "UI test run {run}"
+    summary = summary.format(product="Aurora", run=Path(args.run_dir).name)
+    rp = qmetry.plan_results(cfg, rows, qmetry.client_from_config(cfg))
+    counts: dict[str, int] = {}
+    for i in rp["items"]:
+        counts[i["result"]] = counts.get(i["result"], 0) + 1
+    _p(f"QMetry results preview: new Test Cycle '{summary}', {len(rp['items'])} case(s): "
+       + (", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "-"))
+    for p in rp["problems"]:
+        _p(f"  - {p['kind']}: {p['detail']} ({', '.join(p['cases'][:4])}) - fix: {p['fix']}")
+    _p(f"  Approval code: {rp['code']}")
+    if not (rq and rq.get("enabled", False)):
+        _p("Pushing results is off (qmetry.results.enabled: false).")
+    if not args.approve:
+        return 1 if rp["problems"] else 0
+    qmetry.push_results(cfg, rows, approve=args.approve, summary=summary, log=_p)
+    return 0
 
 
 def cmd_generate(args, cfg) -> int:

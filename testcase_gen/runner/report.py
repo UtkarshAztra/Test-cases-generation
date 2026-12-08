@@ -4,6 +4,7 @@ Every text cell goes through `redact`.
 """
 from __future__ import annotations
 
+import json
 from datetime import date
 from pathlib import Path
 
@@ -196,4 +197,6 @@ def write_results(results: list[dict], skip: list[dict], guard_log: list[dict] |
     _write_xlsx(rows, summary, xlsx, run_date)
     md = out_dir / "results-summary.md"
     md.write_text(_md(rows, summary, guard_log or [], data_diffs or [], run_date, meta), encoding="utf-8")
+    # machine-readable rows (run_result schema), read by `testcase-gen qmetry results`
+    (out_dir / "results.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     return xlsx, md
