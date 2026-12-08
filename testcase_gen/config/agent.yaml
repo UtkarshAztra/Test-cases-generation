@@ -5,6 +5,18 @@ paths:
   knowledge: testcase_gen/knowledge
   out: out
 
+input:
+  source: file                    # file = paths.stories JSON | jira = live Jira (settings below)
+
+jira:                             # used when input.source = jira (or `generate --source jira`)
+  project_key: KAN                # default query when jql is empty: project = <key> ORDER BY key
+  jql: project = KAN AND labels = aurora ORDER BY key
+  product: Aurora                 # product name for the cases; null = the Jira project's name
+  drop_labels: [aurora]           # labels that are not page labels (first remaining label = page)
+  extra_fields: []                # extra Jira field ids to fetch, e.g. [customfield_10100]
+  max_results: 50                 # page size for JQL searches
+  timeout_s: 30
+
 llm:
   provider: databricks            # adapters: databricks | fake   (D1, provisional)
   model: databricks-claude-sonnet-5-5
@@ -57,3 +69,6 @@ secrets:
   TEST_PASSWORD: AURORA_PASSWORD
   AURORA_URL: AURORA_URL
   LLM_API_KEY: LLM_API_KEY
+  JIRA_URL: JIRA_URL
+  JIRA_USER: JIRA_ID              # Atlassian login email
+  JIRA_API_TOKEN: JIRA_API_TOKEN
