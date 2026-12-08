@@ -35,16 +35,7 @@ def small_plan(acs: list[str]) -> dict:
         {"key": "boundary", "title": "boundary", "ui_types": ["Boundary value"], "covers": [], "priority": "Medium",
          "labels": ["supply-protection", "boundary"]},
     ]
-    return with_conditions({"ui_types": ui, "usability_checklist": [], "outline": outline}, acs)
-
-
-def with_conditions(plan: dict, acs) -> dict:
-    """Add a minimal per-AC condition checklist (one condition per AC, checked by the items covering it)."""
-    ac_ids = list(acs)  # AC ids (a list of ids, or a dict keyed by id)
-    plan["ac_conditions"] = [{"ac": a, "conditions": [{"id": f"{a}.1", "text": f"behaviour of {a}"}]} for a in ac_ids]
-    for o in plan["outline"]:
-        o["conditions"] = [f"{a}.1" for a in o.get("covers", []) if a in ac_ids]
-    return plan
+    return {"ui_types": ui, "usability_checklist": [], "outline": outline}
 
 
 def writer_output_for(plan: dict) -> dict:
