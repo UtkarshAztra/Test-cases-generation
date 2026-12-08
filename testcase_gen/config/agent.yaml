@@ -27,15 +27,15 @@ jira:                             # used when input.source = jira (or `generate 
 
 llm:
   provider: databricks            # adapters: databricks | fake   (D1, provisional)
-  model: databricks-claude-sonnet-5-5
-  temperature: 0
-  max_output_tokens: 32000
+  model: databricks-qwen35-122b-a10b
+  temperature: 0.6
+  max_output_tokens: 12000
   schema_retries: 2
   max_calls_per_story: 100
   timeout_s: 300
   databricks_profile: DEFAULT    # Databricks CLI profile; env DATABRICKS_CONFIG_PROFILE overrides
   steps:                          # per-step model override (null = llm.model)
-    reviewer: {model: databricks-claude-opus-5-5}
+    reviewer: {model: databricks-qwen35-122b-a10b}
     judge: {model: databricks-claude-opus-5-5}
     translate: {model: null}
 
@@ -44,7 +44,7 @@ review:
 
 generation:
   examples_per_case: 3
-  writer_batch_size: 10
+  writer_batch_size: 4
   missing_page_doc: stop          # stop | assumptions_only   (D4)
   vision: false                   # D3
 

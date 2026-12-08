@@ -59,21 +59,29 @@ def findings_for_fix(rule_issues: list, rev: dict, case_ids: set[str]) -> list[d
     return fs
 
 
-def review_loop(cases: list[dict], ctx: StoryCtx, client, max_rounds: int = 2, *, log=None):
-    """Returns (cases, final_review, rounds, final_rule_issues, open_flags)."""
+def review_loop(cases: list[dict], ctx: StoryCtx, client, max_rounds: int = 2, *, log=None, save=None):
+    """Returns (cases, final_review, rounds, final_rule_issues, open_flags).
+
+    save(name, obj), when given, is called with each round's result and the fixed cases as soon as
+    they exist, so they are on disk even if the run stops.
+    """
+    save = save or (lambda *a: None)
     rounds = []
     rnd = 1
     issues = check(cases, ctx.acs, ctx.plan, ctx.settings, ui_map=ctx.ui_map)
     rev = review(cases, ctx.acs, ctx.plan, issues, client, ctx.key, ctx.kn, round_no=rnd, log=log)
     rounds.append({"round": rnd, "rule_issues": [_issue_dict(i) for i in issues], "flags": rev["flags"],
                    "quality_issues": rev["quality_issues"]})
+    save(f"review-round-{rnd}", rounds[-1])
     while (issues or rev["flags"] or rev["quality_issues"]) and rnd < max_rounds:
         cases = fix(cases, findings_for_fix(issues, rev, {c["id"] for c in cases}), ctx, client)
         rnd += 1
+        save(f"cases-fixed-round-{rnd}", cases)
         issues = check(cases, ctx.acs, ctx.plan, ctx.settings, ui_map=ctx.ui_map)
         rev = review(cases, ctx.acs, ctx.plan, issues, client, ctx.key, ctx.kn, round_no=rnd, log=log)
         rounds.append({"round": rnd, "rule_issues": [_issue_dict(i) for i in issues], "flags": rev["flags"],
                        "quality_issues": rev["quality_issues"]})
+        save(f"review-round-{rnd}", rounds[-1])
     open_flags = []
     for i in issues:
         d = _issue_dict(i)

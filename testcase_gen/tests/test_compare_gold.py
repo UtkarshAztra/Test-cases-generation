@@ -51,6 +51,33 @@ def test_leakage_detected(tmp_path, gold_dir):
     assert leakage(tmp_path, gold) == []
 
 
+def test_leakage_ignores_agent_echo_but_not_earlier_leak(tmp_path, gold_dir):
+    gold = load_gold(gold_dir)
+    s = gold["AUR-204"][4]["summary"]
+    tr = tmp_path / "AUR-204" / "trace"
+    tr.mkdir(parents=True)
+    recs = [{"step": "write", "messages": [{"role": "user", "content": "write cases"}], "response": f'{{"summary": "{s}"}}'},
+            {"step": "reviewer", "messages": [{"role": "user", "content": f"review: {s}"}], "response": "{}"}]
+    (tr / "t.jsonl").write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    assert leakage(tmp_path, gold) == []  # the agent wrote it first; the reviewer prompt only echoes it
+    recs.reverse()  # gold text in a prompt before the agent ever produced it -> still leakage
+    (tr / "t.jsonl").write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    assert leakage(tmp_path, gold) == [gold["AUR-204"][4]["id"]]
+
+
+def test_leakage_ignores_knowledge_text(tmp_path, gold_dir):
+    gold = load_gold(gold_dir)
+    s = gold["AUR-204"][4]["summary"]
+    run = tmp_path / "run-1"
+    tr = run / "AUR-204" / "trace"
+    tr.mkdir(parents=True)
+    (tr / "t.jsonl").write_text(json.dumps({"step": "map_ui", "messages": [{"role": "user", "content": f"x {s} y"}]}) + "\n")
+    assert leakage(run, gold) == [gold["AUR-204"][4]["id"]]
+    (tmp_path / "run-1-knowledge").mkdir()
+    (tmp_path / "run-1-knowledge" / "req.md").write_text(f"Requirement: {s}.", encoding="utf-8")
+    assert leakage(run, gold) == []
+
+
 def test_spot_check(tmp_path):
     p = tmp_path / "s.csv"
     p.write_text("run,gold_id,candidate_id,judge_match,judge_reason,person_agrees\nr,g,a,True,x,yes\nr,g2,a2,True,x,no\n")

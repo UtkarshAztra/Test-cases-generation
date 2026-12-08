@@ -145,20 +145,51 @@ def score(gold: dict, agent: dict, verdicts: dict[str, list[dict]]) -> dict:
             "status_label_agreement": label_agree / pairs if pairs else None}
 
 
-def leakage(run_dir: Path, gold: dict) -> list[str]:
-    """Gold summaries (>= 30 chars) found in any prompt sent to the LLM in this run's traces."""
-    sums = {_norm(c["summary"]): c["id"] for cs in gold.values() for c in cs if len(c["summary"]) >= 30}
+KNOWLEDGE_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".txt", ".csv"}
+
+
+def _knowledge_text(knowledge_dir: Path | None) -> str:
+    if not knowledge_dir or not Path(knowledge_dir).is_dir():
+        return ""
+    return " ".join(_norm(p.read_text(encoding="utf-8", errors="ignore"))
+                    for p in sorted(Path(knowledge_dir).rglob("*")) if p.is_file() and p.suffix in KNOWLEDGE_SUFFIXES)
+
+
+def leakage(run_dir: Path, gold: dict, knowledge_dir: Path | None = None) -> list[str]:
+    """Gold summaries (>= 30 chars) found in any prompt sent to the LLM in this run's traces.
+
+    Not counted as leakage:
+    - a summary that is also text in the knowledge pack the run used (a legitimate input, e.g. a
+      requirement sentence). Defaults to the run's own knowledge copy, `<run>-knowledge/`;
+    - a summary the agent itself wrote earlier in the same trace (an LLM response), which later
+      prompts (reviewer, fix) echo back. Gold text in a prompt *before* the agent produced it is
+      still leakage.
+    """
+    run_dir = Path(run_dir)
+    if knowledge_dir is None:
+        knowledge_dir = run_dir.parent / f"{run_dir.name}-knowledge"
+    ktext = _knowledge_text(knowledge_dir)
+    sums = {s: gid for s, gid in ((_norm(c["summary"]), c["id"]) for cs in gold.values() for c in cs
+                                  if len(c["summary"]) >= 30) if s not in ktext}
     hits = set()
-    for tf in Path(run_dir).glob("*/trace/*.jsonl"):
-        for line in tf.read_text(encoding="utf-8").splitlines():
-            rec = json.loads(line)
-            if rec.get("step") == "judge":
-                continue
-            prompt = _norm(" ".join(m.get("content", "") for m in rec.get("messages") or []
-                                    if m.get("role") in ("system", "user")))
-            for s, gid in sums.items():
-                if s in prompt:
-                    hits.add(gid)
+    for tf in run_dir.glob("*/trace/*.jsonl"):
+        agent_said = ""  # normalised LLM responses seen so far in this trace (chronological file order)
+        with open(tf, encoding="utf-8") as fh:  # one line at a time: traces can be large
+            for line in fh:
+                if not line.strip():
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:  # last line of a run that was stopped mid-write
+                    continue
+                if rec.get("step") == "judge":
+                    continue
+                prompt = _norm(" ".join(m.get("content", "") for m in rec.get("messages") or []
+                                        if m.get("role") in ("system", "user")))
+                for s, gid in sums.items():
+                    if s in prompt and s not in agent_said:
+                        hits.add(gid)
+                agent_said += " " + _norm(rec.get("response") or "")
     return sorted(hits)
 
 

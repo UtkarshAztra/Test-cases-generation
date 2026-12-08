@@ -180,12 +180,30 @@ class LLMClient:
         self.tokens_out = 0
         self.story: str | None = None
         self.prompt_hashes: dict[str, str] = {}
+        self.replay = None  # resume.ReplayIndex: answer repeated calls from the trace on disk
+        self.replayed = 0
 
-    def start_story(self, story: str, trace=None) -> None:
+    def start_story(self, story: str, trace=None, replay=None) -> None:
         self.story = story
         self.calls = 0
+        self.replay = replay
+        self.replayed = 0
         if trace is not None:
             self.trace = trace
+
+    def _chat(self, step: str, model: str, msgs: list[dict]) -> tuple[LLMReply, dict]:
+        """One model call, or its saved answer when resuming. Returns the reply and trace extras."""
+        saved = self.replay.take(step, model, msgs) if self.replay is not None else None
+        if saved is not None:
+            self.replayed += 1
+            return (LLMReply(text=saved.get("response") or "", input_tokens=int(saved.get("input_tokens") or 0),
+                             output_tokens=int(saved.get("output_tokens") or 0),
+                             finish_reason=saved.get("finish_reason")),
+                    {"replayed": True, "latency_s": saved.get("latency_s")})
+        t0 = time.time()
+        reply = self.adapter.chat(msgs, model=model, temperature=float(self.cfg.llm.temperature),
+                                  max_tokens=int(self.cfg.llm.max_output_tokens), step=step)
+        return reply, {"latency_s": round(time.time() - t0, 2)}
 
     def complete_json(self, step: str, messages: list[dict], schema: dict | str, *,
                       model: str | None = None, extra_check=None) -> dict:
@@ -203,9 +221,7 @@ class LLMClient:
             if self.calls >= int(self.cfg.llm.max_calls_per_story):
                 raise BudgetExceeded(f"more than {self.cfg.llm.max_calls_per_story} LLM calls for {self.story}")
             self.calls += 1
-            t0 = time.time()
-            reply = self.adapter.chat(msgs, model=model, temperature=float(self.cfg.llm.temperature),
-                                      max_tokens=int(self.cfg.llm.max_output_tokens), step=step)
+            reply, extra = self._chat(step, model, msgs)
             self.tokens_in += reply.input_tokens
             self.tokens_out += reply.output_tokens
             obj, errors = None, []
@@ -223,8 +239,7 @@ class LLMClient:
                 "story": self.story, "step": step, "attempt": attempt + 1, "model": model,
                 "prompt_hash": self.prompt_hashes[step], "messages": msgs, "response": reply.text,
                 "ok": not errors, "errors": errors, "input_tokens": reply.input_tokens,
-                "output_tokens": reply.output_tokens, "finish_reason": reply.finish_reason,
-                "latency_s": round(time.time() - t0, 2)})
+                "output_tokens": reply.output_tokens, "finish_reason": reply.finish_reason, **extra})
             if not errors:
                 return obj
             last_err = "; ".join(errors)
