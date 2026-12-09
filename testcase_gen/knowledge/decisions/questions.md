@@ -2,7 +2,7 @@
 
 Answer a question by writing an answer file and running `testcase-gen decide --id <Qn> --file <answer.md>`.
 
-## Open (22)
+## Open (40)
 
 - **Q1** [AUR-205] (story_oq: AUR-205 OQ1 / SP A13) Which test accounts can approve in the test environment, and which role does the approval step need? The test-data page names role accounts but says they are not provided yet.
   - Cases: AUR-205-TC11, AUR-205-TC12, AUR-205-TC13, AUR-205-TC14, AUR-205-TC15, AUR-205-TC16, AUR-205-TC18, AUR-205-TC20, AUR-205-TC22, AUR-205-TC23, AUR-205-TC24, AUR-205-TC25, AUR-205-TC28; meanwhile: blocked
@@ -27,17 +27,17 @@ Answer a question by writing an answer file and running `testcase-gen decide --i
 - **Q12** [AUR-201] (story_oq: AUR-201 OQ4) Older docs say the user lands on Planner Home after sign-in. The built page opens Home. Please confirm Home is the intended landing page (AC3).
   - Cases: AUR-201-TC32, AUR-201-TC46; meanwhile: needs-confirmation
 - **Q13** [AUR-201] (reviewer: Rule issue: needs-confirmation) Rule issue: needs-confirmation: AUR-201-TC47: missing note
-  - Cases: AUR-201-TC47; meanwhile: open-flag
+  - Cases: AUR-201-TC02, AUR-201-TC47; meanwhile: open-flag
 - **Q14** [AUR-201] (reviewer: Rule issue: known-defect) Rule issue: known-defect: AUR-201-TC55: label and note do not match
-  - Cases: AUR-201-TC55; meanwhile: open-flag
+  - Cases: AUR-201-TC02, AUR-201-TC13, AUR-201-TC55; meanwhile: open-flag
 - **Q15** [AUR-201] (reviewer: Rule issue: blocked) Rule issue: blocked: AUR-201-TC55: missing 'can run only when' precondition
   - Cases: AUR-201-TC55; meanwhile: open-flag
 - **Q16** [AUR-201] (reviewer: Quality: Use only the sources given in this conversation. Do not invent fields, buttons, messages or behaviour.) Quality: Use only the sources given in this conversation. Do not invent fields, buttons, messages or behaviour.: AUR-201-TC31: Step 3: Verify the sub-text reads "Enter your email and password to continue.". Step 7: Verify the footer note reads "Access is provisioned by your workspace admin."
-  - Cases: AUR-201-TC31, AUR-201-TC51, AUR-201-TC52, AUR-201-TC54; meanwhile: open-flag
+  - Cases: AUR-201-TC26, AUR-201-TC31, AUR-201-TC51, AUR-201-TC52, AUR-201-TC54; meanwhile: open-flag
 - **Q17** [AUR-202] (story_oq: AUR-202 OQ2) The chosen window is not remembered; a browser refresh always goes back to Plan window. Is that intended?
-  - Cases: AUR-202-TC49; meanwhile: needs-confirmation
+  - Cases: AUR-202-TC11, AUR-202-TC49; meanwhile: needs-confirmation
 - **Q18** [AUR-202] (story_oq: AUR-202 OQ3) The "DC: All DCs" button looks like a drop-down but does nothing when clicked. Should test cases check that it does nothing (DC filter not built yet), or leave it out?
-  - Cases: AUR-202-TC50; meanwhile: needs-confirmation
+  - Cases: AUR-202-TC12, AUR-202-TC50; meanwhile: needs-confirmation
 - **Q19** [AUR-202] (reviewer: Rule issue: needs-confirmation) Rule issue: needs-confirmation: AUR-202-TC49: missing note
   - Cases: AUR-202-TC49; meanwhile: open-flag
 - **Q20** [AUR-202] (reviewer: Quality: One goal per test case) Quality: One goal per test case: AUR-202-TC38: Step 3 checks Window switch default (AC3), Step 4 checks table state (AC4) - multiple goals mixed with AC1
@@ -46,3 +46,38 @@ Answer a question by writing an answer file and running `testcase-gen decide --i
   - Cases: AUR-202-TC47; meanwhile: open-flag
 - **Q22** [AUR-202] (reviewer: Quality: Every case lists the acceptance criteria it covers) Quality: Every case lists the acceptance criteria it covers: AUR-202-TC50: covers: [] but has no AC coverage despite testing UI behaviour
   - Cases: AUR-202-TC50; meanwhile: open-flag
+- **Q23** [AUR-201] (story_oq: OQ3) How can a tester force a session end in the test environment to verify AC2 (session renewal failure)?
+  - Cases: AUR-201-TC23; meanwhile: blocked
+- **Q24** [AUR-201] (story_oq: OQ4) Is 'Home' or 'Planner Home' the intended landing page after sign-in (AC3)?
+  - Cases: AUR-201-TC02, AUR-201-TC22; meanwhile: needs-confirmation
+- **Q25** [AUR-201] (reviewer: Rule issue: credentials) Rule issue: credentials: AUR-201-TC07: possible real credential
+  - Cases: AUR-201-TC07; meanwhile: open-flag
+- **Q26** [AUR-201] (reviewer: Missing Visual / layout) Missing Visual / layout: Plan marks type as applies=false, but AUR-201-TC26 uses it.
+  - Cases: AUR-201-TC26; meanwhile: open-flag
+- **Q27** [AUR-201] (reviewer: Missing Functional (UI behaviour)) Missing Functional (UI behaviour): AC1 requires returning to the original page after sign-in. AUR-201-TC22 outcome is Home page opens instead of verifying return to Supply Protection page.
+  - Cases: AUR-201-TC22; meanwhile: open-flag
+- **Q28** [AUR-201] (reviewer: Quality: Every expected outcome is clearly pass or fail and names the exact message or state.) Quality: Every expected outcome is clearly pass or fail and names the exact message or state.: AUR-201-TC07: Step 5 Outcome Email and password are required contradicts Goal field containing only spaces is treated as filled. If treated as filled, required message should not appear.
+  - Cases: AUR-201-TC07; meanwhile: open-flag
+- **Q29** [AUR-201] (reviewer: Quality: Use only the sources given in this conversation. Do not invent fields.) Quality: Use only the sources given in this conversation. Do not invent fields.: AUR-201-TC20: Steps 3 and 4 assume eye icon or toggle button exists, which is not in AC/Story sources.
+  - Cases: AUR-201-TC20; meanwhile: open-flag
+- **Q30** [AUR-201] (reviewer: Quality: Cases are independent and repeatable.) Quality: Cases are independent and repeatable.: AUR-201-TC23: Step 2 Wait for the session to expire (method to be confirmed by team) makes test non-repeatable.
+  - Cases: AUR-201-TC10, AUR-201-TC23; meanwhile: open-flag
+- **Q31** [AUR-201] (reviewer: Quality: Steps are numbered, short and say exactly where to click or type, using the on-screen names.) Quality: Steps are numbered, short and say exactly where to click or type, using the on-screen names.: AUR-201-TC01: Steps 2-7 use Look at instead of specific UI action or verification instruction.
+  - Cases: AUR-201-TC01, AUR-201-TC26; meanwhile: open-flag
+- **Q32** [AUR-202] (story_oq: AUR-202 OQ4) Which data does the test environment have for each window? An empty page (cards 0, "No open alerts.", "No recommendations for this window.") can also mean the data failed to load on the server, with no error shown. Testers need to know what to expect.
+- **Q33** [AUR-202] (reviewer: Rule issue: known-defect) Rule issue: known-defect: AUR-202-TC11: label and note do not match
+  - Cases: AUR-202-TC11, AUR-202-TC12; meanwhile: open-flag
+- **Q34** [AUR-202] (reviewer: Quality: Every expected outcome is clearly pass or fail and names the exact message or state) Quality: Every expected outcome is clearly pass or fail and names the exact message or state: AUR-202-TC01: Step 8: "The Distribution panel is visible." - Does not specify what to verify or what pass/fail state means
+  - Cases: AUR-202-TC01, AUR-202-TC06, AUR-202-TC13; meanwhile: open-flag
+- **Q35** [AUR-202] (reviewer: Quality: Every case lists the acceptance criteria it covers (in the Description)) Quality: Every case lists the acceptance criteria it covers (in the Description): AUR-202-TC12: covers: [] - No acceptance criteria covered
+  - Cases: AUR-202-TC12; meanwhile: open-flag
+- **Q36** [AUR-203] (story_oq: AUR-203 OQ1) In Plan window, rows with unknown days of cover are left out of the distribution panel and no count of them is shown anywhere. Is that intended?
+  - Cases: AUR-203-TC15; meanwhile: needs-confirmation
+- **Q37** [AUR-203] (story_oq: AUR-203 OQ2) The table shows at most 200 rows and gives no message when more exist. Is that intended?
+  - Cases: AUR-203-TC16; meanwhile: needs-confirmation
+- **Q38** [AUR-203] (reviewer: Rule issue: needs-confirmation) Rule issue: needs-confirmation: AUR-203-TC13: missing note
+  - Cases: AUR-203-TC13, AUR-203-TC15, AUR-203-TC21, AUR-203-TC23; meanwhile: open-flag
+- **Q39** [AUR-203] (reviewer: Quality: Steps are numbered, short and say exactly where to click or type, using the on-screen names.) Quality: Steps are numbered, short and say exactly where to click or type, using the on-screen names.: AUR-203-TC08: Summary states 'shows all 14 columns', but Step 2 expected outcome lists only 12 column names (SKU, VENDOR, DC, ZONE, DAYS COVER, SS (Z*), ON HAND, ON ORDER, REC QTY, OVERRIDE, REV AT RISK, IGNORE). AC4 also lists 12 columns.
+  - Cases: AUR-203-TC08, AUR-203-TC20; meanwhile: open-flag
+- **Q40** [AUR-203] (reviewer: Quality: Never put real credentials, emails or addresses in your output. Use the placeholders TEST_USER and TEST_PASSWORD.) Quality: Never put real credentials, emails or addresses in your output. Use the placeholders TEST_USER and TEST_PASSWORD.: AUR-203-TC23: Step 2 input_data uses 'TEST_USER_NO_PERM / TEST_PASSWORD_NO_PERM'.
+  - Cases: AUR-203-TC23; meanwhile: open-flag

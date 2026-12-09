@@ -228,6 +228,7 @@
     "page": "login",
     "text": "Rule issue: needs-confirmation: AUR-201-TC47: missing note",
     "cases_affected": [
+      "AUR-201-TC02",
       "AUR-201-TC47"
     ],
     "default_label": "open-flag"
@@ -243,6 +244,8 @@
     "page": "login",
     "text": "Rule issue: known-defect: AUR-201-TC55: label and note do not match",
     "cases_affected": [
+      "AUR-201-TC02",
+      "AUR-201-TC13",
       "AUR-201-TC55"
     ],
     "default_label": "open-flag"
@@ -273,6 +276,7 @@
     "page": "login",
     "text": "Quality: Use only the sources given in this conversation. Do not invent fields, buttons, messages or behaviour.: AUR-201-TC31: Step 3: Verify the sub-text reads \"Enter your email and password to continue.\". Step 7: Verify the footer note reads \"Access is provisioned by your workspace admin.\"",
     "cases_affected": [
+      "AUR-201-TC26",
       "AUR-201-TC31",
       "AUR-201-TC51",
       "AUR-201-TC52",
@@ -291,6 +295,7 @@
     "page": "supply-protection",
     "text": "The chosen window is not remembered; a browser refresh always goes back to Plan window. Is that intended?",
     "cases_affected": [
+      "AUR-202-TC11",
       "AUR-202-TC49"
     ],
     "default_label": "needs-confirmation"
@@ -306,6 +311,7 @@
     "page": "supply-protection",
     "text": "The \"DC: All DCs\" button looks like a drop-down but does nothing when clicked. Should test cases check that it does nothing (DC filter not built yet), or leave it out?",
     "cases_affected": [
+      "AUR-202-TC12",
       "AUR-202-TC50"
     ],
     "default_label": "needs-confirmation"
@@ -369,6 +375,284 @@
     "text": "Quality: Every case lists the acceptance criteria it covers: AUR-202-TC50: covers: [] but has no AC coverage despite testing UI behaviour",
     "cases_affected": [
       "AUR-202-TC50"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q23",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "story_oq",
+    "source_ref": "OQ3",
+    "story": "AUR-201",
+    "page": "login",
+    "text": "How can a tester force a session end in the test environment to verify AC2 (session renewal failure)?",
+    "cases_affected": [
+      "AUR-201-TC23"
+    ],
+    "default_label": "blocked"
+  },
+  {
+    "id": "Q24",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "story_oq",
+    "source_ref": "OQ4",
+    "story": "AUR-201",
+    "page": "login",
+    "text": "Is 'Home' or 'Planner Home' the intended landing page after sign-in (AC3)?",
+    "cases_affected": [
+      "AUR-201-TC02",
+      "AUR-201-TC22"
+    ],
+    "default_label": "needs-confirmation"
+  },
+  {
+    "id": "Q25",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Rule issue: credentials",
+    "story": "AUR-201",
+    "page": "login",
+    "text": "Rule issue: credentials: AUR-201-TC07: possible real credential",
+    "cases_affected": [
+      "AUR-201-TC07"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q26",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Missing Visual / layout",
+    "story": "AUR-201",
+    "page": "login",
+    "text": "Missing Visual / layout: Plan marks type as applies=false, but AUR-201-TC26 uses it.",
+    "cases_affected": [
+      "AUR-201-TC26"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q27",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Missing Functional (UI behaviour)",
+    "story": "AUR-201",
+    "page": "login",
+    "text": "Missing Functional (UI behaviour): AC1 requires returning to the original page after sign-in. AUR-201-TC22 outcome is Home page opens instead of verifying return to Supply Protection page.",
+    "cases_affected": [
+      "AUR-201-TC22"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q28",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Quality: Every expected outcome is clearly pass or fail and names the exact message or state.",
+    "story": "AUR-201",
+    "page": "login",
+    "text": "Quality: Every expected outcome is clearly pass or fail and names the exact message or state.: AUR-201-TC07: Step 5 Outcome Email and password are required contradicts Goal field containing only spaces is treated as filled. If treated as filled, required message should not appear.",
+    "cases_affected": [
+      "AUR-201-TC07"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q29",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Quality: Use only the sources given in this conversation. Do not invent fields.",
+    "story": "AUR-201",
+    "page": "login",
+    "text": "Quality: Use only the sources given in this conversation. Do not invent fields.: AUR-201-TC20: Steps 3 and 4 assume eye icon or toggle button exists, which is not in AC/Story sources.",
+    "cases_affected": [
+      "AUR-201-TC20"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q30",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Quality: Cases are independent and repeatable.",
+    "story": "AUR-201",
+    "page": "login",
+    "text": "Quality: Cases are independent and repeatable.: AUR-201-TC23: Step 2 Wait for the session to expire (method to be confirmed by team) makes test non-repeatable.",
+    "cases_affected": [
+      "AUR-201-TC10",
+      "AUR-201-TC23"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q31",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Quality: Steps are numbered, short and say exactly where to click or type, using the on-screen names.",
+    "story": "AUR-201",
+    "page": "login",
+    "text": "Quality: Steps are numbered, short and say exactly where to click or type, using the on-screen names.: AUR-201-TC01: Steps 2-7 use Look at instead of specific UI action or verification instruction.",
+    "cases_affected": [
+      "AUR-201-TC01",
+      "AUR-201-TC26"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q32",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "story_oq",
+    "source_ref": "AUR-202 OQ4",
+    "story": "AUR-202",
+    "page": "supply-protection",
+    "text": "Which data does the test environment have for each window? An empty page (cards 0, \"No open alerts.\", \"No recommendations for this window.\") can also mean the data failed to load on the server, with no error shown. Testers need to know what to expect.",
+    "cases_affected": [],
+    "default_label": "needs-confirmation"
+  },
+  {
+    "id": "Q33",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Rule issue: known-defect",
+    "story": "AUR-202",
+    "page": "supply-protection",
+    "text": "Rule issue: known-defect: AUR-202-TC11: label and note do not match",
+    "cases_affected": [
+      "AUR-202-TC11",
+      "AUR-202-TC12"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q34",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Quality: Every expected outcome is clearly pass or fail and names the exact message or state",
+    "story": "AUR-202",
+    "page": "supply-protection",
+    "text": "Quality: Every expected outcome is clearly pass or fail and names the exact message or state: AUR-202-TC01: Step 8: \"The Distribution panel is visible.\" - Does not specify what to verify or what pass/fail state means",
+    "cases_affected": [
+      "AUR-202-TC01",
+      "AUR-202-TC06",
+      "AUR-202-TC13"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q35",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Quality: Every case lists the acceptance criteria it covers (in the Description)",
+    "story": "AUR-202",
+    "page": "supply-protection",
+    "text": "Quality: Every case lists the acceptance criteria it covers (in the Description): AUR-202-TC12: covers: [] - No acceptance criteria covered",
+    "cases_affected": [
+      "AUR-202-TC12"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q36",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "story_oq",
+    "source_ref": "AUR-203 OQ1",
+    "story": "AUR-203",
+    "page": "supply-protection",
+    "text": "In Plan window, rows with unknown days of cover are left out of the distribution panel and no count of them is shown anywhere. Is that intended?",
+    "cases_affected": [
+      "AUR-203-TC15"
+    ],
+    "default_label": "needs-confirmation"
+  },
+  {
+    "id": "Q37",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "story_oq",
+    "source_ref": "AUR-203 OQ2",
+    "story": "AUR-203",
+    "page": "supply-protection",
+    "text": "The table shows at most 200 rows and gives no message when more exist. Is that intended?",
+    "cases_affected": [
+      "AUR-203-TC16"
+    ],
+    "default_label": "needs-confirmation"
+  },
+  {
+    "id": "Q38",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Rule issue: needs-confirmation",
+    "story": "AUR-203",
+    "page": "supply-protection",
+    "text": "Rule issue: needs-confirmation: AUR-203-TC13: missing note",
+    "cases_affected": [
+      "AUR-203-TC13",
+      "AUR-203-TC15",
+      "AUR-203-TC21",
+      "AUR-203-TC23"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q39",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Quality: Steps are numbered, short and say exactly where to click or type, using the on-screen names.",
+    "story": "AUR-203",
+    "page": "supply-protection",
+    "text": "Quality: Steps are numbered, short and say exactly where to click or type, using the on-screen names.: AUR-203-TC08: Summary states 'shows all 14 columns', but Step 2 expected outcome lists only 12 column names (SKU, VENDOR, DC, ZONE, DAYS COVER, SS (Z*), ON HAND, ON ORDER, REC QTY, OVERRIDE, REV AT RISK, IGNORE). AC4 also lists 12 columns.",
+    "cases_affected": [
+      "AUR-203-TC08",
+      "AUR-203-TC20"
+    ],
+    "default_label": "open-flag"
+  },
+  {
+    "id": "Q40",
+    "status": "open",
+    "raised": "2026-12-09",
+    "decision": null,
+    "source": "reviewer",
+    "source_ref": "Quality: Never put real credentials, emails or addresses in your output. Use the placeholders TEST_USER and TEST_PASSWORD.",
+    "story": "AUR-203",
+    "page": "supply-protection",
+    "text": "Quality: Never put real credentials, emails or addresses in your output. Use the placeholders TEST_USER and TEST_PASSWORD.: AUR-203-TC23: Step 2 input_data uses 'TEST_USER_NO_PERM / TEST_PASSWORD_NO_PERM'.",
+    "cases_affected": [
+      "AUR-203-TC23"
     ],
     "default_label": "open-flag"
   }

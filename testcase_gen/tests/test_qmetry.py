@@ -88,6 +88,9 @@ class FakeQMetry:
                 {"id": c["id"], "key": c["key"], "summary": c["summary"], "description": c["description"],
                  "version": {"versionNo": 1}} for c in page]})
         if path == "/testcases" and method == "POST":
+            # real QTM4J create (seen live, 9 Dec 2026): "Supplied estimated time value is invalid. Expected HH:MM:SS"
+            if "estimatedTime" in body and not re.fullmatch(r"\d{2}:\d{2}:\d{2}", body["estimatedTime"]):
+                return Resp(400, {"errors": ["Supplied estimated time value is invalid. Expected HH:MM:SS"]})
             cid = f"tc{self._id()}"
             self.cases[cid] = {**body, "id": cid, "key": f"KAN-TC-{len(self.cases) + 1}", "links": []}
             return Resp(201, {"id": cid, "key": self.cases[cid]["key"], "versionNo": 1})
@@ -95,8 +98,14 @@ class FakeQMetry:
         if m:
             c, rest = self.cases[m.group(1)], m.group(3) or ""
             if method == "PUT" and rest == "":
+                # Same rules as the real QTM4J update API (seen live, 9 Dec 2026).
+                if "estimatedTime" in body and not re.fullmatch(r"\d{2}:\d{2}:\d{2}", body["estimatedTime"]):
+                    return Resp(400, {"errors": ["Supplied estimated time value is invalid. Expected HH:MM:SS"]})
+                if "labels" in body and not (body["labels"].get("add") or body["labels"].get("delete")):
+                    return Resp(400, {"errors": ["Label add/delete array cannot be null or empty."]})
                 c.update({k: v for k, v in body.items() if k != "labels"})
-                c["labels"] = [x for x in c["labels"] if x not in body["labels"]["delete"]] + body["labels"]["add"]
+                if "labels" in body:
+                    c["labels"] = [x for x in c["labels"] if x not in body["labels"]["delete"]] + body["labels"]["add"]
                 return Resp(204)
             if rest == "/teststeps/remove":
                 c["steps"] = []
@@ -204,6 +213,55 @@ def test_field_mapping(tmp_path):
     assert f["precondition"] == "Signed in as TEST_USER." and f["description"].startswith("Test ID: KAN-8-TC03")
     assert f["labels"] == ["supply-protection", "functional"]
     assert f["steps"][0] == {"stepDetails": "Do 1", "testData": "x", "expectedResult": "Sees 1"}
+
+
+@pytest.mark.parametrize("minutes, hms", [(6, "00:06:00"), (75, "01:15:00"), (60, "01:00:00"), (1, "00:01:00"),
+                                          (600, "10:00:00"), ("6", "00:06:00"), (6.4, "00:06:00"),
+                                          (0, None), (None, None), ("", None), (-5, None), ("abc", None)])
+def test_estimated_minutes_to_hms(minutes, hms):
+    assert Q.estimated_hms(minutes) == hms
+
+
+def test_estimated_time_in_fields_only_when_set(tmp_path):
+    cfg = _cfg(tmp_path)
+    c = _case("KAN-8", 1)
+    c["estimated_minutes"] = 75
+    assert Q.fields_for(c, cfg)["estimatedTime"] == "01:15:00"
+    for empty in (None, 0, ""):
+        c["estimated_minutes"] = empty
+        assert "estimatedTime" not in Q.fields_for(c, cfg)
+    del c["estimated_minutes"]
+    assert "estimatedTime" not in Q.fields_for(c, cfg)
+
+
+def test_estimated_time_sent_on_create_and_added_on_update(tmp_path, env):
+    """Cases pushed before estimated time was sent show as 'update' and get it, without duplicates."""
+    old = _case("KAN-4", 1, page="login")
+    old.pop("estimated_minutes")
+    _write_story(tmp_path / "out", "KAN-4", [old])
+    cfg = _cfg(tmp_path)
+    fake = FakeQMetry()
+    _push(cfg, fake)
+    (c,) = fake.cases.values()
+    assert "estimatedTime" not in c
+    creates = [b for m, p, b in fake.log if m == "POST" and p == "/testcases"]
+    assert "estimatedTime" not in creates[0]
+
+    _write_story(tmp_path / "out", "KAN-4", [_case("KAN-4", 1, page="login")])     # estimated_minutes: 2
+    new = _case("KAN-8", 1)
+    new["estimated_minutes"] = 75
+    _write_story(tmp_path / "out", "KAN-8", [new])
+    plan = Q.preview(cfg, client=_client(cfg, fake), jira_exists=None)
+    assert plan.counts() == {"create": 1, "update": 1, "skip": 0}
+    done = _push(cfg, fake)
+    assert done["created"] == 1 and done["updated"] == 1 and len(fake.cases) == 2
+    puts = [b for m, p, b in fake.log if m == "PUT"]
+    assert puts[-1]["estimatedTime"] == "00:02:00"         # update: HH:MM:SS
+    assert "labels" not in puts[-1]                         # labels unchanged: QMetry refuses empty add/delete
+    creates = [b for m, p, b in fake.log if m == "POST" and p == "/testcases"]
+    assert creates[-1]["estimatedTime"] == "01:15:00"      # create: HH:MM:SS too (HH:MM gets HTTP 400)
+    assert {c["estimatedTime"] for c in fake.cases.values()} == {"00:02:00", "01:15:00"}
+    assert Q.preview(cfg, client=_client(cfg, fake), jira_exists=None).counts() == {"create": 0, "update": 0, "skip": 2}
 
 
 def test_folder_and_story_map(tmp_path):

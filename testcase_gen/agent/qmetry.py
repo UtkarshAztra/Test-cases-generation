@@ -294,13 +294,27 @@ def story_key_for(case: dict, cfg) -> str:
     return story_key_map(cfg).get(rid, rid)
 
 
+def estimated_hms(minutes) -> str | None:
+    """Minutes -> QMetry estimatedTime "HH:MM:SS" (6 -> "00:06:00", 75 -> "01:15:00"); None when empty or not
+    positive. QTM4J create and update both refuse anything else ("Expected HH:MM:SS")."""
+    if minutes is None or isinstance(minutes, bool) or str(minutes).strip() == "":
+        return None
+    try:
+        total = int(round(float(minutes)))
+    except (TypeError, ValueError):
+        return None
+    if total <= 0:
+        return None
+    return f"{total // 60:02d}:{total % 60:02d}:00"
+
+
 def fields_for(case: dict, cfg) -> dict:
     """Our case -> QMetry fields, by name (ids are resolved at push time)."""
     q = cfg.qmetry
     pmap = q.get("priority_map").to_dict() if q.get("priority_map") else {}
     smap = q.get("status_map").to_dict() if q.get("status_map") else {}
     parts = case.get("description_parts") or {}
-    return {
+    f = {
         "summary": case["summary"],
         "description": case.get("description") or "",
         "precondition": parts.get("preconditions") or "",
@@ -310,6 +324,10 @@ def fields_for(case: dict, cfg) -> dict:
         "steps": [{"stepDetails": s["step_description"], "testData": s.get("input_data") or "",
                    "expectedResult": s.get("expected_outcome") or ""} for s in case["steps"]],
     }
+    est = estimated_hms(case.get("estimated_minutes"))
+    if est:                 # only when set, so cases without it keep their content hash
+        f["estimatedTime"] = est
+    return f
 
 
 def content_hash(fields: dict, folder: list[str] | None, story: str) -> str:
@@ -577,7 +595,8 @@ def push(cfg, *, approve: str, stories: list[str] | None = None, client=None, ji
             made = client.create_case({
                 "projectId": pid, "folderId": folder_id, "summary": f["summary"], "description": f["description"],
                 "precondition": f["precondition"], "priority": prio,
-                "status": plan.ref["status"][f["status"].casefold()], "labels": label_ids, "steps": f["steps"]}) or {}
+                "status": plan.ref["status"][f["status"].casefold()], "labels": label_ids, "steps": f["steps"],
+                **({"estimatedTime": f["estimatedTime"]} if f.get("estimatedTime") else {})}) or {}
             if not made.get("id"):
                 raise QMetryError(f"{cid}: QMetry did not return an id for the new test case")
             rec = {"id": made["id"], "key": made.get("key"), "versionNo": made.get("versionNo") or 1, "linked": False}
@@ -586,10 +605,14 @@ def push(cfg, *, approve: str, stories: list[str] | None = None, client=None, ji
             ex = it["existing"]
             old = ex["labels"] if ex["labels"] is not None else []
             body = {"summary": f["summary"], "description": f["description"], "precondition": f["precondition"],
-                    "priority": prio,
-                    "labels": {"add": [plan.ref["label"][l.casefold()] for l in f["labels"] if l not in old],
-                               "delete": [plan.ref["label"][l.casefold()] for l in old
-                                          if l not in f["labels"] and l.casefold() in plan.ref["label"]]}}
+                    "priority": prio}
+            add = [plan.ref["label"][l.casefold()] for l in f["labels"] if l not in old]
+            delete = [plan.ref["label"][l.casefold()] for l in old
+                      if l not in f["labels"] and l.casefold() in plan.ref["label"]]
+            if add or delete:           # QMetry refuses a labels object with both lists empty
+                body["labels"] = {"add": add, "delete": delete}
+            if f.get("estimatedTime"):  # HH:MM:SS, same as create
+                body["estimatedTime"] = f["estimatedTime"]
             client.update_case(ex["id"], ex["versionNo"], body)
             client.replace_steps(ex["id"], ex["versionNo"], f["steps"])
             rec = {"id": ex["id"], "key": ex.get("key"), "versionNo": ex["versionNo"], "linked": ex.get("linked", False)}

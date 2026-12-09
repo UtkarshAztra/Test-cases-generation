@@ -32,6 +32,7 @@ def result_201() -> StoryResult:
 
 def test_collect_questions_dedupe_and_ids(kroot):
     path = kroot / "decisions" / "questions.json"
+    path.write_text("[]", encoding="utf-8")      # start empty (tmp copy only), whatever the real file holds
     r = result_201()
     qs = collect_questions([r], path=path)
     n_oq = len(r.story.get("open_questions", []))

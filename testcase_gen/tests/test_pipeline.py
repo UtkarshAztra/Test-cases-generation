@@ -40,6 +40,8 @@ def fake_for(story="AUR-205"):
 
 def test_generate_end_to_end(env):
     cfg, kroot, out = env
+    reg_path = kroot / "decisions" / "id_registry.json"
+    before = json.loads(reg_path.read_text()) if reg_path.exists() else {}
     client = LLMClient(cfg, fake_for())
     r = generate("AUR-205", cfg, client=client)
     assert r.exit_code == 0 and len(r.cases) == 4 and r.issues == []
@@ -51,8 +53,12 @@ def test_generate_end_to_end(env):
     assert list((out / "AUR-205" / "trace").glob("*.jsonl"))
     wb = load_workbook(out / "aurora-testcases.xlsx")
     assert wb.sheetnames == ["Test Cases", "Summary", "How to use"]
-    # registry was updated in the tmp knowledge copy only
-    assert json.loads((kroot / "decisions" / "id_registry.json").read_text())["AUR-205"] >= 11
+    # registry (tmp knowledge copy) now holds at least the highest case number written, and never goes down;
+    # no fixed numbers, so the test does not depend on what the real id_registry.json holds
+    after = json.loads(reg_path.read_text())
+    top = max(int(c["id"].rsplit("TC", 1)[1]) for c in r.cases)
+    assert after["AUR-205"] >= max(top, before.get("AUR-205", 0))
+    assert all(after.get(k, 0) >= v for k, v in before.items())
 
 
 def test_dry_run_writes_nothing(env):

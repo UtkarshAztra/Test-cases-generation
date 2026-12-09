@@ -1,4 +1,5 @@
 import json
+import re
 
 from testcase_gen.agent import schemas
 from testcase_gen.tests.conftest import PKG
@@ -18,6 +19,15 @@ def test_decisions_migrated():
 
 
 def test_registry_and_questions():
+    """Shape only: the real files change with every generation (and can be emptied for a fresh start)."""
     reg = json.loads((DEC / "id_registry.json").read_text(encoding="utf-8"))
-    assert reg["AUR-201"] >= 30 and reg["AUR-203"] >= 15
-    assert json.loads((DEC / "questions.json").read_text(encoding="utf-8")) == []
+    assert isinstance(reg, dict)
+    for story, top in reg.items():
+        assert re.fullmatch(r"[A-Z][A-Z0-9]*-\d+", story), story
+        assert isinstance(top, int) and not isinstance(top, bool) and top >= 0, (story, top)
+    qs = json.loads((DEC / "questions.json").read_text(encoding="utf-8"))
+    assert isinstance(qs, list)
+    for q in qs:
+        assert schemas.validate("question", q) == [], q.get("id")
+    ids = [q["id"] for q in qs]
+    assert len(ids) == len(set(ids))
