@@ -197,6 +197,11 @@ def cmd_test(args, cfg) -> int:
     return run_test(args, cfg)
 
 
+def cmd_run_qmetry(args, cfg) -> int:
+    from testcase_gen.runner.qmetry_run import run_cli
+    return run_cli(args, cfg)
+
+
 def cmd_all(args, cfg) -> int:
     args.dry_run = False
     args.assumptions_only = False

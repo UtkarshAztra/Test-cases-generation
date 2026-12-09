@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-SUBCOMMANDS = ("generate", "check", "test", "all", "questions", "decide", "compare", "qmetry")
+SUBCOMMANDS = ("generate", "check", "test", "all", "questions", "decide", "compare", "qmetry", "run-qmetry")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -64,6 +64,14 @@ def build_parser() -> argparse.ArgumentParser:
     qm.add_argument("--story", action="append", default=None, help="story key (repeatable); default: all in --out")
     qm.add_argument("--approve", default=None, help="approval code shown by the preview")
     qm.add_argument("--run-dir", default=None, help="results: run folder with results.json (out/runs/<time>)")
+    rq = sub.add_parser("run-qmetry", help="run a story's QMetry cases on the dev site; results stay local")
+    rq.add_argument("--story", required=True, help="Jira story key, e.g. KAN-4")
+    rq.add_argument("--folder", default=None, help="QMetry folder for the dry run, e.g. Aurora/Login")
+    rq.add_argument("--dry-run", action="store_true", help="build scripts and PLAN.md only; nothing runs")
+    rq.add_argument("--run-dir", default=None, help="live run: the dry-run folder out/runs/<story>/<time>")
+    rq.add_argument("--approve", default=None, help="live run: approval code printed by the dry run")
+    rq.add_argument("--slow-mo", type=int, default=500, help="milliseconds between browser actions (default 500)")
+    rq.add_argument("--headless", action="store_true", help="hide the browser (default: visible)")
     u = sub.add_parser("ui", help="local web UI: stories, generate, edit, preview and approve QMetry commits")
     u.add_argument("--host", default=None, help="default: ui.host (local only)")
     u.add_argument("--port", type=int, default=None, help="default: ui.port")
@@ -89,7 +97,7 @@ def _cfg(args):
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     from testcase_gen import cli
-    return int(getattr(cli, f"cmd_{args.cmd}")(args, _cfg(args)) or 0)
+    return int(getattr(cli, f"cmd_{args.cmd.replace('-', '_')}")(args, _cfg(args)) or 0)
 
 
 if __name__ == "__main__":

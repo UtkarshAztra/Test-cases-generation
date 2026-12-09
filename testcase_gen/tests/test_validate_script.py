@@ -71,7 +71,7 @@ def test_manual_step_and_later_steps():
 
 def test_value_rules():
     case = copy.deepcopy(CASE)
-    case["steps"][1]["input_data"] = ('Email: "  " + TEST_USER + "  "\nPassword: the letter "p" 129 times\n'
+    case["steps"][1]["input_data"] = ('Email: "  " + TEST_USER + "  "\nPassword: the letter "p" 129 times, or TEST_PASSWORD in swapped case\n'
                                       "Other: unknown.user@example.com and WrongPass123!")
     ok = [{"step": 2, "do": "fill", "label": "Email", "value": "  $TEST_USER  "},
           {"step": 2, "do": "fill", "label": "Password", "value": "$REPEAT(p,129)"},

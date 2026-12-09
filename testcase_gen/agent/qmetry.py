@@ -118,6 +118,32 @@ class QMetryClient:
             if not page or start >= int(d.get("total") or 0):
                 return out
 
+    def folder_cases(self, pid, folder_id) -> list[dict]:
+        """Cases in one folder with the fields a test run needs (read-only search)."""
+        out, start = [], 0
+        while True:
+            d = self._req("POST", "/testcases/search",
+                          params={"startAt": start, "maxResults": PAGE_SIZE,
+                                  "fields": "key,summary,description,labels,priority,status,version,precondition"},
+                          body={"filter": {"projectId": pid, "folderId": folder_id}}) or {}
+            page = d.get("data") or []
+            out += page
+            start += len(page)
+            if not page or start >= int(d.get("total") or 0):
+                return out
+
+    def test_steps(self, cid, no) -> list[dict]:
+        """Steps of one case version, in order (read-only search)."""
+        out, start = [], 0
+        while True:
+            d = self._req("POST", f"/testcases/{cid}/versions/{no}/teststeps/search",
+                          params={"startAt": start, "maxResults": PAGE_SIZE}, body={}) or {}
+            page = d.get("data") or []
+            out += page
+            start += len(page)
+            if not page or start >= int(d.get("total") or 0):
+                return sorted(out, key=lambda s: int(s.get("seqNo") or 0))
+
     # ---- writes (push only)
     def create_label(self, pid, name):
         return self._req("POST", f"/projects/{pid}/labels", body={"name": name})

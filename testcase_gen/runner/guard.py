@@ -193,6 +193,10 @@ class Guard:
         self.max_seen = max(self.max_seen, self.wrong_in_a_row)
         self._event("wrong_signin", in_a_row=self.wrong_in_a_row)
 
+    def record_not_sent(self, why: str) -> None:
+        """A submit the page refuses before sending (empty field): logged, not counted as wrong."""
+        self._event("signin_not_sent", reason=why)
+
     def reset_after_correct(self) -> None:
         if self.wrong_in_a_row:
             self._event("correct_signin_reset", was=self.wrong_in_a_row)

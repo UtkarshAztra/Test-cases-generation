@@ -91,6 +91,12 @@ run:
   step_timeout_ms: 15000
   auto_recheck: 1
   include_irreversible: false
+  slow_mo_ms: 0                   # pause between browser actions (run-qmetry sets 500 so a person can watch)
+  trace_cases: false              # save a redacted Playwright trace per case (run-qmetry turns it on)
+  manual_stop_result: Pass        # result of a case that stops at a manual step (run-qmetry: Not finished)
+  signin_timeout_ms: 45000        # reset sign-in after a wrong one: wait this long for Home (dev is slow)
+  page_load_timeout_ms: 45000     # after opening a page: wait for the spinner to go and the Sign in form
+  loading_text: "Loading Aurora"  # the app's loading spinner text
 
 trace:
   jsonl: true

@@ -108,3 +108,55 @@ def test_snippets_are_valid_actions():
         acts = [{"step": 1, **a} for a in s["actions"]]
         assert schemas.validate("action_script", {"case": "x", "source_hash": "y", "actions": acts}) == [], name
         assert not any("approve" in json.dumps(a).lower() for a in acts)
+
+
+def test_flag_values_are_not_typed_text():
+    base = {"case": CASE["id"], "source_hash": "x", "actions": [
+        {"step": 1, "do": "goto", "target": "/login"},
+        {"step": 2, "do": "fill", "label": "Email", "value": "$TEST_USER"},
+        {"step": 3, "do": "expect_disabled", "role": "button", "name": "Sign in", "value": "enabled"},
+        {"step": 3, "do": "expect_text", "text": "Home", "value": "absent"},
+    ]}
+    assert T.validate(base, CASE) == []
+    typed = copy.deepcopy(base)
+    typed["actions"][1]["value"] = "enabled"          # same word typed into a box is still checked
+    assert any("not a literal" in e for e in T.validate(typed, CASE))
+    odd = copy.deepcopy(base)
+    odd["actions"][2]["value"] = "Secret123"           # anything else on a check verb is still checked
+    assert any("not a literal" in e for e in T.validate(odd, CASE))
+
+
+def _wrong_pw_case():
+    c = copy.deepcopy(CASE)
+    c["steps"][1]["step_description"] = "Type TEST_USER in Email and WrongPass123! in Password."
+    c["steps"][1]["input_data"] = "Email: TEST_USER\nPassword: WrongPass123!"
+    return c
+
+
+def _script(*actions):
+    return {"case": CASE["id"], "source_hash": "x", "actions": [
+        {"step": 1, "do": "goto", "target": "/login"}, *actions,
+        {"step": 3, "do": "press", "key": "Enter"}, {"step": 3, "do": "wait_for_text", "text": "Home"}]}
+
+
+def test_real_login_is_refused_where_the_step_gives_another_value():
+    c = _wrong_pw_case()
+    bad = _script({"step": 2, "do": "fill", "label": "Email", "value": "$TEST_USER"},
+                  {"step": 2, "do": "fill", "label": "Password", "value": "$TEST_PASSWORD"})
+    errs = T.validate(bad, c)
+    assert any("not TEST_PASSWORD" in e for e in errs) and not any("not TEST_USER" in e for e in errs)
+    good = _script({"step": 2, "do": "fill", "label": "Email", "value": "$TEST_USER"},
+                   {"step": 2, "do": "fill", "label": "Password", "value": "WrongPass123!"})
+    assert T.validate(good, c) == []
+
+
+def test_checks_never_name_a_token_and_runner_steps_are_not_manual():
+    s = _script({"step": 2, "do": "fill", "label": "Email", "value": "$TEST_USER"},
+                {"step": 2, "do": "expect_text", "text": "$TEST_USER"})
+    assert any("holds a $ token" in e for e in T.validate(s, CASE))
+    m = {"case": CASE["id"], "source_hash": "x",
+         "actions": [{"step": 1, "manual": True, "why": "Opening an incognito window cannot be automated"}]}
+    assert any("must not be manual" in e for e in T.validate(m, CASE))
+    ok = {"case": CASE["id"], "source_hash": "x",
+          "actions": [{"step": 1, "manual": True, "why": "Session expiry needs a working day"}]}
+    assert T.validate(ok, CASE) == []

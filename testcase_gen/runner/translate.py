@@ -91,6 +91,34 @@ def _value_errors(where: str, value, case: dict) -> list[str]:
     return []
 
 
+FLAG_VALUES = {  # verbs whose "value" is a runner switch, not text typed on the page
+    "expect_text": {"absent", "hidden", "not shown"},
+    "expect_visible": {"absent", "hidden", "not shown"},
+    "expect_disabled": {"enabled", "disabled"},
+    "throttle": {"slow 3g", "fast 3g", "off"},
+}
+
+
+RUNNER_DOES_IT = re.compile(r"incognito|private (browser|window)|new (browser )?window|scroll", re.I)
+
+
+def _credential_errors(where: str, value: str, step: dict) -> list[str]:
+    """$TEST_USER/$TEST_PASSWORD only where the step asks for them: a step whose input data gives another
+    value (a wrong password, an unknown example address) must type that value, not the real login."""
+    data = str(step.get("input_data") or "")
+    text = data + " " + str(step.get("step_description") or "")
+    out = []
+    for m in SECRET_RE.finditer(value):
+        if data.strip() and m.group(1) not in text:
+            out.append(f"{where}: step {step.get('step_no')} gives {data.strip()[:40]!r}, not {m.group(1)}; "
+                       f"type the value the step gives")
+    return out
+
+
+def _is_flag(verb, value) -> bool:
+    return isinstance(value, str) and _norm(value) in FLAG_VALUES.get(verb, set())
+
+
 def validate(script: dict, case: dict, cfg=None) -> list[str]:
     """Return readable errors ([] when the script is safe and complete for this case)."""
     if not isinstance(script, dict):
@@ -119,8 +147,18 @@ def validate(script: dict, case: dict, cfg=None) -> list[str]:
             errors.append(f"{where}: {hit} {a[hit]!r} matches never_click; emit a manual step instead")
         if verb == "goto" and isinstance(a.get("target"), str) and "://" in a["target"]:
             errors.append(f"{where}: goto target must be a path relative to AURORA_URL, not a full address")
-        if "value" in a:
+        if "value" in a and not _is_flag(verb, a.get("value")):
             errors += _value_errors(f"{where}/value", a.get("value"), case)
+        if verb in ("fill", "select") and isinstance(a.get("value"), str) and st in steps:
+            errors += _credential_errors(f"{where}/value", a["value"], steps[st])
+        if verb in EXPECT_VERBS:
+            tok = next((f for f in NAME_FIELDS if isinstance(a.get(f), str) and ANY_TOKEN_RE.search(a[f])), None)
+            if tok:
+                errors.append(f"{where}: {tok} {a[tok]!r} holds a $ token; a check must name on-screen text "
+                              f"(typed secrets are never shown on the page)")
+        if a.get("manual") and RUNNER_DOES_IT.search(str(a.get("why") or "")):
+            errors.append(f"{where}: step {st} must not be manual: every case already starts in a fresh private "
+                          f"browser window and the runner scrolls to elements by itself (use goto, or the next check)")
     first_manual = min((s for s, acts in by_step.items() if any(x.get("manual") for x in acts)), default=None)
     for no, s in sorted(steps.items()):
         if first_manual is not None and no > first_manual:
@@ -211,7 +249,7 @@ def translate(case: dict, page_model: dict | None, client, out_dir) -> dict:
                        encoding="utf-8")
         raise ScriptInvalid(cid, e.error) from e
     script = {"case": cid, "source_hash": h, "actions": obj.get("actions", [])}
-    path.write_text(redact(json.dumps(script, indent=1, ensure_ascii=False)), encoding="utf-8")
+    path.write_text(redact(json.dumps(script, indent=1, ensure_ascii=False), keep_examples=True), encoding="utf-8")
     if bad.exists():
         bad.unlink()
     return script

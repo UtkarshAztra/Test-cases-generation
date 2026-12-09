@@ -104,8 +104,20 @@ def known_defect_text(case: dict) -> str | None:
 
 
 # ---- one case --------------------------------------------------------------------------------
+def _page_load_ms(cfg) -> int:
+    return int(cfg.run.get("page_load_timeout_ms", 0) or 0)
+
+
+def _step_text(case: dict | None, step: int | None) -> str | None:
+    for s in (case or {}).get("steps", []):
+        if s.get("step_no") == step:
+            return s.get("step_description") or None
+    return None
+
+
 class _CaseRun:
-    def __init__(self, page, script, guard: Guard, cfg, case, notebook, base_url, out_dir):
+    def __init__(self, page, script, guard: Guard, cfg, case, notebook, base_url, out_dir, progress=None):
+        self.progress = progress
         self.page, self.script, self.guard, self.cfg = page, script, guard, cfg
         self.case = case or {}
         self.case_id = script.get("case") or self.case.get("id", "case")
@@ -174,8 +186,11 @@ class _CaseRun:
     def _before_submit(self) -> None:
         email, pw = self.creds.get("email", ""), self.creds.get("password", "")
         self.creds = {}
-        if not email and not pw:
-            return                                   # refused on the page; nothing is sent
+        if not email.strip() or not pw:
+            # The page refuses an empty (or spaces-only) email or an empty password with "Email and
+            # password are required." and sends nothing, so the server's counter does not move.
+            self.guard.record_not_sent("empty email" if not email.strip() else "empty password")
+            return
         from testcase_gen.agent.config import MissingSecret, secret
         try:
             ok = (email.strip().lower() == secret("TEST_USER", self.cfg).strip().lower()
@@ -183,6 +198,25 @@ class _CaseRun:
         except MissingSecret:
             ok = False
         self.guard.record_signin(ok)
+
+    def _wait_page_ready(self) -> None:
+        """Wait (up to run.page_load_timeout_ms) until the loading spinner is gone and, on the Sign in
+        page, the Email box is shown. A page still not ready is left to the step's own check to report."""
+        from playwright.sync_api import Error as PWError
+        from playwright.sync_api import expect
+        t = _page_load_ms(self.cfg)
+        if not t:
+            return
+        p = self.page
+        try:
+            loading = self.cfg.run.get("loading_text")
+            if loading:
+                expect(p.get_by_text(loading)).to_have_count(0, timeout=t)
+            signin = p.get_by_role("heading", name=LOGIN_DEFAULTS["submit"])
+            if LOGIN_DEFAULTS["path"] in p.url or signin.count():
+                p.get_by_label(LOGIN_DEFAULTS["email_label"]).first.wait_for(state="visible", timeout=t)
+        except (PWError, AssertionError):
+            pass
 
     # failure evidence
     def _actual_text(self) -> str:
@@ -227,7 +261,8 @@ class _CaseRun:
         if verb == "goto":
             url = join_url(self._base(), a.get("target"))
             self.guard.check_host(url)
-            p.goto(url, timeout=t)
+            p.goto(url, timeout=max(t, _page_load_ms(self.cfg)))
+            self._wait_page_ready()
         elif verb in ("click", "check", "uncheck"):
             loc = self._locate(a)
             self.guard.check_text(*(a.get(k) for k in ("name", "text", "target", "label", "role")))
@@ -322,6 +357,9 @@ class _CaseRun:
         R._track(self.page)
         for a in self.script.get("actions", []):
             step = int(a.get("step") or 0)
+            if self.progress and step and step not in sr.steps and not a.get("manual"):
+                self.progress("step", case_id=self.case_id, step=step,
+                              text=redact(_step_text(self.case, step) or ""))
             if a.get("manual"):
                 sr.manual_at, sr.manual_why = step, a.get("why") or "manual step"
                 sr.notes.append(f"Step {step} not run (manual): {sr.manual_why}")
@@ -346,9 +384,9 @@ class _CaseRun:
 
 
 def run_case(page, script: dict, guard: Guard, cfg, *, case: dict | None = None, notebook=None,
-             base_url: str | None = None, out_dir=None) -> StepResults:
+             base_url: str | None = None, out_dir=None, progress=None) -> StepResults:
     """Run one action script on `page`. Raises SafetyAbort; step failures are recorded, not raised."""
-    return _CaseRun(page, script, guard, cfg, case, notebook, base_url, out_dir).run()
+    return _CaseRun(page, script, guard, cfg, case, notebook, base_url, out_dir, progress).run()
 
 
 # ---- classification --------------------------------------------------------------------------
@@ -378,12 +416,13 @@ def classify(case: dict, step_results) -> str:
 def correct_signin(context, guard: Guard, cfg, base_url: str) -> None:
     """One correct sign-in (resets the server's wrong-attempt counter)."""
     page = context.new_page()
+    wait = int(cfg.run.get("signin_timeout_ms", 0) or 0) or _timeout(cfg)
     script = {"case": "correct-sign-in", "actions": [
         {"step": 1, "do": "goto", "target": LOGIN_DEFAULTS["path"]},
-        {"step": 1, "do": "fill", "label": LOGIN_DEFAULTS["email_label"], "value": "$TEST_USER"},
+        {"step": 1, "do": "fill", "label": LOGIN_DEFAULTS["email_label"], "value": "$TEST_USER", "timeout_ms": wait},
         {"step": 1, "do": "fill", "label": LOGIN_DEFAULTS["password_label"], "value": "$TEST_PASSWORD"},
         {"step": 1, "do": "click", "role": "button", "name": LOGIN_DEFAULTS["submit"]},
-        {"step": 1, "do": "wait_for_text", "text": LOGIN_DEFAULTS["home_text"]},
+        {"step": 1, "do": "wait_for_text", "text": LOGIN_DEFAULTS["home_text"], "timeout_ms": wait},
     ]}
     sr = run_case(page, script, guard, cfg, base_url=base_url)
     if sr.failed:
@@ -413,12 +452,67 @@ def _saves(case: dict, script: dict) -> bool:
                                                for a in script.get("actions", []))
 
 
-def _attempt(browser, case, script, guard, cfg, nb, base_url, out_dir):
+def _secret_variants() -> list[str]:
+    """Registered secret values plus the forms a script or a trace may hold them in."""
+    from testcase_gen.agent.trace import _SECRETS
+    out = set()
+    for v in _SECRETS.values():
+        if v and len(v) >= 4:
+            out |= {v, v.upper(), v.lower(), v.swapcase(), json.dumps(v)[1:-1]}
+    return sorted(out, key=len, reverse=True)
+
+
+def redact_zip(path: Path) -> bool:
+    """Redact every text member of a Playwright trace zip in place. Returns True when no secret is left;
+    otherwise the file is deleted (a trace is evidence, never worth leaking a secret for)."""
+    import zipfile
+    variants = _secret_variants()
+    tmp = path.with_suffix(".tmp")
+    with zipfile.ZipFile(path) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            data = zin.read(info.filename)
+            try:
+                text = data.decode("utf-8")
+            except UnicodeDecodeError:
+                zout.writestr(info, data)
+                continue
+            text = redact(text)
+            for v in variants:
+                text = text.replace(v, "[REDACTED]")
+            zout.writestr(info, text.encode("utf-8"))
+    tmp.replace(path)
+    blob = b""
+    with zipfile.ZipFile(path) as z:
+        for info in z.infolist():
+            blob += z.read(info.filename)
+    if any(v.encode("utf-8") in blob for v in variants):
+        path.unlink()
+        return False
+    return True
+
+
+def _trace_path(out_dir: Path, case_id: str) -> Path:
+    d = out_dir / "traces"
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / f"{case_id}.zip"
+    n = 2
+    while p.exists():
+        p = d / f"{case_id}-attempt{n}.zip"
+        n += 1
+    return p
+
+
+def _attempt(browser, case, script, guard, cfg, nb, base_url, out_dir, progress=None):
     """Fresh private context -> run -> restore (when the case noted values). Returns (sr, restore_ok)."""
     ctx = _new_context(browser, guard, cfg)
+    tracing = bool(out_dir and cfg.run.get("trace_cases", False))
+    if tracing:
+        # DOM snapshots, no screen frames: frames would show the email typed in the sign-in box.
+        ctx.tracing.start(snapshots=True, screenshots=False, sources=False)
     try:
         page = ctx.new_page()
-        sr = run_case(page, script, guard, cfg, case=case, notebook=nb, base_url=base_url, out_dir=out_dir)
+        sr = run_case(page, script, guard, cfg, case=case, notebook=nb, base_url=base_url, out_dir=out_dir,
+                      progress=progress)
         restore_ok = None
         if nb.for_case(case["id"]):
             guard.raise_if_aborted()
@@ -432,12 +526,20 @@ def _attempt(browser, case, script, guard, cfg, nb, base_url, out_dir):
                 sr.notes.append("Cleanup: original values put back and checked after reload.")
         return sr, restore_ok
     finally:
+        if tracing:
+            try:
+                tp = _trace_path(Path(out_dir), case["id"])
+                ctx.tracing.stop(path=str(tp))
+                if not redact_zip(tp):
+                    LAST_RUN.setdefault("traces_dropped", []).append(case["id"])
+            except Exception:  # noqa: BLE001  a trace is a side output; never mask the case result
+                LAST_RUN.setdefault("traces_dropped", []).append(case["id"])
         ctx.close()
 
 
-def recheck(browser, case, script, guard, cfg, nb, base_url, out_dir):
+def recheck(browser, case, script, guard, cfg, nb, base_url, out_dir, progress=None):
     """One more run on a fresh page for an unexpected Fail. Returns (result, sr, restore_ok)."""
-    sr, ok = _attempt(browser, case, script, guard, cfg, nb, base_url, out_dir)
+    sr, ok = _attempt(browser, case, script, guard, cfg, nb, base_url, out_dir, progress)
     return classify(case, sr), sr, ok
 
 
@@ -450,8 +552,12 @@ def _entry(case, result, sr: StepResults | None, restore_ok, notes: list[str]) -
 
 
 def run_all(cases: list[dict], scripts: dict, cfg, out_dir, *, base_url: str | None = None, browser=None,
-            meta: dict | None = None) -> tuple[list[dict], int]:
+            meta: dict | None = None, progress=None) -> tuple[list[dict], int]:
     """Run the filtered run list. Exit code 2 on SafetyAbort or restore failure, else 0.
+
+    `progress(event, **kw)` (optional) is called with "case_start" (case_id, summary, index, total),
+    "step" (case_id, step, text), "recheck" (case_id) and "case_end" (case_id, result, failed_at_step).
+    `run.slow_mo_ms` slows every browser action; `run.trace_cases` saves a redacted trace per case.
 
     `meta` (optional dict, also kept in run_cases.LAST_RUN and written to <out_dir>/run-meta.json) gets
     guard_log, guard_counts, data_diffs, snapshot paths, irreversible_run and rechecks for the report.
@@ -466,6 +572,12 @@ def run_all(cases: list[dict], scripts: dict, cfg, out_dir, *, base_url: str | N
     LAST_RUN.update(meta)
     results: list[dict] = []
     exit_code = 0
+
+    def done(entry: dict) -> None:
+        results.append(entry)
+        if progress:
+            progress("case_end", case_id=entry.get("test_id"), result=entry.get("result"),
+                     failed_at_step=entry.get("failed_at_step"), notes=entry.get("notes"))
 
     def rest_not_finished(start: int, why: str):
         for c in cases[start:]:
@@ -487,41 +599,54 @@ def run_all(cases: list[dict], scripts: dict, cfg, out_dir, *, base_url: str | N
         from playwright.sync_api import sync_playwright
         pw_cm = sync_playwright()
         pw = pw_cm.__enter__()
-        browser = pw.chromium.launch(headless=bool(cfg.run.get("headless", True)))
+        browser = pw.chromium.launch(headless=bool(cfg.run.get("headless", True)),
+                                     slow_mo=int(cfg.run.get("slow_mo_ms", 0) or 0))
     nb = R.NoteBook()
     before = None
     i = 0
     try:
         for i, c in enumerate(cases):
+            if progress:
+                progress("case_start", case_id=c["id"], summary=redact(c.get("summary", "")), index=i + 1,
+                         total=len(cases))
             script = scripts.get(c["id"])
             errs = validate(script, c, cfg) if script is not None else ["no valid script"]
             if errs:
-                results.append(redact_obj(skip_entry(c, "Skipped", "script invalid",
-                                                     "Skipped: script invalid: " + "; ".join(errs)[:300])))
+                done(redact_obj(skip_entry(c, "Skipped", "script invalid",
+                                           "Skipped: script invalid: " + "; ".join(errs)[:300])))
                 continue
             if _saves(c, script) and before is None:
+                from playwright.sync_api import Error as PWError
                 ctx, page = _signed_in_page(browser, guard, cfg, base_url, R.SNAPSHOT_DEFAULTS["path"])
                 try:
                     path = out_dir / "snapshot-before.json"
                     before = R.snapshot(page, cfg, out_path=path)
                     meta["snapshot_before"] = str(path)
+                except PWError as e:
+                    # never run a saving case without a record of the data it may change
+                    done(redact_obj(skip_entry(c, "Blocked", "no data snapshot",
+                                               "Blocked: the script notes/restores values, and the data snapshot "
+                                               f"taken before it failed ({type(e).__name__}); not run.")))
+                    continue
                 finally:
                     ctx.close()
             notes: list[str] = []
-            sr, restore_ok = _attempt(browser, c, script, guard, cfg, nb, base_url, out_dir)
+            sr, restore_ok = _attempt(browser, c, script, guard, cfg, nb, base_url, out_dir, progress)
             if guard.wrong_in_a_row or c.get("wrong_signins"):
                 correct_signin_ctx(browser, guard, cfg, base_url)
             result = classify(c, sr)
             notes += sr.notes
             if restore_ok is False and cfg.run.get("stop_on_restore_failure", True):
-                results.append(_entry(c, result, sr, restore_ok, notes + ["Run stopped: restore failed."]))
+                done(_entry(c, result, sr, restore_ok, notes + ["Run stopped: restore failed."]))
                 meta["aborted"] = f"restore failed after {c['id']}"
                 exit_code = 2
                 rest_not_finished(i + 1, f"restore failed after {c['id']}")
                 break
             if result == "Fail" and int(cfg.run.get("auto_recheck", 0) or 0) > 0:
                 first = f"First run: Fail at step {sr.failed_at_step} ({sr.actual})."
-                result2, sr2, restore_ok2 = recheck(browser, c, script, guard, cfg, nb, base_url, out_dir)
+                if progress:
+                    progress("recheck", case_id=c["id"])
+                result2, sr2, restore_ok2 = recheck(browser, c, script, guard, cfg, nb, base_url, out_dir, progress)
                 if guard.wrong_in_a_row or c.get("wrong_signins"):
                     correct_signin_ctx(browser, guard, cfg, base_url)
                 notes = sr2.notes + [first, f"Recheck: {result2}."]
@@ -530,7 +655,7 @@ def run_all(cases: list[dict], scripts: dict, cfg, out_dir, *, base_url: str | N
                 if restore_ok2 is not None:
                     restore_ok = restore_ok2
                 if restore_ok2 is False and cfg.run.get("stop_on_restore_failure", True):
-                    results.append(_entry(c, result, sr, restore_ok, notes + ["Run stopped: restore failed."]))
+                    done(_entry(c, result, sr, restore_ok, notes + ["Run stopped: restore failed."]))
                     meta["aborted"] = f"restore failed after {c['id']}"
                     exit_code = 2
                     rest_not_finished(i + 1, f"restore failed after {c['id']}")
@@ -539,7 +664,10 @@ def run_all(cases: list[dict], scripts: dict, cfg, out_dir, *, base_url: str | N
                 meta["irreversible_run"].append(c["id"])
             if sr.manual_at and result == "Pass":
                 notes.append(f"Steps before step {sr.manual_at} passed.")
-            results.append(_entry(c, result, sr, restore_ok, notes))
+                # run.manual_stop_result: what a case that stopped at a manual step counts as (default Pass,
+                # the Phase 0 convention); "Not finished" never reports untested steps as passed.
+                result = cfg.run.get("manual_stop_result", "Pass") or "Pass"
+            done(_entry(c, result, sr, restore_ok, notes))
         else:
             i = len(cases)
         if before is not None and exit_code == 0:
@@ -557,6 +685,15 @@ def run_all(cases: list[dict], scripts: dict, cfg, out_dir, *, base_url: str | N
             results.append(redact_obj(skip_entry(cases[i], "Not finished", f"safety abort: {e}",
                                                  f"Not finished: SAFETY ABORT ({e}).")))
         rest_not_finished(i + 1, f"safety abort: {e}")
+    except Exception as e:  # noqa: BLE001  unexpected error: keep what ran, report the rest as not finished
+        exit_code = 2
+        why = redact(f"{type(e).__name__}: {str(e).splitlines()[0][:200] if str(e) else ''}")
+        meta["aborted"] = f"unexpected error: {why}"
+        done_ids = {r["test_id"] for r in results}
+        if i < len(cases) and cases[i]["id"] not in done_ids:
+            results.append(redact_obj(skip_entry(cases[i], "Not finished", "runner error",
+                                                 f"Not finished: runner error ({why}).")))
+        rest_not_finished(i + 1, "runner error")
     finally:
         if pw_cm is not None:
             try:
