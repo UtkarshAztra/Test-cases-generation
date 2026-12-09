@@ -21,6 +21,7 @@ from . import push as P
 from . import status as T
 from . import store as S
 from . import stories as ST
+from . import types_summary as TS
 from .errors import ApiError
 from .jobs import JobRegistry
 
@@ -94,6 +95,7 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
                 "acceptance_criteria": data.get("acceptance_criteria") or {},
                 "warnings": data.get("warnings") or [], "open_flags": data.get("open_flags") or [],
                 "test_cases": [{**c, "commit": states.get(c["id"])} for c in cs],
+                "type_summary": TS.summarise(data),
                 "removed_committed": removed_committed(row, cs)}
 
     def not_busy(ik):

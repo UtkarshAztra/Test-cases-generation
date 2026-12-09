@@ -135,6 +135,20 @@ a.btn{text-decoration:none;display:inline-block}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--card);font-size:13px}
 .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.types{margin:0 0 12px}
+.types .th{font-size:13px;font-weight:650;color:var(--muted);margin-bottom:4px}
+.types .th .gapn{color:var(--bad-ink)}
+.tchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.tchip{border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--card);color:var(--ink);font-size:13px;cursor:pointer}
+.tchip.gap{border-color:var(--bad);color:var(--bad-ink);background:var(--bad-soft);font-weight:650}
+.tchip.muted{color:var(--muted);background:var(--soft)}
+.tchip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tchip.gap.on{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.tchip.small{padding:0 8px;font-size:12px;margin-left:6px}
+.types .na{font-size:13px;color:var(--muted);margin:2px 0}
+.types details.box2{margin:0 0 4px}
+.types details.box2 summary{padding:6px 12px;font-size:13px;color:var(--muted)}
+.types details.box2 ul{padding:0 14px 8px 30px;font-size:13px}
 .more{font-size:13px;color:var(--muted);margin-top:8px}
 .erow{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .plist{margin:6px 0 0;padding-left:20px}
@@ -253,7 +267,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const S = {
   meta: null, list: null, cur: null, detail: null,
   draft: null, deleted: [], dirty: false, touched: new Set(),
-  open: null, problems: [], notes: [], newN: 0,
+  open: null, problems: [], notes: [], newN: 0, typeFilter: null,
   genTimer: null, commitJob: null, commitTimer: null, loadingList: true,
 };
 
@@ -309,7 +323,7 @@ $("#refreshBtn").onclick = async () => { await loadList(true); if (S.cur && !S.d
 async function selectStory(key){
   if (key === S.cur) return;
   if (S.dirty && !confirm("You have unsaved changes. Leave them?")) return;
-  S.cur = key; resetEdit(); S.detail = null;
+  S.cur = key; resetEdit(); S.detail = null; S.typeFilter = null;
   renderLeft(); renderRight(); await loadDetail();
 }
 function resetEdit(){
@@ -436,7 +450,7 @@ function watchJob(id){
     }
     clearInterval(S.genTimer);
     if (j.state === "done") toast(`${j.result.case_count} test cases written.`);
-    if (S.cur && S.detail && S.detail.internal_key === j.internal_key){ resetEdit(); await loadDetail(); }
+    if (S.cur && S.detail && S.detail.internal_key === j.internal_key){ resetEdit(); S.typeFilter = null; await loadDetail(); }
     else refreshListQuietly();
   }, ms);
 }
@@ -460,21 +474,65 @@ function commitLabel(c){
 }
 function caseProblems(id){ return S.problems.filter(p => p.case === id); }
 
+/* ------------------------------------------------------------------ test types summary */
+function setTypeFilter(t){ S.typeFilter = S.typeFilter === t ? null : t; renderRight(); }
+function activeType(ts){
+  if (!S.typeFilter || !ts || !ts.available) return null;
+  return ts.types.concat(ts.other || []).find(x => x.type === S.typeFilter) || null;
+}
+function typeChip(x, text, cls){
+  const on = S.typeFilter === x.type;
+  return el("button", {class: "tchip" + (cls ? " " + cls : "") + (on ? " on" : ""), "aria-pressed": String(on),
+    dataset: {type: x.type}, title: `${x.type}${x.why ? ": " + x.why : ""} (cases tagged with this test type)`,
+    onclick: () => setTypeFilter(x.type)}, text);
+}
+function typesSummary(d){
+  const ts = d.testcases && d.testcases.type_summary;
+  if (!ts) return null;
+  if (!ts.available) return el("div", {class: "types"}, el("div", {class: "na", text: "No test type plan saved with these cases."}));
+  const applied = ts.types.filter(x => x.applies === true);
+  const notApplied = ts.types.filter(x => x.applies !== true);
+  const chips = applied.map(x => x.gap ? typeChip(x, `${x.short} 0 · gap`, "gap")
+    : (x.covered_by && !x.count) ? typeChip(x, `${x.short} · covered`, "muted")
+    : typeChip(x, `${x.short} ${x.count}`));
+  const box = el("div", {class: "types", id: "types",
+    onkeydown: e => { if (e.key === "Escape" && S.typeFilter){ setTypeFilter(S.typeFilter); } }},
+    el("div", {class: "th"}, `Test types · ${ts.applied} apply`,
+      ts.gaps ? el("span", {class: "gapn", text: ` · ${ts.gaps} gap${ts.gaps > 1 ? "s" : ""}`}) : null,
+      el("span", {id: "typesDirty", hidden: !S.dirty, text: " · Counts are from the last save"})),
+    el("div", {class: "tchips", role: "group", "aria-label": "Test types"}, chips),
+    notApplied.length ? el("details", {class: "box2", id: "typesNa", open: !!S.naOpen, ontoggle: e => { S.naOpen = e.target.open; }}, el("summary", {text: `Doesn't apply (${notApplied.length})`}),
+      el("ul", {}, notApplied.map(x => el("li", {}, `${x.type}: ${x.why}`, x.count ? typeChip(x, String(x.count), "small") : null)))) : null,
+    (ts.other || []).length ? el("div", {class: "na"}, "Other test types on cases:",
+      ts.other.map(x => typeChip(x, `${x.type} ${x.count}`, "small"))) : null,
+    el("div", {class: "na", text: ts.usability_note}));
+  return box;
+}
+
 function renderCases(p, d){
   const busy = !!(d.job || (S.commitJob && ["queued", "running"].includes(S.commitJob.state)));
+  const active = activeType(d.testcases.type_summary);
+  if (!active) S.typeFilter = null;
+  const ids = new Set(active ? active.cases : []);
+  const shown = active ? S.draft.filter(c => ids.has(c.id) || c.id.startsWith("new-")) : S.draft;
   p.append(el("div", {class: "listhead"},
-    el("h2", {text: `Test cases (${S.draft.length})`}),
+    el("h2", {text: active ? `Test cases (${shown.length} of ${S.draft.length}) · ${active.type}` : `Test cases (${S.draft.length})`}),
+    active ? el("button", {class: "btn small sec", id: "showAll", onclick: () => setTypeFilter(S.typeFilter)}, "Show all") : null,
     el("button", {class: "btn small sec", id: "addCase", disabled: busy, onclick: addCase}, "+ Add case"),
     el("button", {class: "btn small sec", disabled: busy, onclick: () => startGenerate("regenerate")}, "Regenerate"),
     el("a", {class: "btn small sec", href: `/api/stories/${encodeURIComponent(d.key)}/files/xlsx`, text: "Excel"}),
     el("a", {class: "btn small sec", href: `/api/stories/${encodeURIComponent(d.key)}/files/review`, text: "Review"})));
+  const tsBox = typesSummary(d); if (tsBox) p.append(tsBox);
   if (S.problems.length) p.append(el("div", {class: "note bad", id: "problems"},
     el("b", {text: `${S.problems.length} problem(s) to fix before saving`}),
-    el("ul", {class: "plist"}, S.problems.map(x => el("li", {text: `${x.case || ""} ${x.message}`, onclick: () => { S.open = x.case; renderRight(); }})))));
+    el("ul", {class: "plist"}, S.problems.map(x => el("li", {text: `${x.case || ""} ${x.message}`, onclick: () => {
+      if (!shown.some(c => c.id === x.case)) S.typeFilter = null;
+      S.open = x.case; renderRight(); }})))));
   if (S.notes.length) p.append(el("details", {class: "box2"}, el("summary", {text: `Notes from the rule check (${S.notes.length})`}),
     el("ul", {}, S.notes.map(n => el("li", {text: `${n.case ? n.case + ": " : ""}${n.detail}`})))));
   const list = el("div", {class: "cases", id: "cases"});
-  for (const c of S.draft){
+  if (active && !shown.length) list.append(el("div", {class: "empty"}, el("p", {text: "No cases for this type yet."})));
+  for (const c of shown){
     const open = S.open === c.id;
     const err = caseProblems(c.id).length > 0;
     const box = el("div", {class: "case" + (open ? " open" : "") + (err ? " err" : ""), dataset: {id: c.id}},
@@ -498,6 +556,7 @@ function markDirty(c){
   S.dirty = true; if (c) S.touched.add(c.id);
   const sb = $("#saveBtn"); if (sb){ sb.disabled = false; sb.hidden = false; }
   const pb = $("#previewBtn"); if (pb) pb.disabled = true;
+  const td = $("#typesDirty"); if (td) td.hidden = false;
   const h = $("#commitHint"); if (h) h.textContent = "Save your changes first.";
   renderLeft();
 }

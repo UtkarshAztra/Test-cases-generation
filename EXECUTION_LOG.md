@@ -55,3 +55,44 @@ Branch: `ui/phase1-workbench` (main worktree). Nothing is committed or pushed.
 - Extra, read-only: a live QMetry preview through the API gives project KAN, create 21, no problems; it would create the folder `Aurora/Supply Protection` and 2 labels. Push is off, and nothing was approved or sent.
 
 ## T22 live QMetry commit: NOT RUN (manual, waiting for the user's go-ahead)
+
+---
+
+# Execution log: improvements/01 test types summary
+
+Plan: `.claude/plans/improvements/Phase1/01.test-types-summary.plan.md`. Branch: `main` (working tree only). Nothing is committed or pushed.
+
+## 2026-12-09: baseline
+- Verify: `uv run python -m pytest testcase_gen/tests -q` → 359 passed, 9 skipped, 1 failed.
+- The failure (`test_tracking.py::test_log_run_local_sqlite_store`, mlflow `EvaluationDataset` ImportError) was there before this work and is unrelated to it.
+
+## 2026-12-09: T1 and T2 summary function and unit tests
+- Action: added `testcase_gen/ui/types_summary.py` and `tests/test_ui_types_summary.py`.
+- Verify: KAN-4 (AUR-201) → Smoke 1, Functional 6, Validation 5, Negative 5, Boundary 4, Equivalence 2, UI flow 2, States & messages 17, Accessibility 3; Visual / layout not applied with 1 case; gaps 0. This matches spec §1.2. Unit tests: 15 passed, including the real files AUR-201, 202 and 203.
+
+## 2026-12-09: T3 and T4 API field
+- Action: `server.py` got 1 import line and 1 key line. Added `test_type_summary_after_generate_and_save`.
+- Verify: test_ui_api + unit tests → 29 passed.
+
+## 2026-12-09: T5 UI
+- Fix: the existing e2e test `test_add_case_and_commit_then_changed` failed.
+  - Root cause: it clicks the first `.chip` on the page (the AC chip in the editor), and the new type chips came first.
+  - Fix: type chips use their own `.tchip` / `.tchips` classes with the same look. The existing tests are unchanged.
+- Additions not in the plan:
+  - the "Counts are from the last save" hint is a span that `markDirty()` reveals, because `markDirty()` doesn't re-render;
+  - the `null` summary is guarded, because DOM `append(null)` would print "null";
+  - a selected gap chip keeps its red outline;
+  - the "Doesn't apply" open state survives re-renders (`S.naOpen`).
+- Verify: existing e2e → 7 passed.
+
+## 2026-12-09: T6 e2e
+- Action: added `test_types_summary_filter_and_gap`. It covers chips, the filter, Show all order, toggle and Esc, the Doesn't apply reasons, the 2-row limit at 1280 px, a gap fixture in the tmp dir, and light and dark screenshots.
+- Verify: passed. Screenshots in `out/_ui/e2e/types-1280-{light,dark,gap-dark}.png` were checked by eye.
+- Real KAN-4 check (scratch script, isolated fake server with a copy of the real AUR-201 file):
+  - the chips match the numbers above; the header says "9 apply"; "Doesn't apply (4)" shows the reasons;
+  - Negative → "Test cases (5 of 26) · Negative input"; Show all → 26;
+  - the real file is unchanged.
+
+## 2026-12-09: T7 regression
+- Verify: full suite → 376 passed (+17 new), 9 skipped, and the same 1 earlier mlflow failure.
+- `git status` shows exactly the 6 planned files. The `server.py` diff is 2 lines. `types_summary.py` has no LLM or network references.

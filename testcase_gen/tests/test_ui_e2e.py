@@ -235,3 +235,76 @@ def test_theme_and_screenshots(make):
         small.evaluate(f"setTheme('{theme}')")
         small.screenshot(path=str(SHOTS / f"ui-800-{theme}.png"))
     assert len(list(SHOTS.glob("ui-*.png"))) == 4
+
+
+def test_types_summary_filter_and_gap(make):
+    """Spec improvements/01: test types summary, click-to-filter, Show all, gap chip, light/dark, compact."""
+    import json
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    w, page = make(width=1280)
+    generate(page)
+    page.wait_for_selector("#types")
+    ts = page.evaluate("S.detail.testcases.type_summary")
+    assert ts["available"] and len(ts["types"]) == 13
+    applied = [x for x in ts["types"] if x["applies"] is True]
+    chips = page.locator(".tchips .tchip")
+    assert chips.count() == len(applied)
+    for i, x in enumerate(applied):
+        assert chips.nth(i).inner_text().startswith(x["short"])
+        if not x["gap"] and not (x["covered_by"] and not x["count"]):
+            assert chips.nth(i).inner_text().endswith(str(x["count"]))
+    assert f"{ts['applied']} apply" in page.inner_text("#types .th")
+    order = page.eval_on_selector_all(".case", "ns => ns.map(n => n.dataset.id)")
+    total = len(order)
+    # filter by the first applied type that has cases
+    i, x = next((i, x) for i, x in enumerate(applied) if x["count"])
+    chips.nth(i).click()
+    assert page.locator(".case").count() == x["count"]
+    assert page.eval_on_selector_all(".case", "ns => ns.map(n => n.dataset.id)") == x["cases"]
+    assert f"({x['count']} of {total}) · {x['type']}" in page.inner_text(".listhead h2")
+    assert page.locator(".tchips .tchip.on").get_attribute("aria-pressed") == "true"
+    # Show all restores every case in the same order
+    page.click("#showAll")
+    assert page.eval_on_selector_all(".case", "ns => ns.map(n => n.dataset.id)") == order
+    assert page.locator("#showAll").count() == 0
+    # clicking the same chip twice clears the filter; Esc clears it too
+    chips.nth(i).click()
+    chips.nth(i).click()
+    assert page.locator(".case").count() == total
+    chips.nth(i).click()
+    page.locator(".tchips .tchip.on").press("Escape")
+    assert page.locator(".case").count() == total
+    # "Doesn't apply" lists each type with its reason
+    na = [x for x in ts["types"] if x["applies"] is not True]
+    page.click("#typesNa summary")
+    items = page.locator("#typesNa li")
+    assert items.count() == len(na)
+    assert items.nth(0).inner_text().startswith(f"{na[0]['type']}: {na[0]['why']}")
+    # compact: the chip row is at most 2 rows high at 1280 px
+    row = page.locator(".tchips").bounding_box()["height"]
+    one = chips.first.bounding_box()["height"]
+    assert row <= 2 * one + 8, (row, one)
+    for theme in ("light", "dark"):
+        page.evaluate(f"setTheme('{theme}')")
+        page.locator("#types").screenshot(path=str(SHOTS / f"types-1280-{theme}.png"))
+    assert_clean(page)
+    # gap: make a 0-case type apply in this test's own file, reload, and look for the gap chip
+    p = w.cfg.out_dir / "AUR-205" / "AUR-205-testcases.json"
+    data = json.loads(p.read_text(encoding="utf-8"))
+    zero = next(x["type"] for x in ts["types"] if x["count"] == 0)
+    for e in data["ui_type_plan"]:
+        if e["type"] == zero:
+            e["applies"], e["why"] = True, "Test gap"
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    page.reload()
+    page.wait_for_selector(".story[data-key='KAN-8']")
+    open_story(page)
+    page.wait_for_selector("#types")
+    gap = page.locator(".tchip.gap")
+    assert gap.count() == 1 and "gap" in gap.inner_text()
+    assert "1 gap" in page.inner_text("#types .th")
+    gap.click()
+    assert page.locator(".case").count() == 0 and "No cases for this type yet." in page.inner_text("#cases")
+    page.evaluate("setTheme('dark')")
+    page.locator("#types").screenshot(path=str(SHOTS / "types-1280-gap-dark.png"))
+    assert_clean(page)

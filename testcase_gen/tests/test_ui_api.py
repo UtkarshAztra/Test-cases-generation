@@ -188,3 +188,29 @@ def test_files_only_known_names(world):
     assert world.client.get("/api/stories/KAN-8/files/review").status_code == 200
     for bad in ("..%2F.env", "env", "..%2F..%2Fagent.yaml"):
         assert world.client.get(f"/api/stories/KAN-8/files/{bad}").status_code == 404
+
+
+# ---------------------------------------------------------------- test types summary (improvements/01)
+def test_type_summary_after_generate_and_save(world):
+    from collections import Counter
+
+    from testcase_gen.agent import rules
+
+    def counts(tc):
+        return Counter(t for c in tc["test_cases"] for t in {rules.normalise_ui_type(x) for x in c["ui_test_types"]})
+
+    generate(world.client)
+    tc = world.client.get("/api/stories/KAN-8").json()["testcases"]
+    ts = tc["type_summary"]
+    assert ts["available"] is True and len(ts["types"]) == 13
+    want = counts(tc)
+    assert {t["type"]: t["count"] for t in ts["types"]} == {t: want.get(t, 0) for t in rules.FLAGGED_UI_TYPES}
+    # delete one tagged case and save: its types drop by one
+    gone = next(c for c in tc["test_cases"] if c["ui_test_types"])
+    keep = [c for c in tc["test_cases"] if c["id"] != gone["id"]]
+    r = world.client.put("/api/stories/KAN-8/cases", json={"base_version": tc["version"], "test_cases": keep,
+                                                           "deleted": [gone["id"]]}, headers=H)
+    assert r.status_code == 200, r.text
+    after = {t["type"]: t["count"] for t in world.client.get("/api/stories/KAN-8").json()["testcases"]["type_summary"]["types"]}
+    for t in {rules.normalise_ui_type(x) for x in gone["ui_test_types"]}:
+        assert after[t] == want[t] - 1, t
