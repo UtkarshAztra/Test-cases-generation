@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 from datetime import date
 from pathlib import Path
 
@@ -14,6 +15,8 @@ from testcase_gen.agent import schemas
 from testcase_gen.agent.knowledge import DEFAULT_ROOT
 
 CASE_ID_RE = re.compile(r"\b[A-Z]+-\d+-TC\d{2,}\b")
+# serialises writes to questions.json / decisions.json inside one process (the UI server)
+_LOCK = threading.RLock()
 
 
 class AlreadyAnswered(RuntimeError):
@@ -89,31 +92,32 @@ def _candidates(story_results: list, run_results: list | None) -> list[dict]:
 
 def collect_questions(story_results: list, run_results: list | None = None, path: Path | None = None) -> list[dict]:
     path = Path(path or _dec_dir(None) / "questions.json")
-    existing = _load(path, [])
-    by_ref = {(q["story"], q.get("source_ref", "")): q for q in existing if q.get("source_ref")}
-    by_text = {(q["story"], _norm(q["text"])): q for q in existing}
-    top = max([int(q["id"][1:]) for q in existing] + [0])
-    today = date.today().isoformat()
-    for c in _candidates(story_results, run_results):
-        hit = by_ref.get((c["story"], c["source_ref"])) if c["source_ref"] else None
-        hit = hit or by_text.get((c["story"], _norm(c["text"])))
-        if hit:
-            if hit["status"] == "open":  # refresh affected cases while still open
-                hit["cases_affected"] = sorted(set(hit.get("cases_affected", [])) | set(c["cases_affected"]))
-            continue
-        top += 1
-        q = {"id": f"Q{top}", "status": "open", "raised": today, "decision": None, **c}
-        existing.append(q)
-        if c["source_ref"]:
-            by_ref[(c["story"], c["source_ref"])] = q
-        by_text[(c["story"], _norm(c["text"]))] = q
-    for q in existing:
-        errs = schemas.validate("question", q)
-        if errs:
-            raise ValueError(f"invalid question {q.get('id')}: {errs}")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(existing, indent=2, ensure_ascii=False), encoding="utf-8")
-    path.with_suffix(".md").write_text(render_questions_md(existing), encoding="utf-8")
+    with _LOCK:
+        existing = _load(path, [])
+        by_ref = {(q["story"], q.get("source_ref", "")): q for q in existing if q.get("source_ref")}
+        by_text = {(q["story"], _norm(q["text"])): q for q in existing}
+        top = max([int(q["id"][1:]) for q in existing] + [0])
+        today = date.today().isoformat()
+        for c in _candidates(story_results, run_results):
+            hit = by_ref.get((c["story"], c["source_ref"])) if c["source_ref"] else None
+            hit = hit or by_text.get((c["story"], _norm(c["text"])))
+            if hit:
+                if hit["status"] == "open":  # refresh affected cases while still open
+                    hit["cases_affected"] = sorted(set(hit.get("cases_affected", [])) | set(c["cases_affected"]))
+                continue
+            top += 1
+            q = {"id": f"Q{top}", "status": "open", "raised": today, "decision": None, **c}
+            existing.append(q)
+            if c["source_ref"]:
+                by_ref[(c["story"], c["source_ref"])] = q
+            by_text[(c["story"], _norm(c["text"]))] = q
+        for q in existing:
+            errs = schemas.validate("question", q)
+            if errs:
+                raise ValueError(f"invalid question {q.get('id')}: {errs}")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(existing, indent=2, ensure_ascii=False), encoding="utf-8")
+        path.with_suffix(".md").write_text(render_questions_md(existing), encoding="utf-8")
     return existing
 
 
@@ -127,7 +131,8 @@ def render_questions_md(qs: list[dict]) -> str:
             continue
         lines += [f"## {status.title()} ({len(group)})", ""]
         for q in group:
-            lines.append(f"- **{q['id']}** [{q['story']}] ({q['source']}: {q.get('source_ref', '')}) {q['text']}")
+            lines.append(f"- **{q['id']}** [{q['story']}] ({q['source']}: {q.get('source_ref', '')}) {q['text']}"
+                         + (" (ask the team)" if q.get("ask_team") else ""))
             if q.get("cases_affected"):
                 lines.append(f"  - Cases: {', '.join(q['cases_affected'])}; meanwhile: {q.get('default_label', '')}")
             if q.get("decision"):
@@ -166,32 +171,70 @@ def render_decisions_md(decisions: list[dict]) -> str:
 
 
 def record_decision(question_id: str, answer_path: Path, kn_root=None) -> dict:
+    """The `decide` command: parse a person's answer file and record it."""
+    return record_answer(question_id, parse_answer(Path(answer_path).read_text(encoding="utf-8")), kn_root)
+
+
+def record_answer(question_id: str, ans: dict, kn_root=None, also=()) -> dict:
+    """Record a parsed answer (see `parse_answer`) as a decision and mark the question answered.
+
+    `also`: ids of repeats of the same question; they are marked answered by the same decision."""
     d_dir = _dec_dir(kn_root)
-    qs = _load(d_dir / "questions.json", [])
-    q = next((x for x in qs if x["id"] == question_id), None)
-    if q is None:
-        raise KeyError(question_id)
-    if q["status"] == "answered":
-        raise AlreadyAnswered(f"{question_id} is already answered by {q.get('decision')}")
-    ans = parse_answer(Path(answer_path).read_text(encoding="utf-8"))
-    decisions = _load(d_dir / "decisions.json", [])
-    top = max([int(d["id"].split("-")[1]) for d in decisions] + [0])
-    stories = sorted({q["story"]} | {c.rsplit("-TC", 1)[0] for c in ans["cases_affected"]["removed"]
-                                     + ans["cases_affected"]["changed"]
-                                     + [x for v in ans["cases_affected"]["labelled"].values() for x in v]})
-    dec = {"id": f"D-{top + 1:03d}", "date": ans["date"], "question": question_id, "decided": ans["decided"],
-           "why": ans["why"], "stories": stories, "pages": [q["page"]] if q.get("page") else [],
-           "cases_affected": ans["cases_affected"], "would_change_it": ans["would_change_it"], "legacy_ref": None}
-    errs = schemas.validate("decision", dec)
-    if errs:
-        raise ValueError(f"invalid decision: {errs}")
-    decisions.append(dec)
-    q["status"], q["decision"] = "answered", dec["id"]
-    (d_dir / "decisions.json").write_text(json.dumps(decisions, indent=2, ensure_ascii=False), encoding="utf-8")
-    (d_dir / "decisions.md").write_text(render_decisions_md(decisions), encoding="utf-8")
-    (d_dir / "questions.json").write_text(json.dumps(qs, indent=2, ensure_ascii=False), encoding="utf-8")
-    (d_dir / "questions.md").write_text(render_questions_md(qs), encoding="utf-8")
+    with _LOCK:
+        qs = _load(d_dir / "questions.json", [])
+        q = next((x for x in qs if x["id"] == question_id), None)
+        if q is None:
+            raise KeyError(question_id)
+        if q["status"] == "answered":
+            raise AlreadyAnswered(f"{question_id} is already answered by {q.get('decision')}")
+        decisions = _load(d_dir / "decisions.json", [])
+        top = max([int(d["id"].split("-")[1]) for d in decisions] + [0])
+        stories = sorted({q["story"]} | {c.rsplit("-TC", 1)[0] for c in ans["cases_affected"]["removed"]
+                                         + ans["cases_affected"]["changed"]
+                                         + [x for v in ans["cases_affected"]["labelled"].values() for x in v]})
+        dec = {"id": f"D-{top + 1:03d}", "date": ans["date"], "question": question_id, "decided": ans["decided"],
+               "why": ans["why"], "stories": stories, "pages": [q["page"]] if q.get("page") else [],
+               "cases_affected": ans["cases_affected"], "would_change_it": ans["would_change_it"], "legacy_ref": None}
+        errs = schemas.validate("decision", dec)
+        if errs:
+            raise ValueError(f"invalid decision: {errs}")
+        decisions.append(dec)
+        q["status"], q["decision"] = "answered", dec["id"]
+        for x in qs:
+            if x["id"] in set(also) and x["id"] != question_id and x["status"] == "open":
+                x["status"], x["decision"] = "answered", dec["id"]
+        (d_dir / "decisions.json").write_text(json.dumps(decisions, indent=2, ensure_ascii=False), encoding="utf-8")
+        (d_dir / "decisions.md").write_text(render_decisions_md(decisions), encoding="utf-8")
+        (d_dir / "questions.json").write_text(json.dumps(qs, indent=2, ensure_ascii=False), encoding="utf-8")
+        (d_dir / "questions.md").write_text(render_questions_md(qs), encoding="utf-8")
     return dec
+
+
+def mark_ask_team(ids, on: bool, kn_root=None) -> list[dict]:
+    """Mark (or unmark) open questions as "ask the team later". Status stays open."""
+    d_dir = _dec_dir(kn_root)
+    with _LOCK:
+        qs = _load(d_dir / "questions.json", [])
+        by_id = {q["id"]: q for q in qs}
+        missing = [i for i in ids if i not in by_id]
+        if missing:
+            raise KeyError(missing[0])
+        changed = []
+        for i in ids:
+            q = by_id[i]
+            if q["status"] != "open":
+                continue
+            if on:
+                q["ask_team"] = date.today().isoformat()
+            else:
+                q.pop("ask_team", None)
+            errs = schemas.validate("question", q)
+            if errs:
+                raise ValueError(f"invalid question {i}: {errs}")
+            changed.append(q)
+        (d_dir / "questions.json").write_text(json.dumps(qs, indent=2, ensure_ascii=False), encoding="utf-8")
+        (d_dir / "questions.md").write_text(render_questions_md(qs), encoding="utf-8")
+    return changed
 
 
 # ------------------------------------------------------------------ regeneration

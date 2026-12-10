@@ -215,7 +215,8 @@
       "AUR-201-TC32",
       "AUR-201-TC46"
     ],
-    "default_label": "needs-confirmation"
+    "default_label": "needs-confirmation",
+    "ask_team": "2026-12-10"
   },
   {
     "id": "Q13",
@@ -231,7 +232,8 @@
       "AUR-201-TC02",
       "AUR-201-TC47"
     ],
-    "default_label": "open-flag"
+    "default_label": "open-flag",
+    "ask_team": "2026-12-10"
   },
   {
     "id": "Q14",
@@ -263,7 +265,8 @@
     "cases_affected": [
       "AUR-201-TC55"
     ],
-    "default_label": "open-flag"
+    "default_label": "open-flag",
+    "ask_team": "2026-12-10"
   },
   {
     "id": "Q16",
@@ -407,7 +410,8 @@
       "AUR-201-TC02",
       "AUR-201-TC22"
     ],
-    "default_label": "needs-confirmation"
+    "default_label": "needs-confirmation",
+    "ask_team": "2026-12-10"
   },
   {
     "id": "Q25",
@@ -655,5 +659,45 @@
       "AUR-203-TC23"
     ],
     "default_label": "open-flag"
+  },
+  {
+    "id": "Q41",
+    "status": "open",
+    "raised": "2026-12-10",
+    "decision": null,
+    "source": "story_oq",
+    "source_ref": "AUR-201 OQ1",
+    "story": "AUR-201",
+    "page": null,
+    "text": "(Login A1, known defect, fix confirmed): Today the page shows \"Login failed\" for every refusal. Checked on the test environment on 2 Dec 2026: a wrong password returns status 401 with \"Invalid email or password\" in the reply's \"message\" field, but the page looks for a \"detail\" field and falls back to \"Login failed\". The team confirmed the page will be fixed to read the \"message\" field. AC4 therefore expects the server's own texts: \"Invalid email or password\", \"Too many failed login attempts — try again later\" and \"Account temporarily locked — try again later\". These cases will fail until the fix is released. Still to confirm: the exact texts the user should see for the other refusals (email too long, password too long, too many attempts from one computer, the same email in more than one workspace).",
+    "cases_affected": [],
+    "default_label": "needs-confirmation"
+  },
+  {
+    "id": "Q42",
+    "status": "open",
+    "raised": "2026-12-10",
+    "decision": null,
+    "source": "story_oq",
+    "source_ref": "AUR-201 OQ2",
+    "story": "AUR-201",
+    "page": null,
+    "text": "(Login A2): Is \"Continue with SSO\" shown in the test environment? If it is not, AC5 can only be tested for the \"not shown\" case. Also: a failed single sign-on returns to the Sign in page with no message. Is that intended?",
+    "cases_affected": [],
+    "default_label": "needs-confirmation"
+  },
+  {
+    "id": "Q43",
+    "status": "open",
+    "raised": "2026-12-10",
+    "decision": null,
+    "source": "story_oq",
+    "source_ref": "AUR-201 OQ5",
+    "story": "AUR-201",
+    "page": null,
+    "text": "(Login A3): Lockout (5 failed attempts, about 15 minutes) and the 20-attempts-per-minute limit are defaults that can differ per environment. Confirm the test environment values before writing lockout cases.",
+    "cases_affected": [],
+    "default_label": "needs-confirmation",
+    "ask_team": "2026-12-10"
   }
 ]

@@ -546,3 +546,247 @@ def test_dashboard_screenshots(make):
         page.screenshot(path=str(SHOTS / f"dashboard-1280-{theme}.png"), full_page=True)
         page.locator("#dStories").screenshot(path=str(SHOTS / f"dashboard-stories-1280-{theme}.png"))
         assert_clean(page, "#pane")
+
+
+# ---------------------------------------------------------------- open questions chat (spec Phase1/improvements/open-questions-chat/04)
+def test_questions_chat_kan5(make):
+    import json
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    w, page = make(width=1280)
+    open_story(page, "KAN-5")
+    page.wait_for_selector("#qBtn:not([hidden])")
+    counts = page.evaluate("S.q.data.counts")
+    assert page.inner_text("#qBadge") == f"{counts['story']} · {counts['total']}"
+    if counts != {"story": 11, "total": 54}:
+        print("knowledge changed since 2026-12-10:", counts)
+    else:
+        assert page.inner_text("#qBadge") == "11 · 54"
+    assert page.locator("#qLine").is_visible() and f"Open questions: {counts['story']}" in page.inner_text("#qLine")
+    assert "Open questions (" not in page.inner_text("#pane")
+    # give KAN-5 saved cases (fake LLM) so the finish screen can offer a re-generate
+    page.click("#genBtn")
+    page.wait_for_selector(".case", timeout=60000)
+    page.wait_for_function("S.q.data && S.q.data.counts.story > 0")
+    page.click("#qLine")
+    page.wait_for_selector("#qCard")
+    body = page.inner_text("#qStatus")
+    total = page.evaluate("S.q.data.counts.total")
+    assert f"You have {total} open question" in body and "Let's start with KAN-5" in body
+    team0 = page.evaluate("S.q.queue.filter(x => x.st === 'team').length")
+    # no repeated texts in KAN-5's queue
+    texts = page.evaluate("S.q.queue.filter(x => x.key === 'KAN-5').map(x => x.entry.text.toLowerCase().replace(/\\s+/g, ' ').trim())")
+    assert len(texts) == len(set(texts)) > 0
+    assert page.inner_text("#qNum") == f"Question 1 of {total}"
+    assert "KAN-5 · story question 1 of" in page.inner_text("#qCard") and "Why: " in page.inner_text("#qCard")
+    # 1) answer
+    first = page.evaluate("S.q.queue[S.q.pos].entry")
+    before = page.evaluate("S.q.data.counts")
+    page.fill("#qAns", "Yes, this is intended.")
+    page.click("#qSave")
+    page.wait_for_function("S.q.answered.length === 1")
+    assert "Saved as D-" in page.inner_text("#qStatus")
+    page.wait_for_function(f"S.q.data.counts.total === {before['total'] - 1}")
+    decs = json.loads((w.cfg.knowledge_dir / "decisions" / "decisions.json").read_text(encoding="utf-8"))
+    qs = {q["id"]: q for q in json.loads((w.cfg.knowledge_dir / "decisions" / "questions.json").read_text(encoding="utf-8"))}
+    assert qs[decs[-1]["question"]]["status"] == "answered" and "Answer: Yes, this is intended." in decs[-1]["decided"]
+    if first["stored"]:
+        assert decs[-1]["question"] == first["ids"][0]
+    # 2) skip, 3) ask the team, then back shows the marked card
+    page.click("#qSkip")
+    page.wait_for_selector("#qCard")
+    marked_text = page.evaluate("S.q.queue[S.q.pos].entry.text")
+    page.click("#qTeam")
+    page.wait_for_function(f"S.q.queue.filter(x => x.st === 'team').length === {team0 + 1}")
+    page.click("#qPrev")
+    assert page.inner_text("#qTeam") == "Unmark" and page.locator("#qMarked").is_visible()
+    for theme in ("light", "dark"):
+        page.evaluate(f"setTheme('{theme}')")
+        page.locator("#qChat").screenshot(path=str(SHOTS / f"qchat-1280-{theme}.png"))
+    page.evaluate("setTheme('light')")
+    # finish: affected story, re-generate, copy
+    page.click("#qFinish")
+    page.wait_for_selector("#qFinishView")
+    fin = page.inner_text("#qFinishView")
+    assert f"Answered 1 · skipped 1 · ask the team {team0 + 1}" in fin and "KAN-5" in fin
+    page.wait_for_function("!document.querySelector('#qCopy').disabled")
+    page.evaluate("() => { navigator.clipboard.writeText = () => Promise.reject(new Error('denied')); }")
+    page.click("#qCopy")
+    team = page.input_value("#qTeamText")
+    assert team.startswith("Questions for the team") and "KAN-5" in team and marked_text[:40] in team
+    assert not page.locator("#qRegen").is_disabled()
+    page.click("#qRegen")  # the fixture accepts the confirm dialog
+    page.wait_for_selector("#qFinishView .qaff[data-story='KAN-5'] .qm")
+    assert "re-generate:" in page.inner_text("#qFinishView .qaff[data-story='KAN-5']")
+    assert w.qm.writes() == []
+    page.click("#qClose")
+    assert page.locator("#qChat").is_hidden()
+    page.screenshot(path=str(SHOTS / "qchat-button-1280.png"))
+    btn, bar = page.locator("#qBtn").bounding_box(), page.locator("#previewBtn").bounding_box()
+    if bar:
+        assert btn["x"] > bar["x"] + bar["width"] or btn["y"] + btn["height"] < bar["y"], (btn, bar)
+    assert_clean(page)
+
+
+# ---------------------------------------------------------------- chat navigation, filters, big view (open-questions-chat follow-up)
+def _chat(w, page, key="KAN-4"):
+    """Open the chat on a story. Marks copied from the real knowledge are cleared in the test copy first,
+    so the tests start from a known state."""
+    import json
+    qp = w.cfg.knowledge_dir / "decisions" / "questions.json"
+    qs = json.loads(qp.read_text(encoding="utf-8"))
+    for q in qs:
+        q.pop("ask_team", None)
+    qp.write_text(json.dumps(qs, indent=2, ensure_ascii=False), encoding="utf-8")
+    open_story(page, key)
+    page.wait_for_selector("#qLine:not([hidden])")
+    page.click("#qLine")
+    page.wait_for_selector("#qCard")
+    return page.evaluate("S.q.queue.length")
+
+
+def _num(page):
+    return page.inner_text("#qNum")
+
+
+def test_qchat_back_forward_jump(make):
+    w, page = make(width=1280)
+    n = _chat(w, page)
+    assert n > 16 and _num(page) == f"Question 1 of {n}"
+    assert page.locator("#qPrev").is_disabled()
+    sts = page.evaluate("S.q.queue.map(x => x.st)")
+    page.click("#qFwd")
+    assert _num(page) == f"Question 2 of {n}"
+    page.click("#qFwd")
+    assert _num(page) == f"Question 3 of {n}"
+    page.click("#qPrev")
+    assert _num(page) == f"Question 2 of {n}"
+    assert page.evaluate("S.q.queue.map(x => x.st)") == sts  # Forward/Back mark nothing
+    # jump straight to a number
+    page.fill("#qJump", "16")
+    page.click("#qJumpGo")
+    assert _num(page) == f"Question 16 of {n}" and page.get_attribute("#qCard", "data-num") == "16"
+    page.fill("#qJump", str(n + 5))
+    page.press("#qJump", "Enter")
+    assert f"from 1 to {n}" in page.inner_text("#qChat") and _num(page) == f"Question 16 of {n}"
+    page.fill("#qJump", str(n))
+    page.click("#qJumpGo")
+    assert _num(page) == f"Question {n} of {n}" and page.locator("#qFwd").is_disabled()
+    assert w.qm.writes() == []
+    assert_clean(page)
+
+
+def test_qchat_filters_and_single_status(make):
+    w, page = make(width=1280)
+    n = _chat(w, page)
+    team0 = page.evaluate("S.q.queue.filter(x => x.st === 'team').length")
+    assert page.get_attribute("#qf-all", "aria-pressed") == "true"
+    page.click("#qSkip")
+    page.click("#qSkip")
+    assert _num(page) == f"Question 3 of {n}"
+    # only the latest short status, never a stack
+    assert page.locator("#qChat .qmsg.bot").count() == 1 and "Skipped question 2" in page.inner_text("#qStatus")
+    page.click("#qTeam")
+    page.wait_for_function(f"S.q.queue.filter(x => x.st === 'team').length === {team0 + 1}")
+    counts = {f: page.inner_text(f"#qf-{f} b") for f in ("all", "open", "skipped", "team")}
+    assert counts == {"all": str(n), "open": str(n), "skipped": "2", "team": str(team0 + 1)}
+    # Skipped: only the two skipped, with their mark, answerable
+    page.click("#qf-skipped")
+    assert page.get_attribute("#qf-skipped", "aria-pressed") == "true"
+    assert _num(page) == f"Question 1 of {n}" and "Skipped" in page.inner_text("#qCard .qtag")
+    assert page.locator("#qAns").is_visible() and page.locator("#qPrev").is_disabled()
+    page.click("#qFwd")
+    assert _num(page) == f"Question 2 of {n}" and page.locator("#qFwd").is_disabled()
+    # Ask the team: the one just marked is in it, with Unmark
+    page.click("#qf-team")
+    nums = page.evaluate("S.q.queue.filter(x => x.st === 'team').map(x => x.num)")
+    assert 3 in nums
+    page.fill("#qJump", "3")
+    page.click("#qJumpGo")
+    assert page.inner_text("#qTeam") == "Unmark" and page.locator("#qMarked").is_visible()
+    assert page.get_attribute("#qf-team", "aria-pressed") == "true"
+    # jumping to a number outside the filter switches to All
+    page.fill("#qJump", "5")
+    page.click("#qJumpGo")
+    assert _num(page) == f"Question 5 of {n}" and page.get_attribute("#qf-all", "aria-pressed") == "true"
+    # answer a skipped question later: Unanswered drops by one
+    page.click("#qf-skipped")
+    page.fill("#qAns", "Answered after skipping.")
+    page.click("#qSave")
+    page.wait_for_function("S.q.answered.length === 1")
+    assert page.inner_text("#qf-open b") == str(n - 1) and page.inner_text("#qf-skipped b") == "1"
+    assert w.qm.writes() == []
+
+
+def test_qchat_back_to_questions_and_reopen(make):
+    w, page = make(width=1280)
+    n = _chat(w, page)
+    page.evaluate("window.__noReload = 1")
+    page.click("#qSkip")
+    page.click("#qTeam")
+    page.wait_for_selector("#qFinish")
+    page.click("#qFinish")
+    page.wait_for_selector("#qFinishView")
+    assert not page.locator("#qFinSkipped").is_disabled()
+    page.click("#qFinSkipped")
+    page.wait_for_selector("#qCard")
+    assert page.get_attribute("#qf-skipped", "aria-pressed") == "true" and _num(page) == f"Question 1 of {n}"
+    page.click("#qFinish")
+    page.click("#qFinTeam")
+    assert page.get_attribute("#qf-team", "aria-pressed") == "true" and "Ask the team" in page.inner_text("#qCard .qtag")
+    page.click("#qFinish")
+    page.click("#qBackQs")
+    page.wait_for_selector("#qCard")
+    # close on the summary, reopen: back on the questions, never the old summary
+    page.click("#qf-all")
+    page.fill("#qJump", "7")
+    page.click("#qJumpGo")
+    page.click("#qFinish")
+    page.click("#qClose")
+    assert page.locator("#qChat").is_hidden()
+    page.click("#qBtn")
+    page.wait_for_selector("#qCard")
+    assert page.locator("#qFinishView").count() == 0 and _num(page) == f"Question 7 of {n}"
+    # close with the x and reopen from the story line: still where I left off
+    page.click("#qX")
+    page.click("#qLine")
+    page.wait_for_selector("#qCard")
+    assert _num(page) == f"Question 7 of {n}"
+    assert page.evaluate("window.__noReload") == 1
+    assert w.qm.writes() == []
+
+
+def test_qchat_expand_shrink(make):
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    w, page = make(width=1280)
+    n = _chat(w, page)
+    small = page.locator("#qChat").bounding_box()
+    page.click("#qExpand")
+    assert "big" in page.get_attribute("#qChat", "class")
+    big = page.locator("#qChat").bounding_box()
+    assert big["width"] > 1000 and big["width"] > small["width"]
+    assert page.locator("#qList .qli").count() == n and page.locator("#qHist").is_visible()
+    page.click("#qList .qli[data-num='3']")
+    assert _num(page) == f"Question 3 of {n}"
+    assert page.get_attribute("#qList .qli[data-num='3']", "aria-current") == "true"
+    page.click("#qSkip")
+    assert "Skipped" in page.inner_text("#qList .qli[data-num='3']")
+    assert "Skipped Q3" in page.inner_text("#qHist")
+    for b in ("#qSave", "#qSkip", "#qTeam", "#qPrev", "#qFwd", "#qJumpGo", "#qFinish", "#qShrink"):
+        assert page.locator(b).is_visible(), b
+    for theme in ("light", "dark"):
+        page.evaluate(f"setTheme('{theme}')")
+        page.screenshot(path=str(SHOTS / f"qchat-big-1280-{theme}.png"))
+    page.evaluate("setTheme('light')")
+    page.click("#qShrink")
+    assert "big" not in page.get_attribute("#qChat", "class") and page.locator("#qList").count() == 0
+    assert _num(page) == f"Question 4 of {n}"
+    page.screenshot(path=str(SHOTS / "qchat-small-1280.png"))
+    # Esc in the big view shrinks first, then closes
+    page.click("#qExpand")
+    page.focus("#qAns")
+    page.keyboard.press("Escape")
+    assert "big" not in page.get_attribute("#qChat", "class") and page.locator("#qChat").is_visible()
+    page.focus("#qAns")
+    page.keyboard.press("Escape")
+    assert page.locator("#qChat").is_hidden()
+    assert_clean(page)

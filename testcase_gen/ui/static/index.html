@@ -201,6 +201,53 @@ table.pv th{color:var(--muted);font-weight:650}
 .toast.show{display:block}
 footer{flex:none;color:var(--muted);font-size:12px;text-align:center;padding:6px;border-top:1px solid var(--line);background:var(--card)}
 
+/* open questions chat (spec Phase1/improvements/open-questions-chat/04): existing colour variables only */
+.qbtn{position:fixed;right:18px;bottom:44px;z-index:15;display:flex;gap:8px;align-items:center;border:0;border-radius:999px;padding:10px 16px;background:var(--accent);color:var(--accent-ink);font-weight:650;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+.qbtn .qbadge{background:var(--card);color:var(--ink);border-radius:999px;padding:1px 8px;font-size:12px}
+.qbtn[hidden],.qchat[hidden],.qline[hidden]{display:none}
+.qchat{position:fixed;right:18px;bottom:96px;z-index:16;width:380px;max-height:70vh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+@media (max-width:600px){.qchat{width:calc(100vw - 24px);right:12px}}
+.qhead{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:650}
+.qhead .sp{flex:1}
+.qbody{overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.qmsg{background:var(--soft);border-radius:10px;padding:8px 10px}
+.qcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.qcard .qk{font-size:12px;color:var(--muted);font-weight:650;margin-bottom:4px}
+.qcard .qt{white-space:pre-line;margin-bottom:6px}
+.qcard .qm{font-size:13px;color:var(--muted);margin:2px 0}
+.qopts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.qopt{border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--ink);font-size:13px;cursor:pointer}
+.qchat textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px 8px;font:inherit;font-size:14px}
+.qrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qrow .btn{padding:6px 12px;font-size:13px;min-height:30px;border-radius:9px}
+.qerr{color:var(--bad-ink);font-size:13px}
+.qline{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:9px 14px;margin-bottom:14px;font-weight:650;cursor:pointer}
+.qline .go{color:var(--accent);font-weight:600}
+.qaff{margin:2px 0;font-size:13px}
+.qcol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.qnav{display:flex;flex-direction:column;gap:6px}
+.qfilters{display:flex;flex-wrap:wrap;gap:4px}
+.qf{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--card);color:var(--ink);font-size:12px;cursor:pointer}
+.qf[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.qpos{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:650}
+.qpos .sp{flex:1}
+.qpos .qarrow{padding:2px 10px;min-height:26px;font-size:14px}
+.qpos .btn{padding:3px 9px;min-height:26px;font-size:12px;border-radius:8px}
+.qpos input{width:56px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:3px 6px;font:inherit;font-size:13px}
+.qtag{display:inline-block;border-radius:999px;padding:0 7px;font-size:11px;font-weight:650;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.qtag.answered{color:var(--accent)}
+body:has(.qchat.big:not([hidden])) .qbtn{display:none}
+.qchat.big{left:32px;right:32px;top:32px;bottom:32px;width:auto;max-height:none}
+.qchat.big .qbody{flex:1;display:grid;grid-template-columns:minmax(220px,300px) 1fr minmax(200px,260px);gap:12px;overflow:hidden;min-height:0}
+.qchat.big .qcol{overflow:auto;min-height:0}
+.qlist{gap:2px}
+.qli{display:flex;gap:6px;align-items:flex-start;text-align:left;border:1px solid transparent;border-radius:8px;padding:5px 6px;background:none;color:var(--ink);font-size:12px;cursor:pointer}
+.qli:hover{background:var(--soft)}
+.qli.cur{border-color:var(--accent);background:var(--soft)}
+.qli .qn{min-width:22px;color:var(--muted);font-weight:650}
+.qli .qlt{flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.qhist .qh{font-size:12px;padding:3px 0;border-bottom:1px solid var(--line)}
+@media (max-width:900px){.qchat.big{left:8px;right:8px;top:8px;bottom:8px}.qchat.big .qbody{grid-template-columns:1fr;overflow:auto}.qchat.big .qcol{overflow:visible}}
 /* dashboard (spec Phase1/improvements/dashboard/03): existing colour variables only */
 .pane.dash{max-width:1240px}
 .dhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -412,7 +459,7 @@ async function loadDetail(){
     if (!S.dirty) S.draft = d.testcases ? clone(d.testcases.test_cases) : null;
     if (d.job && d.job.kind === "generate") watchJob(d.job.job_id);
   } catch (e) { S.detail = {error: e}; }
-  renderRight(); refreshListQuietly();
+  renderRight(); refreshListQuietly(); loadQuestions();
 }
 async function refreshListQuietly(){
   try { S.list = await api("GET", "/api/stories"); renderLeft(); } catch (e) { /* keep the old list */ }
@@ -446,9 +493,7 @@ function renderRight(){
     const ac = el("details", {class: "box2 ac", open: true}, el("summary", {text: `Acceptance criteria (${story.acceptance_criteria.length})`}),
       el("ol", {}, story.acceptance_criteria.map(a => el("li", {text: a.text, title: a.id}))));
     p.append(ac);
-    const oq = (story.open_questions || []).map(q => q.text).concat((d.questions || []).map(q => q.text));
-    if (oq.length) p.append(el("details", {class: "box2"}, el("summary", {text: `Open questions (${oq.length})`}),
-      el("ul", {}, oq.map(t => el("li", {text: t})))));
+    p.append(qLine(d.key));
   }
   const warns = (d.warnings || []).concat(d.testcases ? d.testcases.warnings : []);
   if (warns.length) p.append(el("div", {class: "note"}, el("b", {text: "Warnings"}), el("ul", {class: "plist"}, warns.map(w => el("li", {text: w})))));
@@ -969,6 +1014,301 @@ function dashStories(rows){
           text: r.last_run ? new Date(r.last_run).toLocaleDateString(undefined, {day: "numeric", month: "short"}) : "–"})))))));
 }
 
+/* ------------------------------------------------------------------ open questions chat */
+/* Spec Phase1/improvements/open-questions-chat/04. Guided Q&A over the existing questions/decisions store:
+   no LLM, nothing sent to Jira or QMetry. Answers become decisions; re-generate uses the normal generate. */
+S.q = {data: null, open: false, queue: null, pos: 0, filter: "all", big: false, view: "card", status: "", hist: [],
+       answered: [], jobs: {}, err: "", busy: false, teamText: null, teamN: 0};
+const Q_FILTERS = [["all", "All"], ["open", "Unanswered"], ["skipped", "Skipped"], ["team", "Ask the team"]];
+const Q_TAG = {skipped: "Skipped", team: "Ask the team", answered: "Answered"};
+function qBlocks(){ return (S.q.data && S.q.data.stories) || []; }
+function qStoryCount(key){ const b = qBlocks().find(x => x.key === key); return b ? b.entries.length : 0; }
+function qTotal(){ return (S.q.data && S.q.data.counts && S.q.data.counts.total) || 0; }
+function qTC(id){ const m = /-(TC\d+)$/.exec(id || ""); return m ? m[1] : id; }
+function qNorm(key, t){ return key + "|" + String(t || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+async function loadQuestions(){
+  try { S.q.data = await api("GET", "/api/questions?selected=" + encodeURIComponent(S.cur || "")); }
+  catch (e) { return; }
+  renderQBtn(); updateQLine();
+}
+function renderQBtn(){
+  const b = $("#qBtn"); if (!b) return;
+  const total = qTotal(), here = S.cur ? qStoryCount(S.cur) : null;
+  b.hidden = total === 0 && !S.q.open;
+  $("#qBadge").textContent = here === null ? String(total) : `${here} · ${total}`;
+  b.setAttribute("aria-label", here === null ? `Open questions: ${total} in total` : `Open questions: ${here} for this story, ${total} in total`);
+}
+function qLine(key){
+  const n = qStoryCount(key);
+  return el("button", {class: "qline", id: "qLine", hidden: !n, onclick: () => openChat(key)},
+    `Open questions: ${n} · `, el("span", {class: "go", text: "Answer in chat"}));
+}
+function updateQLine(){
+  const b = $("#qLine"); if (!b || !S.detail) return;
+  b.replaceWith(qLine(S.detail.key));
+}
+/* the queue keeps a fixed order (story by story); each item has a status: open | skipped | team | answered */
+function qItem(b, e, i){ return {key: b.key, summary: b.summary, entry: e, idx: i + 1, n: b.entries.length, num: 0, st: e.ask_team ? "team" : "open", done: null}; }
+function qBuild(){
+  S.q.queue = [];
+  for (const b of qBlocks()) b.entries.forEach((e, i) => S.q.queue.push(qItem(b, e, i)));
+  S.q.queue.forEach((it, i) => it.num = i + 1);
+  S.q.pos = 0; S.q.filter = "all"; S.q.view = S.q.queue.length ? "card" : "finish";
+  const stories = qBlocks().length, first = qBlocks()[0];
+  S.q.status = first ? `You have ${qTotal()} open question${qTotal() === 1 ? "" : "s"} in ${stories} ${stories === 1 ? "story" : "stories"}. Let's start with ${first.key} (${first.entries.length}).`
+                     : "There are no open questions.";
+}
+/* on reopen: refresh ids and marks of known questions, add new ones (e.g. after a re-generate) at the end */
+function qMerge(){
+  const known = new Map(S.q.queue.map(it => [qNorm(it.key, it.entry.text), it]));
+  let added = 0;
+  for (const b of qBlocks()) b.entries.forEach((e, i) => {
+    const it = known.get(qNorm(b.key, e.text));
+    if (it){ if (it.st !== "answered"){ it.entry = e; if (e.ask_team) it.st = "team"; else if (it.st === "team") it.st = "open"; } }
+    else { const n = qItem(b, e, i); n.num = S.q.queue.length + 1; S.q.queue.push(n); added += 1; }
+  });
+  if (added) S.q.status = `${plural(added, "new question")} added at the end.`;
+}
+async function openChat(key){
+  let data;
+  try { data = await api("GET", "/api/questions?selected=" + encodeURIComponent(key || S.cur || "")); }
+  catch (e) { if (!S.q.queue){ toast(e.message); return; } }
+  if (data) S.q.data = data;
+  if (!S.q.queue) qBuild();
+  else {
+    if (data) qMerge();
+    if (S.q.view !== "card") S.q.view = "card";          // never reopen on an old summary
+    if (S.q.pos >= S.q.queue.length) S.q.pos = Math.max(0, S.q.queue.length - 1);
+    const cur = qCur();
+    if (key && cur && cur.key !== key){
+      const i = S.q.queue.findIndex(it => it.key === key && it.st !== "answered");
+      if (i >= 0){ S.q.filter = "all"; S.q.pos = i; }
+    }
+    if (!S.q.queue.length) S.q.view = "finish";
+  }
+  S.q.open = true; renderQBtn(); renderChat();
+}
+function closeChat(){ S.q.open = false; const c = $("#qChat"); if (c) c.hidden = true; renderQBtn(); const b = $("#qBtn"); if (b) b.focus(); }
+function qCur(){ return S.q.queue && S.q.queue[S.q.pos]; }
+function qIn(f, it){ return f === "all" || (f === "open" ? it.st !== "answered" : it.st === f); }
+function qCount(f){ return (S.q.queue || []).filter(it => qIn(f, it)).length; }
+function qNeighbour(d){
+  const q = S.q.queue || [];
+  for (let i = S.q.pos + d; i >= 0 && i < q.length; i += d) if (qIn(S.q.filter, q[i])) return i;
+  return -1;
+}
+function qSay(t){ S.q.status = t; }
+function qLog(t){ const d = new Date(); S.q.hist.push({t: `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`, text: t}); }
+function qGo(i){
+  const prev = qCur(), nx = S.q.queue[i]; if (!nx) return;
+  S.q.pos = i; S.q.view = "card"; S.q.err = "";
+  if (prev && prev.key !== nx.key){
+    const left = S.q.queue.filter(x => x.key === nx.key && x.st !== "answered").length;
+    qSay(`Now ${nx.key} (${plural(left, "open question")}).`);
+  }
+  renderChat();
+}
+function qStep(d){ const i = qNeighbour(d); if (i >= 0) qGo(i); }
+/* after Save / Skip / Ask the team: move on inside the filter; at the end show the summary */
+function qAdvance(){
+  const i = qNeighbour(1);
+  if (i >= 0) return qGo(i);
+  qFinish();
+}
+function qSetFilter(f){
+  S.q.filter = f; S.q.err = "";
+  const cur = qCur();
+  if (!cur || !qIn(f, cur)){
+    const i = S.q.queue.findIndex(it => qIn(f, it));
+    if (i >= 0) S.q.pos = i;
+  }
+  S.q.view = "card"; renderChat();
+}
+function qJump(){
+  const v = parseInt(($("#qJump") || {}).value, 10), N = S.q.queue.length;
+  if (!(v >= 1 && v <= N)){ S.q.err = `Type a number from 1 to ${N}.`; return renderChat(); }
+  if (!qIn(S.q.filter, S.q.queue[v - 1])) S.q.filter = "all";
+  qGo(v - 1);
+}
+async function qSave(){
+  const it = qCur(); const ans = ($("#qAns") || {}).value || ""; const why = ($("#qWhy") || {}).value || "";
+  if (!ans.trim()){ S.q.err = "Type an answer or pick an option first."; return renderChat(); }
+  S.q.busy = true; renderChat();
+  try {
+    const r = await api("POST", "/api/questions/answer", {id: it.entry.id, answer: ans, why, selected: it.key});
+    it.done = r.decision; it.st = "answered"; S.q.answered.push({key: it.key, decision: r.decision});
+    S.q.data.counts = r.counts;
+    qLog(`Answered Q${it.num} (${it.key}) → ${r.decision.id}`);
+    qSay(`Saved as ${r.decision.id} for ${it.key}. ${r.counts.story || 0} open in this story, ${r.counts.total} in total.`);
+    S.q.busy = false; await loadQuestions(); qAdvance();
+  } catch (e) { S.q.busy = false; S.q.err = e.message; renderChat(); }
+}
+function qSkip(){
+  const it = qCur(); S.q.err = "";
+  if (it.st === "open") it.st = "skipped";
+  qLog(`Skipped Q${it.num} (${it.key})`);
+  qSay(`Skipped question ${it.num}. It stays in the list under Skipped.`);
+  qAdvance();
+}
+async function qTeam(){
+  const it = qCur(); const on = it.st !== "team"; S.q.busy = true; renderChat();
+  try {
+    await api("POST", "/api/questions/ask-team", {id: it.entry.id, on, selected: it.key});
+    it.entry.ask_team = on; it.st = on ? "team" : "open"; S.q.busy = false;
+    qLog(`${on ? "Marked ask the team" : "Unmarked"} Q${it.num} (${it.key})`);
+    if (on){ qSay(`Question ${it.num} marked: ask the team later.`); qAdvance(); }
+    else { qSay(`Question ${it.num} unmarked.`); renderChat(); }
+  } catch (e) { S.q.busy = false; S.q.err = e.message; renderChat(); }
+}
+async function qLoadTeam(){
+  try { S.q.teamN = (await api("GET", "/api/questions/team-text")).n; } catch (e) { S.q.teamN = 0; }
+  if (S.q.view === "finish") renderChat();
+}
+function qFinish(){ S.q.view = "finish"; S.q.err = ""; renderChat(); qLoadTeam(); }
+function qBackTo(f){ S.q.view = "card"; if (f) return qSetFilter(f); renderChat(); }
+function qAffected(){
+  const by = {};
+  for (const a of S.q.answered) for (const k of a.decision.stories) {
+    by[k] = by[k] || new Set(); (a.decision.cases_changed || []).forEach(c => by[k].add(c));
+  }
+  return Object.entries(by).map(([key, cs]) => {
+    const row = ((S.list && S.list.stories) || []).find(r => r.key === key);
+    return {key, cases: [...cs], generated: !(row && row.status === "none")};
+  });
+}
+async function qRegen(){
+  const aff = qAffected().filter(a => a.generated);
+  if (!aff.length) return;
+  let msg = `Re-generate ${aff.map(a => a.key).join(", ")} with your answers?\n\nDrafts are replaced; your edits are kept in history. Nothing is sent to QMetry.`;
+  if (S.dirty && aff.some(a => a.key === S.cur)) msg += "\n\nYou have unsaved changes in the open story; they will be lost.";
+  if (!confirm(msg)) return;
+  for (const a of aff){
+    try {
+      const r = await api("POST", `/api/stories/${encodeURIComponent(a.key)}/generate`, {mode: "regenerate"});
+      S.q.jobs[a.key] = "queued"; qWatch(a.key, r.job_id); qLog(`Re-generate started for ${a.key}`);
+    } catch (e) { S.q.jobs[a.key] = e.status === 409 ? "busy, skipped" : "failed to start: " + e.message; }
+  }
+  renderChat();
+}
+function qWatch(key, id){
+  const ms = (S.meta && S.meta.poll_ms) || 1000;
+  const t = setInterval(async () => {
+    let j; try { j = await api("GET", "/api/jobs/" + id); } catch (e) { clearInterval(t); return; }
+    S.q.jobs[key] = j.state;
+    if (!["queued", "running"].includes(j.state)){
+      clearInterval(t);
+      if (S.cur === key && S.detail && S.detail.internal_key === j.internal_key){ resetEdit(); S.filter = null; await loadDetail(); }
+      else { refreshListQuietly(); loadQuestions(); }
+    }
+    if (S.q.open && S.q.view === "finish") renderChat();
+  }, ms);
+}
+async function qCopy(){
+  let t;
+  try { t = await api("GET", "/api/questions/team-text"); } catch (e) { return toast(e.message); }
+  S.q.teamText = null;
+  try { await navigator.clipboard.writeText(t.text); toast(`Copied ${plural(t.n, "question")}.`); }
+  catch (e) { S.q.teamText = t.text; }
+  renderChat();
+  const ta = $("#qTeamText"); if (ta){ ta.focus(); ta.select(); }
+}
+function qTag(st){ return Q_TAG[st] ? el("span", {class: "qtag " + st, text: Q_TAG[st]}) : null; }
+function qNav(){
+  const q = S.q.queue || [], it = qCur(), N = q.length;
+  return el("div", {class: "qnav"},
+    el("div", {class: "qfilters", role: "group", "aria-label": "Show"},
+      Q_FILTERS.map(([f, label]) => el("button", {class: "qf", id: "qf-" + f, "aria-pressed": String(S.q.filter === f),
+        onclick: () => qSetFilter(f)}, `${label} `, el("b", {text: String(qCount(f))})))),
+    el("div", {class: "qpos"},
+      el("button", {class: "btn small sec qarrow", id: "qPrev", "aria-label": "Previous question", disabled: S.q.busy || qNeighbour(-1) < 0, onclick: () => qStep(-1)}, "←"),
+      el("span", {id: "qNum", text: it && S.q.view === "card" ? `Question ${it.num} of ${N}` : `${N} questions`}),
+      el("button", {class: "btn small sec qarrow", id: "qFwd", "aria-label": "Next question", disabled: S.q.busy || qNeighbour(1) < 0, onclick: () => qStep(1)}, "→"),
+      el("span", {class: "sp"}),
+      el("label", {class: "qm", for: "qJump", text: "Go to"}),
+      el("input", {id: "qJump", type: "number", min: 1, max: N, inputmode: "numeric", "aria-label": "Question number",
+        onkeydown: ev => { if (ev.key === "Enter"){ ev.preventDefault(); qJump(); } }}),
+      el("button", {class: "btn small sec", id: "qJumpGo", onclick: qJump}, "Go")));
+}
+function qCard(it){
+  const e = it.entry, ro = it.st === "answered";
+  const caseBits = e.cases.map(c => S.cur === it.key ? caseLink(c) : el("span", {text: qTC(c)}));
+  return el("div", {class: "qcard", id: "qCard", dataset: {id: e.id, num: String(it.num)}},
+    el("div", {class: "qk"}, `${it.key} · story question ${it.idx} of ${it.n} `, qTag(it.st)),
+    el("div", {class: "qt", text: e.text}),
+    el("div", {class: "qm", text: "Why: " + e.why}),
+    (e.acs.length || e.cases.length) ? el("div", {class: "qm"}, e.acs.length ? `ACs: ${e.acs.join(", ")}` : "",
+      e.acs.length && e.cases.length ? " · " : "", e.cases.length ? ["Cases: ", caseBits.map((x, i) => [i ? ", " : "", x])] : "") : null,
+    it.st === "team" ? el("div", {class: "qm", id: "qMarked", text: "Marked: ask the team"}) : null,
+    ro ? el("div", {class: "qmsg", text: `Answered: ${it.done ? it.done.id : ""}`}) : [
+      e.options.length ? el("div", {class: "qopts", role: "group", "aria-label": "Options"},
+        e.options.map(o => el("button", {class: "qopt", onclick: () => { const a = $("#qAns"); a.value = o; a.focus(); }}, o))) : null,
+      el("textarea", {id: "qAns", rows: 2, "aria-label": "Your answer", placeholder: "Type a short answer",
+        onkeydown: ev => { if (ev.key === "Enter" && ev.ctrlKey){ ev.preventDefault(); qSave(); } }}),
+      el("details", {}, el("summary", {class: "qm", text: "Why (optional)"}), el("textarea", {id: "qWhy", rows: 2, "aria-label": "Why"}))],
+    S.q.err ? el("div", {class: "qerr", text: S.q.err}) : null,
+    ro ? null : el("div", {class: "qrow"},
+      el("button", {class: "btn small", id: "qSave", disabled: S.q.busy, onclick: qSave}, "Save answer"),
+      el("button", {class: "btn small sec", id: "qSkip", disabled: S.q.busy, onclick: qSkip}, "Skip"),
+      el("button", {class: "btn small sec", id: "qTeam", disabled: S.q.busy, onclick: qTeam}, it.st === "team" ? "Unmark" : "Ask the team later")));
+}
+function qFinishView(){
+  const aff = qAffected(), regen = aff.filter(a => a.generated), sk = qCount("skipped"), tm = qCount("team");
+  return el("div", {class: "qcard", id: "qFinishView"},
+    el("div", {class: "qt", text: `Answered ${S.q.answered.length} · skipped ${sk} · ask the team ${tm}`}),
+    aff.length ? [el("div", {class: "qm", text: "Affected by your answers:"}),
+      aff.map(a => el("div", {class: "qaff", dataset: {story: a.key}}, el("b", {text: a.key}), ": ",
+        a.generated ? (a.cases.length ? a.cases.map(qTC).join(", ") : "no cases listed") : "Not generated yet; the answer is used on the first generate",
+        S.q.jobs[a.key] ? el("span", {class: "qm", text: ` · re-generate: ${S.q.jobs[a.key]}`}) : null))]
+      : el("div", {class: "qm", text: "No answers saved in this session."}),
+    S.q.queue && S.q.queue.length ? el("div", {class: "qrow"},
+      el("button", {class: "btn small sec", id: "qBackQs", onclick: () => qBackTo(null)}, "Back to questions"),
+      el("button", {class: "btn small sec", id: "qFinSkipped", disabled: !sk, onclick: () => qBackTo("skipped")}, `Skipped (${sk})`),
+      el("button", {class: "btn small sec", id: "qFinTeam", disabled: !tm, onclick: () => qBackTo("team")}, `Ask the team (${tm})`)) : null,
+    el("div", {class: "qrow"},
+      el("button", {class: "btn small", id: "qRegen", disabled: !regen.length || Object.keys(S.q.jobs).length > 0, onclick: qRegen}, `Re-generate affected stories (${regen.length})`),
+      el("button", {class: "btn small sec", id: "qCopy", disabled: !S.q.teamN, onclick: qCopy}, `Copy questions for the team (${S.q.teamN})`),
+      el("button", {class: "btn small sec", id: "qClose", onclick: closeChat}, "Close")),
+    S.q.teamText !== null ? el("textarea", {id: "qTeamText", rows: 6, readonly: true, "aria-label": "Questions for the team"}, S.q.teamText) : null);
+}
+function qListView(){
+  const rows = (S.q.queue || []).filter(it => qIn(S.q.filter, it));
+  return el("div", {class: "qcol qlist", id: "qList", "aria-label": "Questions"},
+    rows.length ? rows.map(it => el("button", {class: "qli" + (it === qCur() && S.q.view === "card" ? " cur" : ""), dataset: {num: String(it.num)},
+      "aria-current": it === qCur() && S.q.view === "card" ? "true" : null, onclick: () => qGo(it.num - 1)},
+      el("span", {class: "qn", text: String(it.num)}), el("span", {class: "qlt"}, el("b", {text: it.key + " "}), it.entry.text), qTag(it.st)))
+      : el("div", {class: "qm", text: "Nothing here."}));
+}
+function qHistView(){
+  return el("div", {class: "qcol qhist", id: "qHist"}, el("div", {class: "qk", text: "What you did"}),
+    S.q.hist.length ? S.q.hist.slice().reverse().map(h => el("div", {class: "qh"}, el("span", {class: "qm", text: h.t + " "}), h.text))
+      : el("div", {class: "qm", text: "Nothing yet."}));
+}
+function renderChat(){
+  const c = $("#qChat"); if (!c) return;
+  c.hidden = !S.q.open;
+  c.classList.toggle("big", S.q.big);
+  if (!S.q.open) return;
+  const it = qCur();
+  let view;
+  if (S.q.view === "finish" || !it) view = qFinishView();
+  else if (!qIn(S.q.filter, it)) view = el("div", {class: "qmsg", id: "qEmpty", text: "Nothing here."});
+  else view = qCard(it);
+  const main = el("div", {class: "qcol qmain"},
+    S.q.queue && S.q.queue.length ? qNav() : null,
+    S.q.status ? el("div", {class: "qmsg bot", id: "qStatus", role: "status", text: S.q.status}) : null,
+    view);
+  fill(c,
+    el("div", {class: "qhead"}, el("span", {text: "Open questions"}), el("span", {class: "sp"}),
+      S.q.big ? el("button", {class: "btn small sec", id: "qShrink", "aria-label": "Small view", title: "Small view", onclick: () => { S.q.big = false; renderChat(); }}, "⤡")
+              : el("button", {class: "btn small sec", id: "qExpand", "aria-label": "Big view", title: "Big view", onclick: () => { S.q.big = true; renderChat(); }}, "⤢"),
+      S.q.view !== "finish" ? el("button", {class: "btn small sec", id: "qFinish", onclick: qFinish}, "Finish") : null,
+      el("button", {class: "btn small sec", id: "qX", "aria-label": "Close", onclick: closeChat}, "✕")),
+    el("div", {class: "qbody"}, S.q.big ? [qListView(), main, qHistView()] : main));
+  const cur = c.querySelector(".qli.cur"); if (cur) cur.scrollIntoView({block: "nearest"});
+  const f = c.querySelector(".qopt") || $("#qAns") || $("#qRegen");
+  if (f && !c.contains(document.activeElement)) f.focus();
+}
+
 /* ------------------------------------------------------------------ save */
 async function save(){
   const d = S.detail;
@@ -1092,6 +1432,11 @@ window.addEventListener("beforeunload", e => { if (S.dirty){ e.preventDefault();
     if (!h.jira_configured) toast("Jira is not configured in .env.");
   } catch (e) { toast(e.message); }
   await loadList(false);
+  document.body.append(
+    el("button", {class: "qbtn", id: "qBtn", hidden: true, onclick: () => S.q.open ? closeChat() : openChat()}, "Questions", el("span", {class: "qbadge", id: "qBadge"})),
+    el("div", {class: "qchat", id: "qChat", hidden: true, role: "dialog", "aria-label": "Open questions",
+      onkeydown: e => { if (e.key === "Escape"){ e.stopPropagation(); if (S.q.big){ S.q.big = false; renderChat(); } else closeChat(); } }}));
+  loadQuestions();
 })();
 </script>
 </body>

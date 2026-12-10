@@ -7,6 +7,7 @@ written only by an approved commit with the push switches on.
 from __future__ import annotations
 
 import logging
+from datetime import date
 from pathlib import Path
 
 from fastapi import Body, FastAPI, Request
@@ -14,6 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 
 from testcase_gen.agent import check_rules
 from testcase_gen.agent import config as C
+from testcase_gen.agent import human_loop as HL
 from testcase_gen.agent import rules
 from testcase_gen.agent.knowledge import Knowledge
 from testcase_gen.agent.trace import redact
@@ -21,6 +23,7 @@ from testcase_gen.agent.trace import redact
 from . import cases as K
 from . import dashboard as D
 from . import push as P
+from . import questions as QV
 from . import review_summary as RS
 from . import status as T
 from . import store as S
@@ -203,6 +206,88 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
                 "questions": [{"id": q["id"], "text": q.get("text"), "source": q.get("source")} for q in qs],
                 "testcases": testcases_view(row),
                 "job": jobs.view(active) if active else None, "last_job": jobs.last_for(ik)}
+
+    # ---------------------------------------------------------------- open questions chat (spec Phase1/improvements/open-questions-chat/04)
+    # Guided Q&A over knowledge/decisions/questions.json. No LLM, no Jira, no QMetry: story rows come from the cache.
+    def chat_rows() -> list[dict]:
+        return dashboard_rows()[0]
+
+    def chat_blocks() -> tuple[list[dict], list[dict], dict]:
+        rows = chat_rows()
+        saved = {r["internal_key"]: (S.load_testcases(cfg, r["internal_key"]) or {}).get("test_cases") or []
+                 for r in rows if r.get("internal_key")}
+        return QV.entries(Knowledge(cfg.knowledge_dir).questions(), rows, saved), rows, saved
+
+    def chat_view(selected: str | None) -> dict:
+        blocks = chat_blocks()[0]
+        return {"counts": QV.counts(blocks, selected),
+                "stories": [b for b in QV.order(blocks, selected) if b["entries"]]}
+
+    def chat_entry(entry_id) -> tuple[dict, dict, list[dict], dict]:
+        if not isinstance(entry_id, str) or not entry_id:
+            raise ApiError("BAD_REQUEST", "id is required.", 400)
+        blocks, rows, saved = chat_blocks()
+        b, e = QV.find(blocks, entry_id)
+        if e is None:
+            raise ApiError("QUESTION_NOT_FOUND", "This question is not open any more.", 404)
+        return b, e, rows, saved
+
+    def chat_ensure_stored(b: dict, e: dict, rows: list[dict], saved: dict) -> list[str]:
+        """Store a Jira story OQ the agent never stored, through the existing collect_questions (first action only)."""
+        if e["stored"]:
+            return e["ids"]
+        row = next((r for r in rows if r.get("internal_key") == b["internal_key"]), {})
+        oq = next((o for o in ((row.get("story") or {}).get("open_questions") or []) if o.get("id") == e["oq"]), None)
+        if not oq:
+            raise ApiError("QUESTION_NOT_FOUND", "This question is not open any more.", 404)
+        path = cfg.knowledge_dir / "decisions" / "questions.json"
+        HL.collect_questions([{"story": b["internal_key"], "cases": saved.get(b["internal_key"]) or [], "open_flags": [],
+                               "questions": [{"text": oq["text"], "source": "story", "source_ref": e["source_ref"],
+                                              "default_label": "needs-confirmation"}]}], path=path)
+        q = next((q for q in Knowledge(cfg.knowledge_dir).questions()
+                  if q.get("story") == b["internal_key"] and q.get("source_ref") == e["source_ref"]), None)
+        if q is None:
+            raise ApiError("QUESTION_NOT_FOUND", "This question could not be stored.", 500)
+        return [q["id"]]
+
+    @app.get("/api/questions")
+    def questions_list(selected: str | None = None):
+        return chat_view(selected)
+
+    @app.post("/api/questions/answer")
+    def questions_answer(body: dict = Body(...)):
+        answer = str(body.get("answer") or "").strip()
+        why = str(body.get("why") or "").strip()
+        if not answer or len(answer) > 1000 or len(why) > 1000:
+            raise ApiError("BAD_REQUEST", "Type an answer of 1 to 1000 characters (Why: up to 1000).", 400)
+        b, e, rows, saved = chat_entry(body.get("id"))
+        ids = chat_ensure_stored(b, e, rows, saved)
+        stored = {q["id"]: q for q in Knowledge(cfg.knowledge_dir).questions()}
+        text = stored[ids[0]]["text"]
+        ans = {"decided": f"{text} Answer: {answer}"[:1000],
+               "why": why or "Answered by the Testing Lead in the TestCase-Gen UI.", "would_change_it": None,
+               "date": date.today().isoformat(),
+               "cases_affected": {"removed": [], "changed": list(e["cases"]), "labelled": {}}}
+        try:
+            dec = HL.record_answer(ids[0], ans, kn_root=cfg.knowledge_dir, also=ids[1:])
+        except HL.AlreadyAnswered as err:
+            raise ApiError("ALREADY_ANSWERED", str(err), 409) from None
+        internal = HL.affected_stories([dec])
+        return {"decision": {"id": dec["id"], "stories": [ST.jira_key(cfg, s) for s in internal],
+                             "internal_stories": internal, "cases_changed": list(e["cases"]), "story": b["key"]},
+                "counts": chat_view(body.get("selected"))["counts"]}
+
+    @app.post("/api/questions/ask-team")
+    def questions_ask_team(body: dict = Body(...)):
+        b, e, rows, saved = chat_entry(body.get("id"))
+        ids = chat_ensure_stored(b, e, rows, saved)
+        HL.mark_ask_team(ids, bool(body.get("on")), kn_root=cfg.knowledge_dir)
+        return {"counts": chat_view(body.get("selected"))["counts"]}
+
+    @app.get("/api/questions/team-text")
+    def questions_team_text():
+        text, n = QV.team_text(chat_blocks()[0], date.today().isoformat())
+        return {"text": text, "n": n}
 
     # ---------------------------------------------------------------- dashboard (read-only, saved files only)
     @app.get("/api/dashboard")

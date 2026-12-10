@@ -7,7 +7,8 @@ import pytest
 from testcase_gen.agent import schemas
 from testcase_gen.agent.config import load_config
 from testcase_gen.agent.human_loop import (AlreadyAnswered, affected_stories, collect_questions, diff_versions,
-                                           parse_answer, record_decision, stories_to_regenerate)
+                                           mark_ask_team, parse_answer, record_answer, record_decision,
+                                           stories_to_regenerate)
 from testcase_gen.agent.result import StoryResult
 from testcase_gen.run import main
 from testcase_gen.tests.conftest import PKG
@@ -98,3 +99,102 @@ def test_diff_versions():
     d = diff_versions(prev, new)
     assert list(d["relabelled"]) == ["AUR-204-TC17"] and d["removed"] == ["AUR-204-TC21"]
     assert d["added"] == [] and d["changed"] == {}
+
+
+# ---------------------------------------------------------------- UI chat (spec Phase1/improvements/open-questions-chat/04)
+ANSWER = ("Decided: Space-only email is refused client-side.\nWhy: Team answer.\n"
+          "Changed: AUR-201-TC10\n")
+
+
+def _qs(kroot):
+    return json.loads((kroot / "decisions" / "questions.json").read_text(encoding="utf-8"))
+
+
+def test_record_answer_matches_record_decision(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    shutil.copytree(PKG / "knowledge", a)
+    shutil.copytree(PKG / "knowledge", b)
+    for k in (a, b):
+        collect_questions([result_201()], path=k / "decisions" / "questions.json")
+    f = tmp_path / "answer.md"
+    f.write_text(ANSWER, encoding="utf-8")
+    qid = _qs(a)[-1]["id"]
+    da = record_decision(qid, f, kn_root=a)
+    db = record_answer(qid, parse_answer(ANSWER), kn_root=b)
+    assert da == db
+    for name in ("questions.json", "decisions.json", "questions.md", "decisions.md"):
+        assert (a / "decisions" / name).read_text(encoding="utf-8") == (b / "decisions" / name).read_text(encoding="utf-8")
+
+
+def test_record_answer_also_closes_repeats(kroot):
+    collect_questions([result_201()], path=kroot / "decisions" / "questions.json")
+    opened = [q["id"] for q in _qs(kroot) if q["status"] == "open"]
+    first, second, third = opened[-3:]
+    record_answer(third, parse_answer(ANSWER), kn_root=kroot)  # third is answered first
+    third_dec = next(q for q in _qs(kroot) if q["id"] == third)["decision"]
+    d = record_answer(first, parse_answer(ANSWER), kn_root=kroot, also=[second, third])
+    by = {q["id"]: q for q in _qs(kroot)}
+    assert by[first]["decision"] == by[second]["decision"] == d["id"]
+    assert by[second]["status"] == "answered"
+    assert by[third]["decision"] == third_dec  # already answered: left alone
+
+
+def test_record_answer_already_answered(kroot):
+    collect_questions([result_201()], path=kroot / "decisions" / "questions.json")
+    qid = _qs(kroot)[-1]["id"]
+    record_answer(qid, parse_answer(ANSWER), kn_root=kroot)
+    with pytest.raises(AlreadyAnswered):
+        record_answer(qid, parse_answer(ANSWER), kn_root=kroot)
+    with pytest.raises(KeyError):
+        record_answer("Q99999", parse_answer(ANSWER), kn_root=kroot)
+
+
+def test_mark_ask_team_on_off(kroot):
+    collect_questions([result_201()], path=kroot / "decisions" / "questions.json")
+    qid = next(q["id"] for q in _qs(kroot) if q["status"] == "open")
+    md = kroot / "decisions" / "questions.md"
+    mark_ask_team([qid], True, kn_root=kroot)
+    q = next(q for q in _qs(kroot) if q["id"] == qid)
+    assert q["ask_team"] and q["status"] == "open" and schemas.validate("question", q) == []
+    assert f"**{qid}**" in md.read_text(encoding="utf-8") and "(ask the team)" in md.read_text(encoding="utf-8")
+    mark_ask_team([qid], False, kn_root=kroot)
+    q = next(q for q in _qs(kroot) if q["id"] == qid)
+    assert "ask_team" not in q
+    assert not any(f"**{qid}**" in line and "(ask the team)" in line for line in md.read_text(encoding="utf-8").splitlines())
+    with pytest.raises(KeyError):
+        mark_ask_team(["Q99999"], True, kn_root=kroot)
+
+
+def test_lock_answer_and_collect_concurrently(kroot):
+    import threading
+    path = kroot / "decisions" / "questions.json"
+    collect_questions([result_201()], path=path)
+    qid = next(q["id"] for q in _qs(kroot) if q["status"] == "open")
+    errors = []
+
+    def collect():
+        try:
+            for i in range(20):
+                r = result_201()
+                r.questions = [{"text": f"New question {i}?", "source": "story", "source_ref": f"AUR-201 X{i}"}]
+                collect_questions([r], path=path)
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+
+    def mark():
+        try:
+            for i in range(20):
+                mark_ask_team([qid], i % 2 == 0, kn_root=kroot)
+        except Exception as e:  # noqa: BLE001
+            errors.append(e)
+
+    ts = [threading.Thread(target=collect), threading.Thread(target=mark)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    assert errors == []
+    qs = _qs(kroot)
+    assert all(schemas.validate("question", q) == [] for q in qs)
+    assert len({q["id"] for q in qs}) == len(qs)
+    assert sum(q["text"].startswith("New question") for q in qs) == 20

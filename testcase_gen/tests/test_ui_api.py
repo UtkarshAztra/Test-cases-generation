@@ -414,3 +414,116 @@ def test_dashboard_story_error_isolated(world):
     rows = {r["key"]: r for r in j["stories"]}
     assert rows["KAN-8"]["error"] and rows["KAN-4"]["error"] is None
     assert j["overall"]["stories"]["total"] == 5
+
+
+# ---------------------------------------------------------------- open questions chat (spec Phase1/improvements/open-questions-chat/04)
+def _qview(c, sel="KAN-5"):
+    c.get("/api/stories")  # the UI always loads the (cached) list first
+    r = c.get(f"/api/questions?selected={sel}")
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _kn(w, name):
+    return json.loads((w.cfg.knowledge_dir / "decisions" / name).read_text(encoding="utf-8"))
+
+
+def _real_mtime():
+    from testcase_gen.tests.conftest import PKG
+    return (PKG / "knowledge" / "decisions" / "decisions.json").stat().st_mtime_ns
+
+
+def test_questions_counts(world):
+    v = _qview(world.client)
+    k5 = v["stories"][0]
+    assert k5["key"] == "KAN-5" and v["counts"]["story"] == len(k5["entries"]) > 0
+    assert v["counts"]["total"] == sum(len(b["entries"]) for b in v["stories"])
+    for b in v["stories"]:
+        texts = [" ".join(e["text"].lower().split()) for e in b["entries"]]
+        assert len(texts) == len(set(texts)), b["key"]
+
+
+def test_answer_stored_question(world):
+    before_real = _real_mtime()
+    v = _qview(world.client)
+    e = next(x for x in v["stories"][0]["entries"] if x["stored"])
+    n_dec = len(_kn(world, "decisions.json"))
+    r = world.client.post("/api/questions/answer", json={"id": e["id"], "answer": "Yes, intended.", "selected": "KAN-5"},
+                          headers=H)
+    assert r.status_code == 200, r.text
+    out = r.json()
+    decs = _kn(world, "decisions.json")
+    assert len(decs) == n_dec + 1 and decs[-1]["id"] == out["decision"]["id"]
+    assert decs[-1]["question"] == e["ids"][0] and "Answer: Yes, intended." in decs[-1]["decided"]
+    assert "AUR-202" in decs[-1]["stories"] and out["decision"]["stories"] == ["KAN-5"]
+    qs = {q["id"]: q for q in _kn(world, "questions.json")}
+    assert all(qs[i]["status"] == "answered" and qs[i]["decision"] == decs[-1]["id"] for i in e["ids"])
+    assert out["counts"] == {"story": v["counts"]["story"] - 1, "total": v["counts"]["total"] - 1}
+    assert _real_mtime() == before_real
+    # second answer is refused
+    r = world.client.post("/api/questions/answer", json={"id": e["ids"][0], "answer": "Again"}, headers=H)
+    assert r.status_code in (404, 409)
+
+
+def test_answer_not_stored_oq(world):
+    v = _qview(world.client)
+    e = next((x for x in v["stories"][0]["entries"] if not x["stored"]), None)
+    if e is None:
+        pytest.skip("every KAN-5 story question is already stored")
+    r = world.client.post("/api/questions/answer", json={"id": e["id"], "answer": "Warn the user first."}, headers=H)
+    assert r.status_code == 200, r.text
+    q = next(q for q in _kn(world, "questions.json") if q.get("source_ref") == e["source_ref"])
+    assert q["status"] == "answered" and q["source"] == "story_oq"
+    assert _kn(world, "decisions.json")[-1]["question"] == q["id"]
+
+
+def test_answer_errors(world):
+    v = _qview(world.client)
+    e = v["stories"][0]["entries"][0]
+    assert world.client.post("/api/questions/answer", json={"id": e["id"], "answer": "  "}, headers=H).status_code == 400
+    assert world.client.post("/api/questions/answer", json={"id": e["id"], "answer": "x" * 1001}, headers=H).status_code == 400
+    assert world.client.post("/api/questions/answer", json={"id": "Q99999", "answer": "x"}, headers=H).status_code == 404
+    assert world.client.post("/api/questions/answer", json={"id": e["id"], "answer": "x"}).status_code == 403
+
+
+def test_ask_team_and_team_text(world):
+    # start from no marks: the test copy of the real knowledge may carry marks made in the UI
+    import json
+    qp = world.cfg.knowledge_dir / "decisions" / "questions.json"
+    qs = json.loads(qp.read_text(encoding="utf-8"))
+    for q in qs:
+        q.pop("ask_team", None)
+    qp.write_text(json.dumps(qs, indent=2, ensure_ascii=False), encoding="utf-8")
+    v = _qview(world.client)
+    e = v["stories"][0]["entries"][1]
+    assert world.client.get("/api/questions/team-text").json()["n"] == 0
+    r = world.client.post("/api/questions/ask-team", json={"id": e["id"], "on": True}, headers=H)
+    assert r.status_code == 200, r.text
+    t = world.client.get("/api/questions/team-text").json()
+    assert t["n"] == 1 and t["text"].startswith("Questions for the team") and "KAN-5" in t["text"]
+    assert e["text"][:40] in t["text"]
+    assert r.json()["counts"]["total"] == v["counts"]["total"]  # still open
+    v2 = _qview(world.client)
+    assert next(x for x in v2["stories"][0]["entries"] if x["text"] == e["text"])["ask_team"] is True
+    entry_id = next(x for x in v2["stories"][0]["entries"] if x["text"] == e["text"])["id"]
+    world.client.post("/api/questions/ask-team", json={"id": entry_id, "on": False}, headers=H)
+    assert world.client.get("/api/questions/team-text").json()["n"] == 0
+
+
+def test_questions_routes_no_outbound(world, monkeypatch):
+    from testcase_gen.agent import llm
+
+    def boom(*a, **k):
+        raise AssertionError("LLM used by the questions chat")
+    monkeypatch.setattr(llm.LLMClient, "__init__", boom)
+    monkeypatch.setattr(llm, "render", boom)
+    v = _qview(world.client)
+    jira_before, qm_before = len(world.jira_session.calls), len(world.qm.log)
+    e = v["stories"][0]["entries"][0]
+    world.client.get("/api/questions?selected=KAN-5")
+    world.client.post("/api/questions/ask-team", json={"id": e["id"], "on": True}, headers=H)
+    world.client.get("/api/questions/team-text")
+    assert world.client.post("/api/questions/answer", json={"id": v["stories"][0]["entries"][-1]["id"], "answer": "ok"},
+                             headers=H).status_code == 200
+    assert len(world.jira_session.calls) == jira_before and len(world.qm.log) == qm_before
+    assert world.qm.writes() == []

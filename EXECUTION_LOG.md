@@ -152,3 +152,48 @@ Plan: `.claude/plans/Phase1/improvements/review-details/02.review-details.plan.m
   - e2e: 4 new tests passed. Screenshots: `out/_ui/e2e/dashboard-1280-{light,dark}.png` and `dashboard-stories-1280-{light,dark}.png`.
   - Full suite: 443 passed, 9 skipped. `test_tracking.py` now also passes (2 passed).
 - T10 (`run_stats` at export) was not done, because D1 was not approved. Nothing was written to `out/AUR-*`.
+
+---
+
+# Execution log: Phase1/improvements/open-questions-chat/04 open questions chat
+
+Plan: `.claude/plans/Phase1/improvements/open-questions-chat/04.open-questions-chat.plan.md`
+
+## 2026-12-10: baseline
+- Clean tree. Real `knowledge/decisions/*.json` sha256 recorded.
+- Full suite → 445 passed, 9 skipped. The run overlapped the start of T1, so treat it as approximate.
+
+## 2026-12-10: T1 human_loop
+- `record_decision` was split into `record_answer(question_id, ans, kn_root, also=())`. `record_decision` now parses the file and calls it.
+- Added `mark_ask_team(ids, on, kn_root)`, a module `RLock` around `collect_questions`, `record_answer` and `mark_ask_team`, and an "(ask the team)" mark in `questions.md`.
+- Verify: `test_human_loop.py` → 10 passed (5 new). The CLI path and the UI path give byte-identical decisions and md files.
+
+## 2026-12-10: T2 ui/questions.py
+- A pure view: dedupe by OQ number for story questions and by normalised text otherwise; source order; why lines; options; ACs; counts; team text; redaction (example emails kept).
+- Verify: 17 unit tests. The real data gives KAN-4 16, KAN-5 11, KAN-6 7, KAN-7 7, KAN-8 13, total 54 (= spec §1.2).
+
+## 2026-12-10: T3 API
+- Added `GET /api/questions`, `POST /api/questions/answer`, `POST /api/questions/ask-team` and `GET /api/questions/team-text`. Story rows come from `dashboard_rows()` (the cache only).
+- Fix: after answering a stored story question, its Jira OQ came back as "not stored", so the count did not drop. Root cause: only open stored questions blocked the Jira OQ. Answered or withdrawn story_oq questions now hide it too, with a unit test.
+- Fix: the temporary id `AUR-202:OQ1` gave a 404 after the question was stored. `find()` now also matches `<ik>:<OQn>`.
+- Verify: 6 new API tests (counts, answer stored, answer not-stored OQ, errors, ask-team and team text, no LLM/Jira/QMetry calls).
+
+## 2026-12-10: T4–T6 UI and e2e
+- Added the `#qBtn` with its story · total badge, the `#qLine` that replaces the "Open questions (N)" list, and the `#qChat` flow (cards, Save, Skip, Ask the team or Unmark, Back, next story, Finish), the finish screen (affected stories, re-generate through the existing route with a confirm, copy with a textarea fallback).
+- Verify:
+  - `test_questions_chat_kan5` passes. The badge was `11 · 54`. Answer → D-016 in the tmp `decisions.json` and `10 · 53`; skip; mark; back shows "Unmark"; finish "Answered 1 · skipped 1 · ask the team 1"; the team text has the marked question; the re-generate job started; QMetry writes 0.
+  - Screenshots `qchat-1280-{light,dark}.png` and `qchat-button-1280.png`, checked by eye: the button doesn't cover the commit bar.
+  - The existing 15 e2e tests pass.
+- Test fix: `page.evaluate("navigator.clipboard.writeText = …")` was called by Playwright because the expression evaluates to a function. It is now wrapped in an arrow function.
+
+## 2026-12-10: T7 regression
+- Full suite → 474 passed (+29), 9 skipped, 0 failed.
+- The real `knowledge/decisions/*.json` hashes are unchanged.
+- `git status` shows only the planned files. QV and HL chat calls appear only in `server.py`.
+- No manual answering on real knowledge (by design).
+
+## 2026-12-10 — open-questions-chat / follow-up: navigation, filters, big view
+- Action: index.html chat rewritten on a fixed queue with a status per question (open | skipped | team | answered): Back/Forward arrows (mark nothing), "Question X of N" + Go to number, filters All / Unanswered / Skipped / Ask the team with counts, Skip no longer re-queues (stays in place, marked), marked questions answerable any time, single status line, history list, summary gains Back to questions + Skipped (n) / Ask the team (n), reopen always lands on the questions at the last position (new questions merged at the end), big view (list · card · history) with expand/shrink, Esc shrinks then closes. Saving answers unchanged (same /api/questions/answer + record_answer); no server change.
+- Tests: updated test_questions_chat_kan5; new e2e test_qchat_back_forward_jump, test_qchat_filters_and_single_status, test_qchat_back_to_questions_and_reopen, test_qchat_expand_shrink (screenshots qchat-big-1280-{light,dark}.png, qchat-small-1280.png). test_ask_team_and_team_text now clears marks in its test copy first.
+- Verify: `uv run python -m pytest -q` → 477 passed, 9 skipped, 1 failed: test_ui_dashboard.py::test_real_numbers_match_spec expects 40 stored open questions; the real questions.json now has 43 (changed in the UI at 12:17, not by this work). Dashboard test left untouched (owned by the dashboard session). Real knowledge sha256 unchanged by the run. UI restarted on :8765.
+- Plan change: none (follow-up request outside plan 04).
