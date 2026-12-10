@@ -190,7 +190,7 @@ def test_files_only_known_names(world):
         assert world.client.get(f"/api/stories/KAN-8/files/{bad}").status_code == 404
 
 
-# ---------------------------------------------------------------- test types summary (improvements/01)
+# ---------------------------------------------------------------- test types summary (spec Phase1/improvements/Phase1/01.test-types-summary)
 def test_type_summary_after_generate_and_save(world):
     from collections import Counter
 
@@ -214,3 +214,203 @@ def test_type_summary_after_generate_and_save(world):
     after = {t["type"]: t["count"] for t in world.client.get("/api/stories/KAN-8").json()["testcases"]["type_summary"]["types"]}
     for t in {rules.normalise_ui_type(x) for x in gone["ui_test_types"]}:
         assert after[t] == want[t] - 1, t
+
+
+# ---------------------------------------------------------------- review details (spec Phase1/improvements/review-details/02)
+def _rs(c, key="KAN-8"):
+    return c.get(f"/api/stories/{key}").json()["testcases"]
+
+
+def test_review_summary_after_generate(world):
+    import time
+    generate(world.client)
+    t0 = time.perf_counter()
+    tc = _rs(world.client)
+    took = time.perf_counter() - t0
+    rs = tc["review_summary"]
+    assert "error" not in rs
+    assert rs["totals"]["cases"] == len(tc["test_cases"])
+    assert rs["coverage"]["total"] == len(tc["acceptance_criteria"])
+    assert rs["totals"]["edited_since_review"] == 0
+    assert set(rs["cases"]) == {c["id"] for c in tc["test_cases"]}
+    assert len(rs["open"]) == len(tc["open_flags"])
+    assert took < 2.0  # whole GET; the summary itself is a small part
+
+
+def test_review_summary_after_save_marks_edited(world):
+    generate(world.client)
+    tc = _rs(world.client)
+    cases = tc["test_cases"]
+    target = cases[0]["id"]
+    cases[0]["steps"][0]["step_description"] = cases[0]["steps"][0]["step_description"] + " Then wait."
+    r = world.client.put("/api/stories/KAN-8/cases", json={"base_version": tc["version"], "test_cases": cases},
+                         headers=H)
+    assert r.status_code == 200, r.text
+    rs = _rs(world.client)["review_summary"]
+    assert rs["cases"][target]["edited"] is True
+    assert all(x["state"] != "fail" or x["by"] != "reviewer" for x in rs["cases"][target]["rules"])
+    assert rs["totals"]["edited_since_review"] == 1
+    assert rs["banner"] is None
+    hist = list((world.cfg.out_dir / "AUR-205" / "history").glob("*-testcases.json"))
+    assert len(hist) == 1
+
+
+def test_review_summary_coverage_updates_on_save(world):
+    generate(world.client)
+    tc = _rs(world.client)
+    ac = next(a["id"] for a in tc["review_summary"]["coverage"]["acs"] if a["state"] == "covered")
+    cases = tc["test_cases"]
+    for c in cases:
+        if ac in c["covers"] and len(c["covers"]) > 1:
+            c["covers"].remove(ac)
+    if any(ac in c["covers"] for c in cases):  # cases that only cover this AC: move them to another AC
+        other = next(a for a in tc["acceptance_criteria"] if a != ac)
+        for c in cases:
+            if ac in c["covers"]:
+                c["covers"] = [other]
+    r = world.client.put("/api/stories/KAN-8/cases", json={"base_version": tc["version"], "test_cases": cases},
+                         headers=H)
+    assert r.status_code == 200, r.text
+    tc2 = _rs(world.client)
+    acs = {a["id"]: a for a in tc2["review_summary"]["coverage"]["acs"]}
+    assert acs[ac]["state"] == "gap" and acs[ac]["cases"] == []
+    cases = tc2["test_cases"]
+    cases[0]["covers"] = cases[0]["covers"] + [ac]
+    r = world.client.put("/api/stories/KAN-8/cases", json={"base_version": tc2["version"], "test_cases": cases},
+                         headers=H)
+    assert r.status_code == 200, r.text
+    acs = {a["id"]: a for a in _rs(world.client)["review_summary"]["coverage"]["acs"]}
+    assert acs[ac]["state"] == "covered" and acs[ac]["cases"] == [cases[0]["id"]]
+
+
+def test_review_summary_no_llm_on_get(world, monkeypatch):
+    from testcase_gen.agent import llm
+    generate(world.client)
+
+    def boom(*a, **k):
+        raise AssertionError("LLM called while reading the story")
+    for name in ("complete_json", "complete"):
+        for cls in (getattr(llm, "LLMClient", None), llm.FakeAdapter, llm.DatabricksAdapter):
+            if cls is not None and hasattr(cls, name):
+                monkeypatch.setattr(cls, name, boom)
+    monkeypatch.setattr(llm, "render", boom)
+    r = world.client.get("/api/stories/KAN-8")
+    assert r.status_code == 200 and "error" not in r.json()["testcases"]["review_summary"]
+
+
+# ---------------------------------------------------------------- dashboard (spec Phase1/improvements/dashboard/03)
+def _dash(c):
+    r = c.get("/api/dashboard")
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_dashboard_matches_story_view(world):
+    generate(world.client)
+    t0 = time.perf_counter()
+    j = _dash(world.client)
+    took = time.perf_counter() - t0
+    assert took < 0.5
+    assert j["from_cache"] is True and j["note"] is None
+    assert [r["key"] for r in j["stories"]] == [s["key"] for s in world.client.get("/api/stories").json()["stories"]]
+    for row in j["stories"]:
+        d = world.client.get(f"/api/stories/{row['key']}").json()
+        assert row["open_questions"] == len(d["questions"]) and row["status"] == d["status"]
+        tc = d["testcases"]
+        if not tc:
+            assert row["cases"] is None
+            continue
+        rs, ts = tc["review_summary"], tc["type_summary"]
+        assert row["cases"] == len(tc["test_cases"])
+        assert row["types_applied"] == ts["applied"] and row["type_gaps"] == ts["gaps"]
+        assert (row["acs_covered"], row["acs_total"]) == (rs["coverage"]["covered"], rs["coverage"]["total"])
+        assert (row["pass_all"], row["with_issues"]) == (rs["totals"]["pass_all"], rs["totals"]["with_issues"])
+        assert row["open_flags"] == len(rs["open"])
+    o = j["overall"]
+    rows = j["stories"]
+    assert o["cases"]["total"] == sum(r["cases"] or 0 for r in rows)
+    assert o["open"]["questions"] == sum(r["open_questions"] for r in rows)
+    assert o["open"]["review_flags"] == sum(r["open_flags"] or 0 for r in rows)
+    assert sum(p["count"] for p in o["cases"]["by_priority"]) == o["cases"]["total"]
+    s = o["stories"]
+    assert s["committed"] + s["draft"] + s["not_started"] == s["total"] == 5
+
+
+def test_dashboard_runs_after_generate(world):
+    generate(world.client)
+    runs = [r for r in _dash(world.client)["runs"] if r["story_key"] == "KAN-8"]
+    assert len(runs) == 1
+    r = runs[0]
+    n = len(world.client.get("/api/stories/KAN-8").json()["testcases"]["test_cases"])
+    assert r["result"] == "Current file" and r["llm_calls"] >= 1 and r["duration_s"] is not None
+    assert r["planned"] is not None and r["written"] is not None and r["after_review"] == n
+    row = next(x for x in _dash(world.client)["stories"] if x["key"] == "KAN-8")
+    assert row["last_run"] == r["started_at"]
+
+
+def test_dashboard_after_save_adds_case(world):
+    generate(world.client)
+    before = _dash(world.client)
+    tc = world.client.get("/api/stories/KAN-8").json()["testcases"]
+    new = {"summary": "A new manual case", "priority": "Low", "covers": ["AC1"],
+           "steps": [{"step_description": "Open the page", "expected_outcome": "The page title is shown"}]}
+    r = world.client.put("/api/stories/KAN-8/cases",
+                         json={"base_version": tc["version"], "test_cases": tc["test_cases"] + [new]}, headers=H)
+    assert r.status_code == 200, r.text
+    after = _dash(world.client)
+    assert after["overall"]["cases"]["total"] == before["overall"]["cases"]["total"] + 1
+    run = lambda d: next(x for x in d["runs"] if x["story_key"] == "KAN-8")  # noqa: E731
+    assert run(after)["after_review"] == run(before)["after_review"]
+
+
+def test_dashboard_calls_nothing_external(world, monkeypatch):
+    from testcase_gen.agent import llm
+    generate(world.client)
+
+    def boom(*a, **k):
+        raise AssertionError("external call while reading the dashboard")
+    for name in ("complete_json", "complete"):
+        for cls in (getattr(llm, "LLMClient", None), llm.FakeAdapter, llm.DatabricksAdapter):
+            if cls is not None and hasattr(cls, name):
+                monkeypatch.setattr(cls, name, boom)
+    jira_calls = len(getattr(world.jira_session, "calls", []) or [])
+    monkeypatch.setattr(world.jira_session, "get", boom, raising=False)
+    monkeypatch.setattr(world.jira_session, "post", boom, raising=False)
+    monkeypatch.setattr(world.qm, "request", boom, raising=False)
+    j = _dash(world.client)
+    assert j["overall"]["stories"]["total"] == 5
+    assert len(getattr(world.jira_session, "calls", []) or []) == jira_calls
+
+
+def test_dashboard_no_trace_or_question_text(world):
+    from testcase_gen.agent.knowledge import Knowledge
+    generate(world.client)
+    j = _dash(world.client)
+    blob = json.dumps(j)
+    for k in ('"messages"', '"response"', '"errors"', '"text"'):
+        assert k not in blob
+    for q in Knowledge(world.cfg.knowledge_dir).questions():
+        if q.get("text") and len(q["text"]) > 20:
+            assert q["text"] not in blob
+    for run in j["runs"]:
+        assert set(run) <= {"story_key", "run_id", "started_at", "duration_s", "llm_calls", "failed_attempts",
+                            "replayed", "input_tokens", "output_tokens", "reviewer_ok", "review_rounds", "planned",
+                            "written", "after_review", "result"}
+
+
+def test_dashboard_without_story_cache(world):
+    generate(world.client)
+    (world.cfg.out_dir / "_ui" / "stories.json").unlink()
+    j = _dash(world.client)
+    assert j["from_cache"] is False and j["note"]
+    assert [r["key"] for r in j["stories"]] == ["KAN-8"]
+    assert not (world.cfg.out_dir / "_ui" / "stories.json").exists()  # Jira was not asked for the list
+
+
+def test_dashboard_story_error_isolated(world):
+    generate(world.client)
+    (world.cfg.out_dir / "AUR-205" / "AUR-205-testcases.json").write_text("{not json", encoding="utf-8")
+    j = _dash(world.client)
+    rows = {r["key"]: r for r in j["stories"]}
+    assert rows["KAN-8"]["error"] and rows["KAN-4"]["error"] is None
+    assert j["overall"]["stories"]["total"] == 5

@@ -58,9 +58,9 @@ Branch: `ui/phase1-workbench` (main worktree). Nothing is committed or pushed.
 
 ---
 
-# Execution log: improvements/01 test types summary
+# Execution log: Phase1/improvements/Phase1/01 test types summary
 
-Plan: `.claude/plans/improvements/Phase1/01.test-types-summary.plan.md`. Branch: `main` (working tree only). Nothing is committed or pushed.
+Plan: `.claude/plans/Phase1/improvements/Phase1/01.test-types-summary.plan.md`. Branch: `main` (working tree only). Nothing is committed or pushed.
 
 ## 2026-12-09: baseline
 - Verify: `uv run python -m pytest testcase_gen/tests -q` → 359 passed, 9 skipped, 1 failed.
@@ -96,3 +96,59 @@ Plan: `.claude/plans/improvements/Phase1/01.test-types-summary.plan.md`. Branch:
 ## 2026-12-09: T7 regression
 - Verify: full suite → 376 passed (+17 new), 9 skipped, and the same 1 earlier mlflow failure.
 - `git status` shows exactly the 6 planned files. The `server.py` diff is 2 lines. `types_summary.py` has no LLM or network references.
+
+---
+
+# Execution log: Phase1/improvements/review-details/02 review details
+
+Plan: `.claude/plans/Phase1/improvements/review-details/02.review-details.plan.md`
+
+## 2026-12-10: baseline
+- `uv run python -m pytest testcase_gen/tests -q` → 377 passed, 9 skipped. The earlier mlflow failure no longer shows.
+
+## 2026-12-10: T1–T5 summary and loaders
+- Added `testcase_gen/ui/review_summary.py`: the 13-rule catalogue, `rule_id`, `kind_rule` and `summarise()`, which is pure and never raises.
+- Added `store.load_step`, `load_steps` and `agent_baseline` (read-only).
+- Verify:
+  - The oracle on real files matches spec §1.2.
+    - AUR-201: 18 of 26 pass, 8 with issues; ACs 3/1/11/10/1 with notes on AC1 and AC5; round 1 is 3/1/7 and the fix changed 9 cases; round 2 is 4/3/7; 8 · 3 · 11; 14 open.
+    - AUR-202: 5 with issues. AUR-203: 6.
+  - Every reviewer rule text in the 3 files maps to a known rule.
+  - `test_ui_review_summary.py`: 33 passed.
+
+## 2026-12-10: T6 API
+- `server.testcases_view` adds `review_summary`. Code rules are re-run with `check_rules.check` and the saved `2-ui-map`. Errors give `{available: false, error: true}` and a log line.
+- Verify: `test_ui_api.py` → 18 passed (4 new: after generate, edited after save, AC gap on save, no LLM on GET).
+
+## 2026-12-10: T7–T9 UI and e2e
+- Added a one-line `#review` block with the Rules, Coverage, Review rounds and Still open sections, the case header badges (`n issues`, `edited`), and the "Playbook adherence" editor block.
+- `S.typeFilter` became `S.filter` {type|rule|ac}. `setTypeFilter` is kept as a wrapper.
+- Fixes during the run:
+  1. The rule chip container was `.tchips`, which broke `test_types_summary_filter_and_gap` (it counts `.tchips .tchip`). Renamed to `.rchips` with `.rchip` chips (shared CSS). The old test is untouched.
+  2. `.act` collided with the commit preview class; renamed to `.oact`.
+  3. Open items repeated the case id; the `<case>: ` prefix is stripped from the detail.
+  4. In my e2e tests, Esc was pressed on a non-focusable `<details>`, and a selector matched the rule row twice (failed list plus "Show all"). Fixed in the tests.
+- Verify: `test_ui_e2e.py` → 11 passed (3 new). Screenshots: `out/_ui/e2e/review-1280-{light,dark}.png`, checked by eye. "accuracy" appears nowhere in `index.html`.
+
+## 2026-12-10: T10 regression
+- Full suite → 417 passed (+40 new), 9 skipped, 0 failed.
+- `git status`: the plan's 6 files plus 2 new files. `EXECUTION_LOG.md` and `test_ui_types_summary.py` were already modified by the earlier folder-path update.
+- No `history/` was created under `out/AUR-20*`; the real files are unchanged. The manual KAN-4 check was done through the e2e test on a tmp copy of the real AUR-201 file and steps; KAN-5/6 through the oracle.
+- KAN-7/8 are not generated, so they were not checked with real data.
+
+## 2026-12-10: Dashboard plan 03 (`.claude/plans/Phase1/improvements/dashboard/03.dashboard.plan.md`)
+- Baseline: 415 passed, 9 skipped (`test_tracking.py` ignored).
+- T1: `store.trace_runs` reads `out/<story>/trace/*.jsonl` and keeps only step, attempt, ok, latency, tokens, ts and replayed. It caches by size and mtime.
+- T2–T4: new `ui/dashboard.py` with `run_stats`, `story_row`, `overall` and `public`. It is pure and never raises.
+- T5: `GET /api/dashboard` in `server.py`. It reads the story list from the cache only (or the `out/` folders if there is no cache). The open-questions filter is now a shared `open_questions()` helper.
+- T7–T8: UI. A Dashboard header button and `S.view`. The page has 5 tiles, a priority bar, the type chart, the agent activity table and the stories table (Enter or click opens a story). Only existing CSS variables are used.
+- Fixes during the run (checked by eye on the screenshots):
+  1. The activity table was clipped. The grid is now 4fr/5fr and the time format is shorter.
+  2. The left list showed old statuses. The dashboard now refreshes the list quietly.
+  3. The stories table overflowed at 1280 px. The title moved to a second line and the last-run date is shorter.
+- Verify:
+  - `test_ui_dashboard.py`: 17 passed. Real files match spec §1.2: 64 cases, 40 in QMetry, priorities 5/26/30/3, ACs 20/20, 45 of 64, 40 questions, 27 flags, run times 867/378/584 s.
+  - API: 7 new tests passed. The dashboard equals the story view, there are no external calls, and no trace or question text is returned. It took 103 ms cold and 62 ms warm on a copy of the real data.
+  - e2e: 4 new tests passed. Screenshots: `out/_ui/e2e/dashboard-1280-{light,dark}.png` and `dashboard-stories-1280-{light,dark}.png`.
+  - Full suite: 443 passed, 9 skipped. `test_tracking.py` now also passes (2 passed).
+- T10 (`run_stats` at export) was not done, because D1 was not approved. Nothing was written to `out/AUR-*`.

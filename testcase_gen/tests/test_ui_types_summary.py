@@ -1,4 +1,4 @@
-"""Test types summary (spec improvements/01): built from ui_type_plan + test_cases[].ui_test_types only."""
+"""Test types summary (spec Phase1/improvements/Phase1/01.test-types-summary): built from ui_type_plan + test_cases[].ui_test_types only."""
 import copy
 import json
 from collections import Counter

@@ -139,16 +139,42 @@ a.btn{text-decoration:none;display:inline-block}
 .types .th{font-size:13px;font-weight:650;color:var(--muted);margin-bottom:4px}
 .types .th .gapn{color:var(--bad-ink)}
 .tchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
-.tchip{border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--card);color:var(--ink);font-size:13px;cursor:pointer}
-.tchip.gap{border-color:var(--bad);color:var(--bad-ink);background:var(--bad-soft);font-weight:650}
-.tchip.muted{color:var(--muted);background:var(--soft)}
-.tchip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.tchip.gap.on{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.tchip,.rchip{border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--card);color:var(--ink);font-size:13px;cursor:pointer}
+.tchip.gap,.rchip.gap{border-color:var(--bad);color:var(--bad-ink);background:var(--bad-soft);font-weight:650}
+.tchip.muted,.rchip.muted{color:var(--muted);background:var(--soft)}
+.tchip.on,.rchip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tchip.gap.on,.rchip.gap.on{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
 .tchip.small{padding:0 8px;font-size:12px;margin-left:6px}
 .types .na{font-size:13px;color:var(--muted);margin:2px 0}
 .types details.box2{margin:0 0 4px}
 .types details.box2 summary{padding:6px 12px;font-size:13px;color:var(--muted)}
 .types details.box2 ul{padding:0 14px 8px 30px;font-size:13px}
+/* review details (spec Phase1/improvements/review-details/02) */
+.review{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.review>summary{cursor:pointer;padding:7px 12px;font-size:13px;font-weight:650;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.review .badn{color:var(--bad-ink)}
+.review .warnn{color:var(--warn-ink)}
+.review .rbody{padding:0 12px 8px}
+.review .na{font-size:13px;color:var(--muted);margin:2px 0}
+.rsec{margin:4px 0}
+.rchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.rsec>summary{cursor:pointer;font-size:13px;font-weight:650;padding:4px 0}
+.rv-row{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin:3px 0}
+.rnote>summary{cursor:pointer;font-size:13px;color:var(--muted)}
+.rnote ul,.rsec ul{margin:2px 0 6px;padding-left:22px;font-size:13px}
+.clink{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline}
+.linkbtn{background:none;border:0;padding:2px 0;color:var(--accent);cursor:pointer;font-size:13px;text-decoration:underline}
+.ibadge{font-size:12px;font-weight:650;border-radius:6px;padding:2px 8px;background:var(--bad-soft);color:var(--bad-ink);flex:none}
+.ebadge{font-size:12px;border-radius:6px;padding:2px 8px;background:var(--soft);color:var(--muted);flex:none;margin-left:6px}
+.adh{margin-top:14px}
+.rules-tbl{list-style:none;margin:4px 0;padding:0;font-size:13px}
+.rules-tbl li{padding:4px 0;border-bottom:1px solid var(--line)}
+.rules-tbl li.sub{font-weight:650;color:var(--muted);border:0;padding-top:8px}
+.ar.fail b{color:var(--bad-ink)}
+.ar.rstale{color:var(--muted);font-style:italic}
+.ar .fix{color:var(--muted)}
+.og{margin:4px 0;font-size:13px}
+.og .oact{color:var(--muted)}
 .more{font-size:13px;color:var(--muted);margin-top:8px}
 .erow{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .plist{margin:6px 0 0;padding-left:20px}
@@ -175,6 +201,48 @@ table.pv th{color:var(--muted);font-weight:650}
 .toast.show{display:block}
 footer{flex:none;color:var(--muted);font-size:12px;text-align:center;padding:6px;border-top:1px solid var(--line);background:var(--card)}
 
+/* dashboard (spec Phase1/improvements/dashboard/03): existing colour variables only */
+.pane.dash{max-width:1240px}
+.dhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dhead h1{margin:0}
+.dhead .hint button{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline}
+.dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.dtile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.dtile h3{margin:0 0 2px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:650}
+.dtile .big{font-size:28px;font-weight:700;line-height:1.2}
+.dtile .big small{font-size:14px;font-weight:600;color:var(--muted)}
+.dtile .ln{font-size:13px;color:var(--muted);line-height:1.45}
+.dtile .ln.warn{color:var(--warn-ink);font-weight:650}
+.dtile .ln.bad{color:var(--bad-ink);font-weight:650}
+.dbar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 4px;background:var(--soft)}
+.dbar span{display:block;height:100%}
+.dbar span+span{border-left:2px solid var(--card)}
+.p0{background:var(--accent)} .p1{background:color-mix(in srgb,var(--accent) 70%,var(--card))}
+.p2{background:color-mix(in srgb,var(--accent) 45%,var(--card))} .p3{background:color-mix(in srgb,var(--accent) 25%,var(--card))}
+.p4{background:var(--axis)}
+.dgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:12px;margin-bottom:16px}
+@media (max-width:1180px){.dgrid{grid-template-columns:1fr}}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.dcard h2{font-size:14px;margin:0 0 8px;font-weight:650}
+.dcard h2 small{font-weight:500;color:var(--muted)}
+.trow{display:grid;grid-template-columns:112px 1fr 28px;gap:8px;align-items:center;font-size:13px;height:20px}
+.trow .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .track{height:10px}
+.trow .fill{height:10px;border-radius:0 4px 4px 0;background:var(--accent);min-width:2px}
+.trow .n{text-align:right;font-variant-numeric:tabular-nums}
+.trow.zero{color:var(--muted)} .trow.zero .fill{background:var(--axis)}
+.dtable{width:100%;border-collapse:collapse;font-size:13px}
+.dtable th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:4px 5px;white-space:nowrap}
+.dtable td{border-bottom:1px solid var(--line);padding:6px 5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dtable tr:last-child td{border-bottom:0}
+.dscroll{overflow-x:auto}
+#dStories tbody tr{cursor:pointer}
+#dStories tbody tr:hover{background:var(--soft)}
+#dStories td.t{max-width:130px}
+#dStories td.t small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.dw{color:var(--warn-ink);font-weight:650} .db{color:var(--bad-ink);font-weight:650} .dm{color:var(--muted)}
+#dashBtn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+
 @media (max-width:900px){
   .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .left{max-height:36vh;border-right:0;border-bottom:1px solid var(--line)}
@@ -191,6 +259,7 @@ footer{flex:none;color:var(--muted);font-size:12px;text-align:center;padding:6px
   <span class="pill" id="envPill">Jira · QMetry</span>
   <span class="pill" id="pushPill"></span>
   <div class="spacer"></div>
+  <button class="ghost" id="dashBtn" aria-pressed="false">Dashboard</button>
   <button class="ghost" id="refreshBtn">Refresh from Jira</button>
   <button class="ghost" id="themeBtn">Dark mode</button>
 </div></header>
@@ -267,8 +336,9 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const S = {
   meta: null, list: null, cur: null, detail: null,
   draft: null, deleted: [], dirty: false, touched: new Set(),
-  open: null, problems: [], notes: [], newN: 0, typeFilter: null,
+  open: null, problems: [], notes: [], newN: 0, filter: null,
   genTimer: null, commitJob: null, commitTimer: null, loadingList: true,
+  view: "story", dash: null, dashError: null, dashAllRuns: false,
 };
 
 /* ------------------------------------------------------------------ theme */
@@ -295,7 +365,7 @@ function renderLeft(){
   const rows = S.list.stories.filter(s => !q || s.key.toLowerCase().includes(q) || s.summary.toLowerCase().includes(q));
   if (!S.list.stories.length) ul.append(el("li", {class: "hint", text: "No stories found."}));
   for (const s of rows){
-    const cur = S.cur === s.key;
+    const cur = S.view === "story" && S.cur === s.key;
     ul.append(el("li", {}, el("button", {class: "story" + (cur ? " cur" : ""), dataset: {key: s.key},
         "aria-current": cur ? "true" : null, onclick: () => selectStory(s.key)},
       el("span", {class: "k"}, s.key, cur && S.dirty ? el("span", {class: "udot", title: "Unsaved changes"}) : null),
@@ -321,9 +391,13 @@ $("#refreshBtn").onclick = async () => { await loadList(true); if (S.cur && !S.d
 
 /* ------------------------------------------------------------------ select / load */
 async function selectStory(key){
+  if (S.view === "dashboard"){
+    S.view = "story"; $("#dashBtn").setAttribute("aria-pressed", "false");
+    if (key === S.cur){ renderLeft(); renderRight(); await loadDetail(); return; }
+  }
   if (key === S.cur) return;
   if (S.dirty && !confirm("You have unsaved changes. Leave them?")) return;
-  S.cur = key; resetEdit(); S.detail = null; S.typeFilter = null;
+  S.cur = key; resetEdit(); S.detail = null; S.filter = null;
   renderLeft(); renderRight(); await loadDetail();
 }
 function resetEdit(){
@@ -347,7 +421,9 @@ async function refreshListQuietly(){
 /* ------------------------------------------------------------------ right */
 const pane = () => $("#pane");
 function renderRight(){
+  if (S.view === "dashboard") return renderDashboard();
   const p = pane(); const keepScroll = $("#right").scrollTop;
+  p.classList.remove("dash");
   p.replaceChildren();
   if (!S.cur){ p.append(el("div", {class: "empty"}, el("p", {text: "Pick a story on the left."}))); return; }
   const d = S.detail;
@@ -450,7 +526,7 @@ function watchJob(id){
     }
     clearInterval(S.genTimer);
     if (j.state === "done") toast(`${j.result.case_count} test cases written.`);
-    if (S.cur && S.detail && S.detail.internal_key === j.internal_key){ resetEdit(); S.typeFilter = null; await loadDetail(); }
+    if (S.cur && S.detail && S.detail.internal_key === j.internal_key){ resetEdit(); S.filter = null; await loadDetail(); }
     else refreshListQuietly();
   }, ms);
 }
@@ -475,13 +551,32 @@ function commitLabel(c){
 function caseProblems(id){ return S.problems.filter(p => p.case === id); }
 
 /* ------------------------------------------------------------------ test types summary */
-function setTypeFilter(t){ S.typeFilter = S.typeFilter === t ? null : t; renderRight(); }
+function isOn(kind, key){ return !!(S.filter && S.filter.kind === kind && S.filter.key === key); }
+function setFilter(kind, key){ S.filter = isOn(kind, key) ? null : {kind, key}; renderRight(); }
+function clearFilter(){ S.filter = null; renderRight(); }
+function setTypeFilter(t){ setFilter("type", t); }
 function activeType(ts){
-  if (!S.typeFilter || !ts || !ts.available) return null;
-  return ts.types.concat(ts.other || []).find(x => x.type === S.typeFilter) || null;
+  if (!S.filter || S.filter.kind !== "type" || !ts || !ts.available) return null;
+  return ts.types.concat(ts.other || []).find(x => x.type === S.filter.key) || null;
+}
+/* the one active case-list filter: a test type, a failing rule or an AC -> {label, ids, empty} */
+function activeFilter(d){
+  const f = S.filter; const tc = d.testcases;
+  if (!f || !tc) return null;
+  if (f.kind === "type"){ const t = activeType(tc.type_summary);
+    return t ? {label: t.type, ids: new Set(t.cases), empty: "No cases for this type yet."} : null; }
+  const rs = tc.review_summary;
+  if (!rs || rs.error) return null;
+  if (f.kind === "rule"){ const t = (rs.top_rules || []).find(x => x.id === f.key);
+    return t ? {label: "Rule: " + t.short, ids: new Set(t.cases), empty: "No cases fail this rule."} : null; }
+  if (f.kind === "ac"){ const a = ((rs.coverage || {}).acs || []).find(x => x.id === f.key);
+    if (!a) return null;
+    const ids = new Set(a.cases); (a.notes || []).forEach(n => { if (n.case) ids.add(n.case); });
+    return {label: a.id, ids, empty: `No case covers ${a.id} yet.`}; }
+  return null;
 }
 function typeChip(x, text, cls){
-  const on = S.typeFilter === x.type;
+  const on = isOn("type", x.type);
   return el("button", {class: "tchip" + (cls ? " " + cls : "") + (on ? " on" : ""), "aria-pressed": String(on),
     dataset: {type: x.type}, title: `${x.type}${x.why ? ": " + x.why : ""} (cases tagged with this test type)`,
     onclick: () => setTypeFilter(x.type)}, text);
@@ -496,7 +591,7 @@ function typesSummary(d){
     : (x.covered_by && !x.count) ? typeChip(x, `${x.short} · covered`, "muted")
     : typeChip(x, `${x.short} ${x.count}`));
   const box = el("div", {class: "types", id: "types",
-    onkeydown: e => { if (e.key === "Escape" && S.typeFilter){ setTypeFilter(S.typeFilter); } }},
+    onkeydown: e => { if (e.key === "Escape" && S.filter){ clearFilter(); } }},
     el("div", {class: "th"}, `Test types · ${ts.applied} apply`,
       ts.gaps ? el("span", {class: "gapn", text: ` · ${ts.gaps} gap${ts.gaps > 1 ? "s" : ""}`}) : null,
       el("span", {id: "typesDirty", hidden: !S.dirty, text: " · Counts are from the last save"})),
@@ -509,38 +604,151 @@ function typesSummary(d){
   return box;
 }
 
+/* ------------------------------------------------------------------ review details */
+function rsCase(id){
+  const rs = S.detail && S.detail.testcases && S.detail.testcases.review_summary;
+  return rs && !rs.error && rs.cases ? rs.cases[id] || null : null;
+}
+function openCase(id){
+  const f = activeFilter(S.detail);
+  if (f && !f.ids.has(id)) S.filter = null;
+  S.open = id; renderRight();
+  const n = document.querySelector(`.case[data-id="${CSS.escape(id)}"]`); if (n) n.scrollIntoView({block: "nearest"});
+}
+function caseLink(id){
+  return id ? el("button", {class: "clink", dataset: {case: id}, title: "Open " + id, onclick: () => openCase(id)}, id.replace(/^.*-(TC\d+)$/, "$1")) : null;
+}
+function plural(n, w){ return `${n} ${w}${n === 1 ? "" : "s"}`; }
+function rvSec(name, title, body, openDefault){
+  S.rvSec = S.rvSec || {};
+  const open = name in S.rvSec ? S.rvSec[name] : !!openDefault;
+  return el("details", {class: "rsec", id: "rv-" + name, open, ontoggle: e => { S.rvSec[name] = e.target.open; }}, el("summary", {text: title}), body);
+}
+function reviewSummary(d){
+  const rs = d.testcases && d.testcases.review_summary;
+  if (!rs || rs.error) return null;
+  const t = rs.totals, cov = rs.coverage;
+  const line = el("summary", {},
+    `Playbook adherence ${t.pass_all} of ${t.cases}`, " · ",
+    el("span", {class: t.with_issues ? "badn" : null, text: `${t.with_issues} with issues`}), " · ",
+    el("span", {class: cov.covered < cov.total ? "badn" : null, text: `Coverage ${cov.covered} of ${cov.total} ACs`}), " · ",
+    rs.available ? [`Review ${plural(rs.rounds.length, "round")}`, " · ", el("span", {class: rs.open.length ? "warnn" : null, text: `${rs.open.length} open`})]
+      : "No review data saved for this story.",
+    el("span", {id: "reviewDirty", hidden: !S.dirty, text: " (from last save)"}));
+
+  const rules = rvSec("rules", "Rules", [
+    rs.top_rules.length ? el("div", {class: "rchips", role: "group", "aria-label": "Failing rules"}, rs.top_rules.map(r => {
+      const on = isOn("rule", r.id);
+      const full = (rs.rules.find(x => x.id === r.id) || {}).text || r.short;
+      return el("button", {class: "rchip" + (on ? " on" : ""), "aria-pressed": String(on), dataset: {rule: r.id}, title: `${r.id}: ${full} (cases that fail this rule)`,
+        onclick: () => setFilter("rule", r.id)}, `${r.short} ${r.cases.length}`);
+    })) : el("div", {class: "na", text: "No rule issues found."}),
+    t.edited_since_review ? el("div", {class: "na", text: `${t.edited_since_review} edited since review (reviewer check pending)`}) : null,
+    t.other_notes ? el("div", {class: "na", text: `${plural(t.other_notes, "other reviewer note")} (see the cases)`}) : null], true);
+
+  const coverage = rvSec("coverage", `Coverage (${cov.covered} of ${cov.total} ACs)`, [
+    cov.acs.map(a => {
+      const on = isOn("ac", a.id), gap = a.state === "gap";
+      return el("div", {class: "rv-row"},
+        el("button", {class: "rchip" + (gap ? " gap" : "") + (on ? " on" : ""), "aria-pressed": String(on), dataset: {ac: a.id}, title: a.text || a.id,
+          onclick: () => setFilter("ac", a.id)}, gap ? `${a.id} · gap` : `${a.id} · ${plural(a.cases.length, "case")}`),
+        a.notes.length ? el("details", {class: "rnote"}, el("summary", {text: plural(a.notes.length, "reviewer note")}),
+          el("ul", {}, a.notes.map(n => el("li", {}, n.text, " ", caseLink(n.case))))) : null);
+    }),
+    el("button", {class: "linkbtn", id: "toTypes", onclick: () => { const n = $("#types"); if (n){ n.setAttribute("tabindex", "-1"); n.scrollIntoView({block: "nearest"}); n.focus(); } }},
+      "Test type coverage: see Test types above" + (cov.type_notes ? ` (${plural(cov.type_notes, "reviewer note")})` : ""))]);
+
+  const rounds = rs.available ? rvSec("rounds", `Review rounds (${rs.rounds.length})`, rs.rounds.map((r, i) => {
+    const n = r.counts.rule + r.counts.flag + r.counts.quality;
+    const tail = r.note ? r.note : !r.fixed ? "not fixed (last round)" : `fix changed ${plural((r.changed || []).length, "case")}`;
+    return [
+      r.vs_prev ? el("div", {class: "na", title: "The reviewer runs fresh each round, so a finding may simply not be repeated.",
+        text: `Round ${rs.rounds[i - 1].round} → ${r.round}: ${r.vs_prev.gone} no longer reported · ${r.vs_prev.still} still · ${r.vs_prev.new} new`}) : null,
+      el("details", {class: "rnote", dataset: {round: r.round}}, el("summary", {text: `Round ${r.round} · ${plural(n, "finding")} · ${tail}`}),
+        el("ul", {}, r.findings.map(f => el("li", {}, caseLink(f.case), f.case ? " " : "", f.text))),
+        (r.changed || []).length ? el("div", {class: "na"}, "Fix changed: ", r.changed.map(c => [caseLink(c.case), ` (${c.fields.join(", ")}) `])) : null,
+        (r.added || []).length ? el("div", {class: "na"}, "Fix added: ", r.added.map(id => [caseLink(id), " "])) : null,
+        (r.removed || []).length ? el("div", {class: "na", text: "Fix removed: " + r.removed.join(", ")}) : null)];
+  })) : null;
+
+  const groups = ["Rule issues", "Coverage notes", "Quality"];
+  const open = rs.available ? rvSec("open", `Still open (${rs.open.length})`, rs.open.length ? groups.map(g => {
+    const items = rs.open.filter(o => o.group === g);
+    return items.length ? el("div", {class: "og"}, el("b", {text: `${g} (${items.length})`}),
+      el("ul", {}, items.map(o => el("li", {}, caseLink(o.case), o.case ? " " : "", o.flag.replace(/^(Rule issue: |Quality: )/, ""), " — ", o.case ? o.detail.replace(o.case + ": ", "") : o.detail,
+        o.edited ? el("span", {class: "ebadge", text: "edited since review"}) : null,
+        el("div", {class: "oact", text: "Action: " + o.action}))))) : null;
+  }) : el("div", {class: "na", text: "Nothing left open."})) : null;
+
+  return el("details", {class: "review", id: "review", open: !!S.rvOpen, ontoggle: e => { S.rvOpen = e.target.open; },
+      onkeydown: e => { if (e.key === "Escape" && S.filter){ clearFilter(); } }},
+    line,
+    el("div", {class: "rbody"},
+      rs.banner ? el("div", {class: "na", text: rs.banner}) : null,
+      rs.reviewed_at ? el("div", {class: "na", text: `Reviewer findings are from the review of ${rs.reviewed_at}; rule checks are run again on the saved cases.`}) : null,
+      rules, coverage, rounds, open));
+}
+function adherence(c){
+  const head = el("label", {class: "f", text: "Playbook adherence", style: "margin-top:14px"});
+  if (c.id.startsWith("new-")) return el("div", {class: "adh", id: "adh"}, head, el("div", {class: "na", text: "Not reviewed (added by hand)."}));
+  const rc = rsCase(c.id), rs = S.detail.testcases.review_summary;
+  if (!rc) return null;
+  const byId = Object.fromEntries(rc.rules.map(r => [r.id, r]));
+  const cls = st => "ar " + (st === "stale" ? "rstale" : st);
+  const row = r => el("li", {class: cls(r.state), dataset: {rule: r.id}},
+    el("b", {text: `${r.id} ${r.short}`}), ` · ${r.by === "both" ? "code + reviewer" : r.by}`,
+    el("div", {text: r.state === "stale" ? "Reviewer finding from before your edit: " + r.detail : r.detail}),
+    r.fix && r.state !== "stale" ? el("div", {class: "fix", text: "Fix: " + r.fix}) : null);
+  const shown = rc.rules.filter(r => r.state === "fail").concat(rc.rules.filter(r => r.state === "stale"));
+  const all = el("details", {class: "rnote", id: "allRules"}, el("summary", {text: `Show all ${rs.rule_count} rules`}),
+    el("ul", {class: "rules-tbl"}, rs.rules.map(r => {
+      const x = byId[r.id];
+      return [r.id === "A1" ? el("li", {class: "sub", text: "Agent rules"}) : null,
+        el("li", {class: cls(x ? x.state : "pass"), title: r.text, dataset: {rule: r.id}}, el("b", {text: `${r.id} ${r.short}`}), " · ",
+          x ? (x.state === "fail" ? "Failed" : "Not checked since your edit") : "No issue found")];
+    })));
+  return el("div", {class: "adh", id: "adh"}, head,
+    rc.added ? el("div", {class: "na", text: "Not reviewed (added by hand)."}) : null,
+    shown.length ? el("ul", {class: "rules-tbl"}, shown.map(row)) : el("div", {class: "na", text: "No issue found by the rule checker or the reviewer."}),
+    rc.edited ? el("div", {class: "na", text: "Edited since the review: reviewer findings are from before your edit."}) : null,
+    all);
+}
+
 function renderCases(p, d){
   const busy = !!(d.job || (S.commitJob && ["queued", "running"].includes(S.commitJob.state)));
-  const active = activeType(d.testcases.type_summary);
-  if (!active) S.typeFilter = null;
-  const ids = new Set(active ? active.cases : []);
-  const shown = active ? S.draft.filter(c => ids.has(c.id) || c.id.startsWith("new-")) : S.draft;
+  const active = activeFilter(d);
+  if (!active) S.filter = null;
+  const shown = active ? S.draft.filter(c => active.ids.has(c.id) || c.id.startsWith("new-")) : S.draft;
   p.append(el("div", {class: "listhead"},
-    el("h2", {text: active ? `Test cases (${shown.length} of ${S.draft.length}) · ${active.type}` : `Test cases (${S.draft.length})`}),
-    active ? el("button", {class: "btn small sec", id: "showAll", onclick: () => setTypeFilter(S.typeFilter)}, "Show all") : null,
+    el("h2", {text: active ? `Test cases (${shown.length} of ${S.draft.length}) · ${active.label}` : `Test cases (${S.draft.length})`}),
+    active ? el("button", {class: "btn small sec", id: "showAll", onclick: clearFilter}, "Show all") : null,
     el("button", {class: "btn small sec", id: "addCase", disabled: busy, onclick: addCase}, "+ Add case"),
     el("button", {class: "btn small sec", disabled: busy, onclick: () => startGenerate("regenerate")}, "Regenerate"),
     el("a", {class: "btn small sec", href: `/api/stories/${encodeURIComponent(d.key)}/files/xlsx`, text: "Excel"}),
     el("a", {class: "btn small sec", href: `/api/stories/${encodeURIComponent(d.key)}/files/review`, text: "Review"})));
   const tsBox = typesSummary(d); if (tsBox) p.append(tsBox);
+  const rvBox = reviewSummary(d); if (rvBox) p.append(rvBox);
   if (S.problems.length) p.append(el("div", {class: "note bad", id: "problems"},
     el("b", {text: `${S.problems.length} problem(s) to fix before saving`}),
     el("ul", {class: "plist"}, S.problems.map(x => el("li", {text: `${x.case || ""} ${x.message}`, onclick: () => {
-      if (!shown.some(c => c.id === x.case)) S.typeFilter = null;
+      if (!shown.some(c => c.id === x.case)) S.filter = null;
       S.open = x.case; renderRight(); }})))));
   if (S.notes.length) p.append(el("details", {class: "box2"}, el("summary", {text: `Notes from the rule check (${S.notes.length})`}),
     el("ul", {}, S.notes.map(n => el("li", {text: `${n.case ? n.case + ": " : ""}${n.detail}`})))));
   const list = el("div", {class: "cases", id: "cases"});
-  if (active && !shown.length) list.append(el("div", {class: "empty"}, el("p", {text: "No cases for this type yet."})));
+  if (active && !shown.length) list.append(el("div", {class: "empty"}, el("p", {text: active.empty})));
   for (const c of shown){
     const open = S.open === c.id;
     const err = caseProblems(c.id).length > 0;
+    const rc = rsCase(c.id);
     const box = el("div", {class: "case" + (open ? " open" : "") + (err ? " err" : ""), dataset: {id: c.id}},
       el("button", {class: "head", "aria-expanded": String(open), onclick: () => { S.open = open ? null : c.id; renderRight(); }},
         el("span", {class: "chev", text: "▸"}),
         el("span", {class: "cid", text: c.id.startsWith("new-") ? "New case" : c.id}),
         el("span", {class: "sum", text: c.summary || "(no summary)"}),
         el("span", {class: "prio " + c.priority, text: c.priority}),
+        rc && rc.fails ? el("span", {class: "ibadge", text: plural(rc.fails, "issue")}) : null,
+        rc && rc.edited === true ? el("span", {class: "ebadge", text: "edited"}) : null,
         commitLabel(c)));
     if (open) box.append(editor(c, busy));
     list.append(box);
@@ -557,6 +765,7 @@ function markDirty(c){
   const sb = $("#saveBtn"); if (sb){ sb.disabled = false; sb.hidden = false; }
   const pb = $("#previewBtn"); if (pb) pb.disabled = true;
   const td = $("#typesDirty"); if (td) td.hidden = false;
+  const rd = $("#reviewDirty"); if (rd) rd.hidden = false;
   const h = $("#commitHint"); if (h) h.textContent = "Save your changes first.";
   renderLeft();
 }
@@ -600,6 +809,7 @@ function editor(c, busy){
       c.steps.push({step_no: c.steps.length + 1, step_description: "", input_data: "", expected_outcome: ""}); markDirty(c); renderRight(); }}, "+ Add step")),
     el("label", {class: "f", text: "Acceptance criteria covered", style: "margin-top:14px"}), chips,
     el("div", {class: "more", text: more}),
+    adherence(c),
     el("div", {class: "erow"},
       el("button", {class: "btn small danger", id: "delCase", disabled: busy, onclick: () => deleteCase(c)}, "Delete case"),
       el("span", {class: "spacer"}),
@@ -618,6 +828,145 @@ function deleteCase(c){
   S.draft = S.draft.filter(x => x !== c);
   if (!c.id.startsWith("new-")) S.deleted.push(c.id);
   S.open = null; markDirty(null); renderRight();
+}
+
+/* ------------------------------------------------------------------ dashboard */
+/* Spec Phase1/improvements/dashboard/03. Read-only: GET /api/dashboard reads saved files only (no Jira, QMetry or LLM). */
+async function openDashboard(){
+  if (S.view !== "dashboard" && S.dirty && !confirm("You have unsaved changes. Leave them?")) return;
+  if (S.view !== "dashboard") resetEdit();
+  S.view = "dashboard"; S.filter = null;
+  $("#dashBtn").setAttribute("aria-pressed", "true");
+  renderLeft(); renderRight();
+  await loadDashboard();
+}
+async function loadDashboard(){
+  try { S.dash = await api("GET", "/api/dashboard"); S.dashError = null; }
+  catch (e) { S.dashError = e.message || "Could not load the dashboard."; }
+  if (S.view === "dashboard") renderRight();
+  refreshListQuietly();  // the left list's statuses agree with the dashboard rows
+}
+$("#dashBtn").onclick = () => openDashboard();
+
+const dash = v => (v === null || v === undefined) ? "–" : String(v);
+function fmtDur(s){
+  if (s === null || s === undefined) return "–";
+  const m = Math.floor(s / 60), r = s % 60;
+  return m ? `${m} m ${r} s` : `${r} s`;
+}
+function fmtWhen(s){
+  if (!s) return "–";
+  const d = new Date(s);
+  return isNaN(d) ? s : d.toLocaleString(undefined, {day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", hour12: false});
+}
+function tile(title, big, lines){
+  return el("div", {class: "dtile"}, el("h3", {text: title}), el("div", {class: "big"}, big), lines);
+}
+function ln(text, cls){ return el("div", {class: "ln" + (cls ? " " + cls : ""), text}); }
+
+function renderDashboard(){
+  const p = pane(); p.replaceChildren(); p.classList.add("dash");
+  const d = S.dash;
+  p.append(el("div", {class: "dhead"}, el("h1", {text: "Dashboard"}),
+    el("span", {class: "hint"}, d ? "Updated " + fmtWhen(d.generated_at) + " · " : "",
+      el("button", {id: "dashReload", onclick: () => loadDashboard()}, "Reload"))));
+  if (S.dashError){ p.append(el("div", {class: "note bad"}, el("b", {text: "Could not load the dashboard."}), S.dashError)); return; }
+  if (!d){ p.append(el("div", {class: "skel"}), el("div", {class: "skel"})); return; }
+  if (d.note) p.append(el("div", {class: "note info", text: d.note}));
+  const o = d.overall;
+  p.append(dashTiles(o), el("div", {class: "dgrid"}, dashTypes(o), dashRuns(d.runs)), dashStories(d.stories));
+}
+
+function dashTiles(o){
+  const st = o.stories, cs = o.cases, cv = o.coverage, ad = o.adherence, op = o.open;
+  const gaps = cv.gap_acs + cv.gap_types;
+  const tot = cs.by_priority.reduce((a, x) => a + x.count, 0) || 1;
+  const bar = el("div", {class: "dbar", role: "img",
+      "aria-label": "Cases by priority: " + cs.by_priority.map(x => `${x.name} ${x.count}`).join(", ")},
+    cs.by_priority.filter(x => x.count).map(x =>
+      el("span", {class: "p" + Math.min(cs.by_priority.indexOf(x), 4), title: `${x.label}: ${x.count}`,
+                  style: `width:${(100 * x.count / tot).toFixed(2)}%`})));
+  const legend = el("div", {class: "ln", id: "dPriority"},
+    cs.by_priority.map(x => `${x.name} ${x.count}`).join(" · "));
+  return el("div", {class: "dtiles", id: "dTiles"},
+    tile("Stories", String(st.total), [
+      ln(`${st.generated} generated`), ln(`${st.committed} committed to QMetry`),
+      ln(`${st.not_started} not started`, st.not_started ? "warn" : "")]),
+    tile("Test cases", String(cs.total), [
+      ln(`${cs.committed} in QMetry`), cs.changed ? ln(`${cs.changed} changed since commit`, "warn") : null, bar, legend]),
+    tile("Coverage", el("span", {}, String(cv.acs_covered), el("small", {text: ` of ${cv.acs_total} ACs`})), [
+      ln(gaps ? `${gaps} gaps` : "0 gaps", gaps ? "bad" : ""),
+      ln(`${cv.gap_acs} ACs with no case · ${cv.gap_types} applied types with 0 cases`)]),
+    tile("Playbook adherence", el("span", {}, String(ad.pass_all), el("small", {text: ` of ${ad.cases}`})), [
+      ln("pass all rules"),
+      ln(`${ad.with_issues} with issues`, ad.with_issues ? "warn" : ""),
+      ad.edited_since_review ? ln(`${ad.edited_since_review} edited since review`) : null,
+      ad.stories_without_review ? ln(`${ad.stories_without_review} stories without review data`) : null]),
+    tile("Open items", el("span", {}, String(op.questions), el("small", {text: " questions"})), [
+      ln(`${op.questions} open questions for the team`, op.questions ? "warn" : ""),
+      ln(`${op.review_flags} open review flags`, op.review_flags ? "warn" : "")]));
+}
+
+function dashTypes(o){
+  const max = Math.max(1, ...o.types.map(t => t.count));
+  return el("section", {class: "dcard", id: "dTypes", "aria-label": "Cases per test type"},
+    el("h2", {}, "Cases per test type ", el("small", {text: "(a case can have several types)"})),
+    o.types.map(t => el("div", {class: "trow" + (t.count ? "" : " zero"),
+        title: t.type + (t.stories_applied.length ? " · applied in " + t.stories_applied.join(", ") : " · not applied in any story")},
+      el("span", {class: "lab", text: t.short}),
+      el("span", {class: "track"}, el("span", {class: "fill", style: `display:block;width:${(100 * t.count / max).toFixed(1)}%`})),
+      el("span", {class: "n", text: String(t.count)}))),
+    el("div", {class: "hint", text: o.usability_note}));
+}
+
+function dashRuns(runs){
+  const shown = S.dashAllRuns ? runs : runs.slice(0, 10);
+  const body = shown.map(r => el("tr", {title: `Run ${r.run_id} · ${r.result} · tokens ${r.input_tokens} in / ${r.output_tokens} out`},
+    el("td", {text: r.story_key}),
+    el("td", {text: fmtWhen(r.started_at)}),
+    el("td", {text: fmtDur(r.duration_s), title: "From the run trace; excludes the final file save (about 1 s)"}),
+    el("td", {}, `${r.llm_calls} (${r.failed_attempts})`, r.replayed ? el("span", {class: "dm", text: ` +${r.replayed} reused`}) : null),
+    el("td", {text: dash(r.review_rounds)}),
+    r.planned === null && r.written === null && r.after_review === null
+      ? el("td", {class: "dm", text: "–", title: "Not saved for older runs"})
+      : el("td", {text: `${dash(r.planned)} → ${dash(r.written)} → ${dash(r.after_review)}`})));
+  return el("section", {class: "dcard", id: "dRuns", "aria-label": "Agent activity"},
+    el("h2", {}, "Agent activity ", el("small", {text: "(one row per generate run)"})),
+    runs.length ? el("div", {class: "dscroll"}, el("table", {class: "dtable"},
+      el("thead", {}, el("tr", {},
+        el("th", {text: "Story"}), el("th", {text: "Started"}), el("th", {text: "Time"}),
+        el("th", {text: "LLM calls", title: "Failed attempts that were retried, in brackets"}),
+        el("th", {text: "Rounds", title: "Review rounds"}),
+        el("th", {text: "Cases", title: "Planned → written → after review"}))),
+      el("tbody", {}, body))) : el("div", {class: "hint", text: "No trace saved yet."}),
+    runs.length > 10 ? el("button", {class: "btn small sec", onclick: () => { S.dashAllRuns = !S.dashAllRuns; renderRight(); }},
+      S.dashAllRuns ? "Show the newest 10" : `Show all ${runs.length} runs`) : null);
+}
+
+function dashStories(rows){
+  const of = (a, b) => (a === null || a === undefined) ? "–" : `${a} of ${b}`;
+  const open = key => selectStory(key);
+  return el("section", {class: "dcard", "aria-label": "Stories"},
+    el("h2", {}, "Stories ", el("small", {text: "(click a row to open the story)"})),
+    el("div", {class: "dscroll"}, el("table", {class: "dtable", id: "dStories"},
+      el("thead", {}, el("tr", {}, ["Story", "Status", "Cases", "Types", "AC coverage", "Playbook adherence",
+        "Open flags", "Questions", "QMetry", "Last run"].map(h => el("th", {text: h})))),
+      el("tbody", {}, rows.map(r => el("tr", {tabindex: "0", role: "button", dataset: {key: r.key},
+          "aria-label": `Open ${r.key}`, onclick: () => open(r.key),
+          onkeydown: e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); open(r.key); } }},
+        el("td", {class: "t", title: r.summary}, el("b", {text: r.key}), r.error ? el("small", {class: "db", text: r.error}) : el("small", {text: r.summary})),
+        el("td", {}, el("span", {class: "st " + (r.status || "none")}, el("span", {class: "dot"}), r.status_text || "–")),
+        el("td", {text: dash(r.cases)}),
+        el("td", {}, r.types_applied === null ? "–" : `${r.types_applied}/${r.types_total}`,
+          r.type_gaps ? el("span", {class: "db", text: ` · ${r.type_gaps} gap`}) : null),
+        el("td", {}, of(r.acs_covered, r.acs_total), r.gap_acs ? el("span", {class: "db", text: ` · ${r.gap_acs} gap`}) : null),
+        el("td", {}, of(r.pass_all, r.cases),
+          r.with_issues ? el("span", {class: "dw", text: ` · ${r.with_issues} with issues`}) : null),
+        el("td", {class: r.open_flags ? "dw" : "", text: dash(r.open_flags)}),
+        el("td", {class: r.open_questions ? "dw" : "", text: dash(r.open_questions)}),
+        el("td", {}, of(r.qmetry_committed, r.cases), r.qmetry_changed ? el("span", {class: "dw", text: ` · ${r.qmetry_changed} changed`}) : null),
+        el("td", {title: r.last_run ? fmtWhen(r.last_run) : null,
+          text: r.last_run ? new Date(r.last_run).toLocaleDateString(undefined, {day: "numeric", month: "short"}) : "–"})))))));
 }
 
 /* ------------------------------------------------------------------ save */

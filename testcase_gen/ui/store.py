@@ -90,3 +90,94 @@ def save_job_state(cfg, job: dict) -> None:
             if k in job}
     states[job["internal_key"]] = keep
     write_atomic(jobs_path(cfg), json.dumps(states, ensure_ascii=False, indent=1))
+
+
+STEP_NAME = re.compile(r"^[0-9]-[a-z0-9-]+$")
+
+
+def load_step(cfg, key: str, name: str):
+    """One saved generate step (out/<key>/steps/<name>.json), or None if missing/bad. Read-only."""
+    if not isinstance(name, str) or not STEP_NAME.match(name):
+        return None
+    p = story_dir(cfg, key) / "steps" / f"{name}.json"
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def load_steps(cfg, key: str) -> dict:
+    """The steps the review summary needs: the UI map, the cases written, and every review / fix round."""
+    d = story_dir(cfg, key) / "steps"
+    names = ["2-ui-map", "4-cases-written"]
+    if d.is_dir():
+        names += sorted(p.stem for p in d.glob("5-*.json")
+                        if p.stem.startswith(("5-review-round-", "5-cases-fixed-round-")))
+    out = {}
+    for n in names:
+        v = load_step(cfg, key, n)
+        if v is not None:
+            out[n] = v
+    return out
+
+
+def agent_baseline(cfg, key: str, data: dict) -> dict | None:
+    """The cases as the agent wrote them for this run ({id: case}), or None when they can't be found.
+
+    The current file when it was saved by the agent; otherwise the newest history copy saved by the agent
+    for the same run (same `note`, which carries the run id). Read-only."""
+    data = data or {}
+    if (data.get("ui") or {}).get("source", "agent") == "agent":
+        return {c["id"]: c for c in data.get("test_cases") or [] if isinstance(c, dict) and c.get("id")}
+    h = story_dir(cfg, key) / "history"
+    if not h.is_dir():
+        return None
+    for p in sorted(h.glob("*-testcases.json"), key=lambda p: p.name, reverse=True):
+        try:
+            old = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if (old.get("ui") or {}).get("source") == "agent" and old.get("note") == data.get("note"):
+            return {c["id"]: c for c in old.get("test_cases") or [] if isinstance(c, dict) and c.get("id")}
+    return None
+
+
+# Only these trace fields are ever read for the dashboard: never prompts, responses or errors.
+TRACE_KEEP = ("step", "attempt", "ok", "latency_s", "input_tokens", "output_tokens", "ts", "replayed")
+_TRACE_CACHE: dict[str, tuple[int, int, dict]] = {}
+
+
+def _read_trace(p: Path) -> dict:
+    lines = []
+    with open(p, encoding="utf-8") as fh:
+        for raw in fh:
+            try:
+                rec = json.loads(raw)
+            except ValueError:
+                continue
+            if not isinstance(rec, dict) or rec.get("step") == "event":
+                continue
+            lines.append({k: rec[k] for k in TRACE_KEEP if k in rec})
+    return {"run_id": p.stem, "lines": lines}
+
+
+def trace_runs(cfg, key: str) -> list[dict]:
+    """One record per generate run (out/<key>/trace/<run_id>.jsonl), newest first, with only TRACE_KEEP
+    fields per LLM call. Cached in memory by (size, mtime) so unchanged files are not re-read. Read-only."""
+    d = story_dir(cfg, key) / "trace"
+    if not d.is_dir():
+        return []
+    out = []
+    for p in d.glob("*.jsonl"):
+        try:
+            st = p.stat()
+            hit = _TRACE_CACHE.get(str(p))
+            if hit and hit[0] == st.st_size and hit[1] == st.st_mtime_ns:
+                rec = hit[2]
+            else:
+                rec = _read_trace(p)
+                _TRACE_CACHE[str(p)] = (st.st_size, st.st_mtime_ns, rec)
+        except OSError:
+            continue
+        out.append({"run_id": rec["run_id"], "lines": [dict(x) for x in rec["lines"]]})
+    return sorted(out, key=lambda r: r["run_id"], reverse=True)

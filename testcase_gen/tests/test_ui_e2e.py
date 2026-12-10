@@ -238,7 +238,7 @@ def test_theme_and_screenshots(make):
 
 
 def test_types_summary_filter_and_gap(make):
-    """Spec improvements/01: test types summary, click-to-filter, Show all, gap chip, light/dark, compact."""
+    """Spec Phase1/improvements/Phase1/01.test-types-summary: test types summary, click-to-filter, Show all, gap chip, light/dark, compact."""
     import json
     SHOTS.mkdir(parents=True, exist_ok=True)
     w, page = make(width=1280)
@@ -308,3 +308,241 @@ def test_types_summary_filter_and_gap(make):
     page.evaluate("setTheme('dark')")
     page.locator("#types").screenshot(path=str(SHOTS / "types-1280-gap-dark.png"))
     assert_clean(page)
+
+
+# ---------------------------------------------------------------- review details (spec Phase1/improvements/review-details/02)
+def _copy_real(w, s="AUR-201", trace=False):
+    """Copy a real generated story (read-only source) into this test's tmp out folder."""
+    import shutil
+    src = REPO / "out" / s
+    if not (src / f"{s}-testcases.json").exists():
+        pytest.skip(f"out/{s} not present")
+    dst = w.cfg.out_dir / s
+    dst.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src / f"{s}-testcases.json", dst / f"{s}-testcases.json")
+    if (src / "steps").is_dir():
+        shutil.copytree(src / "steps", dst / "steps")
+    if trace and (src / "trace").is_dir():
+        shutil.copytree(src / "trace", dst / "trace")
+    return dst
+
+
+def _ids(page):
+    return page.eval_on_selector_all(".case", "ns => ns.map(n => n.dataset.id)")
+
+
+def test_review_summary_kan4(make):
+    import json
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    w, page = make(width=1280)
+    dst = _copy_real(w)
+    d = json.loads((dst / "AUR-201-testcases.json").read_text(encoding="utf-8"))
+    if d.get("generated") != "2026-12-09" or len(d["test_cases"]) != 26:
+        pytest.skip("AUR-201 was regenerated; spec §1.2 numbers no longer apply")
+    open_story(page, "KAN-4")
+    page.wait_for_selector("#review")
+    line = page.locator("#review > summary")
+    assert line.inner_text().strip() == \
+        "Playbook adherence 18 of 26 · 8 with issues · Coverage 5 of 5 ACs · Review 2 rounds · 14 open"
+    # compact: one line when closed
+    assert line.bounding_box()["height"] <= page.locator("#types .th").bounding_box()["height"] + 18
+    order = _ids(page)
+    line.click()
+    chips = page.locator("#rv-rules .rchip")
+    assert sorted(int(t.rsplit(" ", 1)[1]) for t in chips.all_inner_texts()) == [1, 1, 2, 2, 2, 2]
+    for theme in ("light", "dark"):
+        page.evaluate(f"setTheme('{theme}')")
+        page.locator("#review").screenshot(path=str(SHOTS / f"review-1280-{theme}.png"))
+    page.evaluate("setTheme('light')")
+    page.locator("#rv-rules .rchip", has_text="Steps clear").click()
+    assert "(2 of 26) · Rule: Steps clear" in page.inner_text(".listhead h2")
+    assert _ids(page) == ["AUR-201-TC01", "AUR-201-TC26"]
+    page.click("#showAll")
+    assert _ids(page) == order
+    # coverage
+    page.click("#rv-coverage > summary")
+    acs = page.locator("#rv-coverage .rchip").all_inner_texts()
+    assert acs == ["AC1 · 3 cases", "AC2 · 1 case", "AC3 · 11 cases", "AC4 · 10 cases", "AC5 · 1 case"]
+    assert page.locator("#rv-coverage .rnote").count() == 2
+    assert "(1 reviewer note)" in page.inner_text("#toTypes")
+    page.locator("#rv-coverage .rchip", has_text="AC2").click()
+    assert _ids(page) == ["AUR-201-TC23"] and "· AC2" in page.inner_text(".listhead h2")
+    page.locator("#rv-coverage .rchip.on").press("Escape")
+    assert len(_ids(page)) == 26
+    # rounds and still open
+    page.click("#rv-rounds > summary")
+    r1 = page.locator("#rv-rounds details[data-round='1']")
+    assert "11 findings · fix changed 9 cases" in r1.locator("summary").inner_text()
+    assert "14 findings · not fixed (last round)" in page.inner_text("#rv-rounds details[data-round='2'] summary")
+    assert "Round 1 → 2: 8 no longer reported · 3 still · 11 new" in page.inner_text("#rv-rounds")
+    r1.locator("summary").click()
+    assert r1.locator(".na .clink").count() == 9
+    page.click("#rv-open > summary")
+    assert "Still open (14)" in page.inner_text("#rv-open > summary")
+    # per case: header badge and the playbook adherence block
+    assert page.locator(".case[data-id='AUR-201-TC26'] .ibadge").inner_text() == "2 issues"
+    assert page.locator(".case[data-id='AUR-201-TC03'] .ibadge").count() == 0
+    page.locator("#rv-open .clink", has_text="TC26").first.click()
+    adh = page.locator("#adh")
+    assert [x for x in adh.locator("> ul .ar").evaluate_all("ns => ns.map(n => n.dataset.rule)")] == ["Q3", "A1"]
+    assert "Fix:" in adh.inner_text()
+    adh.locator("#allRules summary").click()
+    assert adh.locator("#allRules li.ar").count() == 13
+    assert adh.locator("#allRules li.ar", has_text="No issue found").count() == 11
+    assert_clean(page)
+    assert "accuracy" not in page.inner_text("body").lower()
+
+
+def test_review_gap_and_edit(make):
+    import json
+    w, page = make(width=1280)
+    generate(page)
+    page.wait_for_selector("#review")
+    p = w.cfg.out_dir / "AUR-205" / "AUR-205-testcases.json"
+    data = json.loads(p.read_text(encoding="utf-8"))
+    first = data["test_cases"][0]["id"]
+    data["acceptance_criteria"]["AC99"] = "A criterion no case covers"
+    data["review_rounds"] = [{"round": 1, "rule_issues": [], "flags": [],
+                              "quality_issues": [{"case": first, "rule": "Exact test data is given wherever input is needed.",
+                                                  "detail": "Input is vague.", "fix": "Give the value."}]}]
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    page.reload()
+    page.wait_for_selector(".story[data-key='KAN-8']")
+    open_story(page)
+    page.click("#review > summary")
+    page.click("#rv-coverage > summary")
+    gap = page.locator("#rv-coverage .rchip.gap")
+    assert gap.count() == 1 and gap.inner_text() == "AC99 · gap"
+    gap.click()
+    assert page.locator(".case").count() == 0 and "No case covers AC99 yet." in page.inner_text("#cases")
+    assert page.locator("#addCase").is_visible()
+    page.click("#showAll")
+    # reviewer finding shows as failed, then turns stale after an edit + save
+    page.click(f".case[data-id='{first}'] .head")
+    assert page.locator("#adh > ul li.ar.fail[data-rule='Q4']").count() == 1
+    page.locator("[aria-label='Step 1 action']").fill("Click Save and wait.")
+    assert page.locator("#reviewDirty").is_visible()
+    page.click("#saveBtn")
+    page.wait_for_selector(f".case[data-id='{first}'] .ebadge")
+    page.click(f".case[data-id='{first}'] .head")
+    assert page.locator("#adh > ul li.ar.rstale[data-rule='Q4']").count() == 1
+    assert "1 edited since review" in page.inner_text("#review")
+    assert_clean(page)
+
+
+def test_filters_exclusive(make):
+    w, page = make(width=1280)
+    _copy = _copy_real(w)  # noqa: F841 - real data has both type and rule chips
+    open_story(page, "KAN-4")
+    page.wait_for_selector("#review")
+    page.locator(".tchips .tchip").first.click()
+    assert page.locator(".tchips .tchip.on").count() == 1
+    page.click("#review > summary")
+    page.locator("#rv-rules .rchip").first.click()
+    assert "· Rule:" in page.inner_text(".listhead h2")
+    assert page.locator(".tchips .tchip.on").count() == 0
+    assert page.locator("#rv-rules .rchip.on").count() == 1
+    page.locator("#rv-rules .rchip.on").press("Escape")
+    assert page.locator("#showAll").count() == 0
+
+
+# ---------------------------------------------------------------- dashboard (spec Phase1/improvements/dashboard/03)
+def _real_world(make):
+    import json
+    import shutil
+    w, page = make(width=1280)
+    for s in ("AUR-201", "AUR-202", "AUR-203"):
+        dst = _copy_real(w, s, trace=True)
+        if json.loads((dst / f"{s}-testcases.json").read_text(encoding="utf-8")).get("generated") != "2026-12-09":
+            pytest.skip(f"{s} was regenerated; spec §1.2 numbers no longer apply")
+    if not (REPO / "out" / "qmetry-map.json").exists():
+        pytest.skip("out/qmetry-map.json not present")
+    shutil.copyfile(REPO / "out" / "qmetry-map.json", w.cfg.out_dir / "qmetry-map.json")
+    page.set_viewport_size({"width": 1280, "height": 800})
+    return w, page
+
+
+def _open_dash(page):
+    page.click("#dashBtn")
+    page.wait_for_selector("#dTiles")
+
+
+def test_dashboard_real_numbers(make):
+    from testcase_gen.agent.knowledge import Knowledge
+    w, page = _real_world(make)
+    _open_dash(page)
+    assert page.get_attribute("#dashBtn", "aria-pressed") == "true"
+    assert page.is_visible(".story[data-key='KAN-4']")  # the story list stays
+    tiles = page.inner_text("#dTiles")
+    for text in ("64", "40 in QMetry", "20", "of 20 ACs", "0 gaps", "45", "of 64", "19 with issues",
+                 "27 open review flags", "3 generated", "2 committed to QMetry", "2 not started"):
+        assert text in tiles, text
+    assert page.inner_text("#dPriority") == "Critical 5 · High 26 · Medium 30 · Low 3"
+    qs = sum(1 for q in Knowledge(w.cfg.knowledge_dir).questions() if q.get("status") == "open"
+             and q.get("story") in {f"AUR-{200 + n}" for n in range(1, 6)} | {f"KAN-{n}" for n in range(4, 9)})
+    assert f"{qs} open questions" in tiles
+    rows = page.locator("#dTypes .trow")
+    assert rows.count() == 13
+    assert [r.split("\n")[-1] for r in rows.all_inner_texts()] == \
+        ["3", "29", "5", "5", "4", "12", "8", "41", "1", "5", "0", "0", "0"]
+    runs = page.inner_text("#dRuns")
+    for text in ("14 m 27 s", "6 m 18 s", "9 m 44 s", "21 (6)", "12 (1)", "15 (3)", "26 → 26 → 26"):
+        assert text in runs, text
+    st = page.locator("#dStories tbody tr")
+    assert st.count() == 5
+    kan4 = page.inner_text("#dStories tr[data-key='KAN-4']")
+    for text in ("26", "9/13", "5 of 5", "18 of 26", "8 with issues", "26 of 26", "Committed"):
+        assert text in kan4, text
+    # first screen: tiles and both charts end above the fold
+    for sel in ("#dTiles", "#dTypes", "#dRuns"):
+        box = page.locator(sel).bounding_box()
+        assert box["y"] + box["height"] <= 800, sel
+    assert "accuracy" not in page.inner_text("#pane").lower()
+    assert_clean(page, "#pane")
+
+
+def test_dashboard_row_opens_story(make):
+    w, page = _real_world(make)
+    _open_dash(page)
+    page.click("#dStories tr[data-key='KAN-4']")
+    page.wait_for_selector("#review")
+    assert page.inner_text("h1") != "Dashboard"
+    assert page.get_attribute("#dashBtn", "aria-pressed") == "false"
+    assert page.get_attribute(".story[data-key='KAN-4']", "aria-current") == "true"
+    # back to the dashboard and Enter on the story already open
+    _open_dash(page)
+    page.focus("#dStories tr[data-key='KAN-4']")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#review")
+    assert page.evaluate("S.view") == "story" and page.evaluate("S.cur") == "KAN-4"
+    # the left list also leaves the dashboard
+    _open_dash(page)
+    page.click(".story[data-key='KAN-5']")
+    page.wait_for_selector("#review")
+    assert page.evaluate("S.cur") == "KAN-5"
+
+
+def test_dashboard_dirty_confirm(make):
+    w, page = make()
+    generate(page)
+    page.locator(".case").first.locator(".head").click()
+    page.fill("#f-sum", "Unsaved edit")
+    page.evaluate("window.confirm = () => false")
+    page.click("#dashBtn")
+    assert page.evaluate("S.view") == "story" and page.evaluate("S.dirty") is True
+    assert page.locator(".case .sum").first.inner_text() == "Unsaved edit"
+    page.evaluate("window.confirm = () => true")
+    page.click("#dashBtn")
+    page.wait_for_selector("#dTiles")
+    assert page.evaluate("S.dirty") is False
+
+
+def test_dashboard_screenshots(make):
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    w, page = _real_world(make)
+    _open_dash(page)
+    for theme in ("light", "dark"):
+        page.evaluate(f"setTheme('{theme}')")
+        page.screenshot(path=str(SHOTS / f"dashboard-1280-{theme}.png"), full_page=True)
+        page.locator("#dStories").screenshot(path=str(SHOTS / f"dashboard-stories-1280-{theme}.png"))
+        assert_clean(page, "#pane")
