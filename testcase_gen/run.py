@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-SUBCOMMANDS = ("generate", "check", "test", "all", "questions", "decide", "compare", "qmetry", "run-qmetry")
+SUBCOMMANDS = ("generate", "check", "test", "all", "questions", "decide", "compare", "qmetry", "run-qmetry", "db")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -16,6 +16,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--config", default=None, help="path to agent.yaml (default: testcase_gen/config/agent.yaml)")
     ap.add_argument("--knowledge", default=None, help="override paths.knowledge (used by tests)")
     ap.add_argument("--out", default=None, help="override paths.out")
+    ap.add_argument("--storage", choices=["files", "postgres"], default=None,
+                    help="where data is kept (default: storage.backend in agent.yaml)")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     g = sub.add_parser("generate", help="Part A: story -> test cases, review, Excel")
@@ -72,6 +74,11 @@ def build_parser() -> argparse.ArgumentParser:
     rq.add_argument("--approve", default=None, help="live run: approval code printed by the dry run")
     rq.add_argument("--slow-mo", type=int, default=500, help="milliseconds between browser actions (default 500)")
     rq.add_argument("--headless", action="store_true", help="hide the browser (default: visible)")
+    db = sub.add_parser("db", help="local Postgres: up, down, status, shell, backup, migrate, check, import, export")
+    db.add_argument("action", choices=["up", "down", "status", "shell", "backup", "migrate", "check", "import",
+                                       "export"])
+    db.add_argument("--replace", action="store_true", help="import: clear this namespace first (files untouched)")
+    db.add_argument("--to", default=None, help="export: target folder (default: exports/<timestamp>/)")
     u = sub.add_parser("ui", help="local web UI: stories, generate, edit, preview and approve QMetry commits")
     u.add_argument("--host", default=None, help="default: ui.host (local only)")
     u.add_argument("--port", type=int, default=None, help="default: ui.port")
@@ -90,6 +97,9 @@ def _cfg(args):
     source = getattr(args, "source", None) or ("jira" if getattr(args, "jql", None) else None)
     if source:
         cfg = cfg.with_overrides({"input": {"source": source}})
+    storage = getattr(args, "storage", None)
+    if storage:
+        cfg = cfg.with_overrides({"storage": {"backend": storage}})
     target = getattr(args, "target", None)
     return cfg.with_overrides({"output": {"target": target}}) if target else cfg
 

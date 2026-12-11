@@ -24,13 +24,13 @@ Answer a question by writing an answer file and running `testcase-gen decide --i
   - Cases: AUR-205-TC18, AUR-205-TC19; meanwhile: open-flag
 - **Q11** [AUR-201] (story_oq: AUR-201 OQ3) How can a tester make a session end on purpose in the test environment to test AC2 (sessions normally last about a working day and renew in the background)?
   - Cases: AUR-201-TC47; meanwhile: needs-confirmation
-- **Q12** [AUR-201] (story_oq: AUR-201 OQ4) Older docs say the user lands on Planner Home after sign-in. The built page opens Home. Please confirm Home is the intended landing page (AC3). (ask the team)
+- **Q12** [AUR-201] (story_oq: AUR-201 OQ4) Older docs say the user lands on Planner Home after sign-in. The built page opens Home. Please confirm Home is the intended landing page (AC3).
   - Cases: AUR-201-TC32, AUR-201-TC46; meanwhile: needs-confirmation
 - **Q13** [AUR-201] (reviewer: Rule issue: needs-confirmation) Rule issue: needs-confirmation: AUR-201-TC47: missing note (ask the team)
   - Cases: AUR-201-TC02, AUR-201-TC47; meanwhile: open-flag
 - **Q14** [AUR-201] (reviewer: Rule issue: known-defect) Rule issue: known-defect: AUR-201-TC55: label and note do not match
   - Cases: AUR-201-TC02, AUR-201-TC13, AUR-201-TC55; meanwhile: open-flag
-- **Q15** [AUR-201] (reviewer: Rule issue: blocked) Rule issue: blocked: AUR-201-TC55: missing 'can run only when' precondition (ask the team)
+- **Q15** [AUR-201] (reviewer: Rule issue: blocked) Rule issue: blocked: AUR-201-TC55: missing 'can run only when' precondition
   - Cases: AUR-201-TC55; meanwhile: open-flag
 - **Q16** [AUR-201] (reviewer: Quality: Use only the sources given in this conversation. Do not invent fields, buttons, messages or behaviour.) Quality: Use only the sources given in this conversation. Do not invent fields, buttons, messages or behaviour.: AUR-201-TC31: Step 3: Verify the sub-text reads "Enter your email and password to continue.". Step 7: Verify the footer note reads "Access is provisioned by your workspace admin."
   - Cases: AUR-201-TC26, AUR-201-TC31, AUR-201-TC51, AUR-201-TC52, AUR-201-TC54; meanwhile: open-flag
@@ -48,7 +48,7 @@ Answer a question by writing an answer file and running `testcase-gen decide --i
   - Cases: AUR-202-TC50; meanwhile: open-flag
 - **Q23** [AUR-201] (story_oq: OQ3) How can a tester force a session end in the test environment to verify AC2 (session renewal failure)?
   - Cases: AUR-201-TC23; meanwhile: blocked
-- **Q24** [AUR-201] (story_oq: OQ4) Is 'Home' or 'Planner Home' the intended landing page after sign-in (AC3)? (ask the team)
+- **Q24** [AUR-201] (story_oq: OQ4) Is 'Home' or 'Planner Home' the intended landing page after sign-in (AC3)?
   - Cases: AUR-201-TC02, AUR-201-TC22; meanwhile: needs-confirmation
 - **Q25** [AUR-201] (reviewer: Rule issue: credentials) Rule issue: credentials: AUR-201-TC07: possible real credential
   - Cases: AUR-201-TC07; meanwhile: open-flag
@@ -82,5 +82,5 @@ Answer a question by writing an answer file and running `testcase-gen decide --i
 - **Q40** [AUR-203] (reviewer: Quality: Never put real credentials, emails or addresses in your output. Use the placeholders TEST_USER and TEST_PASSWORD.) Quality: Never put real credentials, emails or addresses in your output. Use the placeholders TEST_USER and TEST_PASSWORD.: AUR-203-TC23: Step 2 input_data uses 'TEST_USER_NO_PERM / TEST_PASSWORD_NO_PERM'.
   - Cases: AUR-203-TC23; meanwhile: open-flag
 - **Q41** [AUR-201] (story_oq: AUR-201 OQ1) (Login A1, known defect, fix confirmed): Today the page shows "Login failed" for every refusal. Checked on the test environment on 2 Dec 2026: a wrong password returns status 401 with "Invalid email or password" in the reply's "message" field, but the page looks for a "detail" field and falls back to "Login failed". The team confirmed the page will be fixed to read the "message" field. AC4 therefore expects the server's own texts: "Invalid email or password", "Too many failed login attempts — try again later" and "Account temporarily locked — try again later". These cases will fail until the fix is released. Still to confirm: the exact texts the user should see for the other refusals (email too long, password too long, too many attempts from one computer, the same email in more than one workspace).
-- **Q42** [AUR-201] (story_oq: AUR-201 OQ2) (Login A2): Is "Continue with SSO" shown in the test environment? If it is not, AC5 can only be tested for the "not shown" case. Also: a failed single sign-on returns to the Sign in page with no message. Is that intended?
+- **Q42** [AUR-201] (story_oq: AUR-201 OQ2) (Login A2): Is "Continue with SSO" shown in the test environment? If it is not, AC5 can only be tested for the "not shown" case. Also: a failed single sign-on returns to the Sign in page with no message. Is that intended? (ask the team)
 - **Q43** [AUR-201] (story_oq: AUR-201 OQ5) (Login A3): Lockout (5 failed attempts, about 15 minutes) and the 20-attempts-per-minute limit are defaults that can differ per environment. Confirm the test environment values before writing lockout cases. (ask the team)

@@ -241,11 +241,16 @@ def fix(cases: list[dict], findings: list[dict], ctx: StoryCtx, client) -> list[
     return [finalize(c, ctx.story, ctx.settings) for c in have]
 
 
-def load_registry(kn_root: Path) -> dict:
+def load_registry(kn_root: Path, store=None) -> dict:
+    if store is not None and store.kind != "files":
+        return store.registry()
     p = Path(kn_root) / "decisions" / "id_registry.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
-def save_registry(kn_root: Path, registry: dict) -> None:
+def save_registry(kn_root: Path, registry: dict, store=None) -> None:
+    if store is not None and store.kind != "files":
+        store.save_registry(registry)
+        return
     p = Path(kn_root) / "decisions" / "id_registry.json"
     p.write_text(json.dumps(registry, indent=2), encoding="utf-8")

@@ -584,7 +584,8 @@ def test_questions_chat_kan5(make):
     page.fill("#qAns", "Yes, this is intended.")
     page.click("#qSave")
     page.wait_for_function("S.q.answered.length === 1")
-    assert "Saved as D-" in page.inner_text("#qStatus")
+    # the chat redraws after its follow-up GET /api/questions: wait for the drawn text, not the JS state
+    page.wait_for_function("document.querySelector('#qStatus').innerText.includes('Saved as D-')")
     page.wait_for_function(f"S.q.data.counts.total === {before['total'] - 1}")
     decs = json.loads((w.cfg.knowledge_dir / "decisions" / "decisions.json").read_text(encoding="utf-8"))
     qs = {q["id"]: q for q in json.loads((w.cfg.knowledge_dir / "decisions" / "questions.json").read_text(encoding="utf-8"))}
@@ -713,6 +714,7 @@ def test_qchat_filters_and_single_status(make):
     page.fill("#qAns", "Answered after skipping.")
     page.click("#qSave")
     page.wait_for_function("S.q.answered.length === 1")
+    page.wait_for_function(f"document.querySelector('#qf-open b').textContent === '{n - 1}'")   # drawn after the reload
     assert page.inner_text("#qf-open b") == str(n - 1) and page.inner_text("#qf-skipped b") == "1"
     assert w.qm.writes() == []
 
@@ -723,6 +725,8 @@ def test_qchat_back_to_questions_and_reopen(make):
     page.evaluate("window.__noReload = 1")
     page.click("#qSkip")
     page.click("#qTeam")
+    # the ask-team call redraws the card when it returns: let it finish before clicking Finish
+    page.wait_for_function("S.q.queue.some(x => x.st === 'team') && !S.q.busy")
     page.wait_for_selector("#qFinish")
     page.click("#qFinish")
     page.wait_for_selector("#qFinishView")

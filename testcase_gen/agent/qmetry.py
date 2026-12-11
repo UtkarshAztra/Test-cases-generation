@@ -227,13 +227,14 @@ def jira_story_checker(cfg, session=None):
 
 # ================================================================== local cases
 
-def load_cases(out_dir, stories: list[str] | None = None) -> list[dict]:
-    """Cases from out/<KEY>/<KEY>-testcases.json, in story then case order."""
-    out_dir = Path(out_dir)
-    files = sorted(out_dir.glob("*/*-testcases.json"))
+def load_cases(out_dir, stories: list[str] | None = None, *, store=None) -> list[dict]:
+    """Cases from out/<KEY>/<KEY>-testcases.json (or the store's case files), in story then case order."""
+    if store is not None and store.kind != "files":
+        docs = store.case_files()
+    else:
+        docs = (json.loads(f.read_text(encoding="utf-8")) for f in sorted(Path(out_dir).glob("*/*-testcases.json")))
     cases = []
-    for f in files:
-        d = json.loads(f.read_text(encoding="utf-8"))
+    for d in docs:
         if stories and d.get("story") not in stories:
             continue
         for c in d.get("test_cases") or []:
@@ -245,14 +246,27 @@ def map_path(cfg) -> Path:
     return cfg.out_dir / (cfg.qmetry.get("map_file") or "qmetry-map.json")
 
 
+def _db_store(cfg):
+    from testcase_gen.storage import backend, get_store
+    return get_store(cfg) if backend(cfg) != "files" else None
+
+
 def load_map(cfg) -> dict:
+    default = {"project_key": cfg.qmetry.project_key, "project_id": cfg.qmetry.project_id, "cases": {}, "cycles": []}
+    db = _db_store(cfg)
+    if db is not None:
+        return db.load_map(default)
     p = map_path(cfg)
     if p.exists():
         return json.loads(p.read_text(encoding="utf-8"))
-    return {"project_key": cfg.qmetry.project_key, "project_id": cfg.qmetry.project_id, "cases": {}, "cycles": []}
+    return default
 
 
-def save_map(cfg, m: dict) -> Path:
+def save_map(cfg, m: dict) -> Path | None:
+    db = _db_store(cfg)
+    if db is not None:
+        db.save_map(m)
+        return None
     p = map_path(cfg)
     p.parent.mkdir(parents=True, exist_ok=True)
     tmp = p.with_suffix(".tmp")
@@ -521,7 +535,7 @@ def build_plan(cases: list[dict], cfg, client: QMetryClient, *, jira_exists=None
 
 
 def preview(cfg, *, stories: list[str] | None = None, client=None, jira_exists="auto") -> Plan:
-    cases = load_cases(cfg.out_dir, stories)
+    cases = load_cases(cfg.out_dir, stories, store=_db_store(cfg))
     if not cases:
         raise QMetryError(f"no generated test cases under {cfg.out_dir}"
                           + (f" for {', '.join(stories)}" if stories else ""))

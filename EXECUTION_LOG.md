@@ -197,3 +197,19 @@ Plan: `.claude/plans/Phase1/improvements/open-questions-chat/04.open-questions-c
 - Tests: updated test_questions_chat_kan5; new e2e test_qchat_back_forward_jump, test_qchat_filters_and_single_status, test_qchat_back_to_questions_and_reopen, test_qchat_expand_shrink (screenshots qchat-big-1280-{light,dark}.png, qchat-small-1280.png). test_ask_team_and_team_text now clears marks in its test copy first.
 - Verify: `uv run python -m pytest -q` → 477 passed, 9 skipped, 1 failed: test_ui_dashboard.py::test_real_numbers_match_spec expects 40 stored open questions; the real questions.json now has 43 (changed in the UI at 12:17, not by this work). Dashboard test left untouched (owned by the dashboard session). Real knowledge sha256 unchanged by the run. UI restarted on :8765.
 - Plan change: none (follow-up request outside plan 04).
+
+## 2026-12-10 — Plan 05 postgres-storage / T1, T3 (offline), T5–T7, T17, parts of T9/T18/T19
+- Action: storage switch (`storage.backend: files | postgres`, `--storage`), `testcase_gen/storage/` (contract, FileStore, db CLI, PgStore placeholder), compose file, generate/export/resume/questions/decisions/registry/QMetry map/commit log/UI store on the store; in-memory database-like store for tests.
+- Verify: full suite 555 passed, 10 skipped, 4 failed (the same real-data drift tests that fail without these changes); files-mode byte check identical before/after; `knowledge_hash` unchanged (`a485834344180b5d`); UI API suite passes on files and on the in-memory store; postgres-mode UI flow (generate, edit, downloads, preview, commit, dashboard) writes no file.
+- Blocked: T2 — Application Control blocks the psycopg DLL; Docker/WSL not installed. T4, T8–T16, T20, T21 wait.
+- Plan change: Revisions in `.claude/plans/Phase1/improvements/postgres-storage/05.postgres-storage.plan.md` (only the password is a secret; decisions hashed from exact bytes; UI readers stay in ui/store; contract additions).
+
+## 2026-12-10 — Plan 05 postgres-storage: live database (after WSL + Docker install)
+- Action: driver pg8000; WSL 3.0.5 + Docker Desktop installed (user OK); PgStore (`storage/pg.py`), migrations 001/002, `db migrate|check|import|export` (`storage/dbtools.py`); `db up` migrates; live-Postgres tests (`tests/pg_live.py`, `test_storage_pg.py`, third param in contract and UI API tests); 4 real-data/timing tests fixed to wait for the redraw / print on data drift.
+- Verify: import of real out/ + decisions, export byte-identical (41/41, xlsx cells equal); `db check` OK; live KAN-4 generate on Postgres (24 cases, version 2 kept beside the imported version 1, real files untouched); full suite 602 passed, 10 skipped, 0 failed.
+- Blocked/open: `testcase-gen.exe` launcher blocked by Application Control (use `python -m testcase_gen.run`); README (T20) and QMetry push (T21 step 7, needs user OK) not done.
+
+## 2026-12-11 — Postgres is the default storage
+- Action: `agent.yaml` `storage.backend: postgres` (user request). Test conftest's offline config pins `storage.backend: files` so tests never touch the real database; `test_shipped_defaults_are_jira_and_qmetry` extended to check the shipped default. Mapping doc: `experiments/exp/postgres-storage-mapping.html`.
+- Verify: `load_config()` → PgStore, namespace main, `db check` OK; full suite 602 passed, 10 skipped, 0 failed; row counts in namespace main identical before and after the suite.
+- Note: with Docker or the container stopped, every command stops with "The database is not running. Start it with `testcase-gen db up`." Use `--storage files` for a one-off files run.

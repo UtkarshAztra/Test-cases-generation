@@ -1,0 +1,22 @@
+# Local Postgres for TestCase-Gen (spec .claude/specs/Phase1/improvements/postgres-storage/05).
+# Start/stop with `uv run testcase-gen db up` / `db down`; values come from .env (never written here).
+name: tcgen
+services:
+  db:
+    image: postgres:16.6            # pinned
+    container_name: tcgen-postgres
+    environment:
+      POSTGRES_USER: ${TCGEN_PG_USER}
+      POSTGRES_PASSWORD: ${TCGEN_PG_PASSWORD}
+      POSTGRES_DB: ${TCGEN_PG_DB}
+    ports:
+      - "127.0.0.1:${TCGEN_PG_PORT:-5433}:5432"   # local only; 5433 avoids clashing with another Postgres
+    volumes:
+      - tcgen_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+volumes:
+  tcgen_pgdata: {}

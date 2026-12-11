@@ -84,11 +84,18 @@ def list_stories(cfg, client: js.JiraClient | None = None) -> dict:
     to_internal, _ = key_maps(cfg)
     data = {"fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "stories": [_row(cfg, i, names, to_internal) for i in issues]}
-    _write_atomic(cache_path(cfg), data)
+    from testcase_gen.storage import backend, get_store
+    if backend(cfg) != "files":
+        get_store(cfg).save_ui_state("stories_cache", data)
+    else:
+        _write_atomic(cache_path(cfg), data)
     return data
 
 
 def cached_stories(cfg) -> dict | None:
+    from testcase_gen.storage import backend, get_store
+    if backend(cfg) != "files":
+        return get_store(cfg).ui_state("stories_cache")
     p = cache_path(cfg)
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 

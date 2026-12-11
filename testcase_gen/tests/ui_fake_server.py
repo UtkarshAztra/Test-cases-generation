@@ -41,7 +41,10 @@ def kan_issues(updated="2026-12-01T10:00:00.000+0000") -> dict:
 class World:
     """Everything a test needs: cfg, app, and handles on the fakes."""
 
-    def __init__(self, tmp: Path, *, push: bool = True, issues: dict | None = None, slow: float = 0.0):
+    def __init__(self, tmp: Path, *, push: bool = True, issues: dict | None = None, slow: float = 0.0,
+                 store=None):
+        """`store`: a database-like store (tests' MemoryStore); the world then runs in storage.backend =
+        postgres with that store. The caller patches storage.get_store to return it (see `use_store`)."""
         from testcase_gen.ui.server import create_app
         kroot = tmp / "knowledge"
         if not kroot.exists():
@@ -49,6 +52,9 @@ class World:
         over = {"llm": {"provider": "fake"}, "output": {"target": "qmetry"}, "ui": {"push_enabled": push},
                 "qmetry": {"priority_map": {"Critical": "Blocker"}, "status_map": {"New": "To Do"},
                            "create_missing_labels": True}}
+        if store is not None:
+            over["storage"] = {"backend": "postgres"}
+        self.store = store
         self.cfg = C.load_config(overrides=over).with_paths(out=tmp / "out", knowledge=kroot)
         self.issues = issues if issues is not None else kan_issues()
         self.jira_session = FakeSession(self.issues, names={"summary": "Summary", "description": "Description",
@@ -71,3 +77,13 @@ class World:
         self.to_internal = to_internal
         self.app = create_app(self.cfg, jira_client=self.jira, qmetry_client=self.qclient, adapter_factory=adapter,
                               jira_exists=None)
+
+
+def use_store(monkeypatch, store, kroot: Path | None = None):
+    """Make every get_store() call return `store` (a MemoryStore) and load knowledge/decisions into it."""
+    import testcase_gen.storage as ST
+    import testcase_gen.ui.server as SV
+    monkeypatch.setattr(ST, "get_store", lambda cfg, **k: store)
+    monkeypatch.setattr(SV, "get_store", lambda cfg, **k: store)
+    if kroot is not None:
+        store.import_knowledge(kroot)

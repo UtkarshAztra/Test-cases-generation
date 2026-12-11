@@ -102,6 +102,19 @@ trace:
   jsonl: true
   mlflow: false
 
+storage:                          # where the agent's data lives (spec improvements/postgres-storage/05)
+  backend: postgres               # postgres (local Docker, default since 2026-12-11) | files = out/ and knowledge/decisions/ as before
+                                  # one-off switch: `testcase-gen --storage files|postgres <command>`
+  namespace: main                 # eval trials use their own namespace (eval/<id>/<trial>)
+  postgres:                       # connection values come from .env; only these .env NAMES are kept here
+    env: {user: TCGEN_PG_USER, db: TCGEN_PG_DB, port: TCGEN_PG_PORT}   # not secret, so not masked
+                                  # the password is the secret PG_PASSWORD (masked everywhere)
+    host: 127.0.0.1               # local only: any non-loopback host is refused
+    pool_max: 5
+    connect_timeout_s: 5
+    backups: backups              # `db backup` folder (git-ignored)
+    exports: exports              # `db export` default folder (git-ignored)
+
 secrets:
   TEST_USER: AURORA_ID
   TEST_PASSWORD: AURORA_PASSWORD
@@ -112,6 +125,7 @@ secrets:
   QMETRY_BASE_URL: QMETRY_BASE_URL
   QMETRY_API_KEY: QMETRY_API_KEY
   JIRA_API_TOKEN: JIRA_API_TOKEN
+  PG_PASSWORD: TCGEN_PG_PASSWORD   # local Postgres (storage.backend = postgres); user/db/port: storage.postgres.env
 
 ui:                               # local web UI (`testcase-gen ui`)
   host: 127.0.0.1                 # local only in Phase 1

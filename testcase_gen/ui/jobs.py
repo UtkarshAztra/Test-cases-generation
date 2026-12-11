@@ -144,6 +144,7 @@ class JobRegistry:
     def _run_generate(self, j, assumptions_only):
         from testcase_gen.agent import pipeline
         from testcase_gen.agent.human_loop import collect_questions
+        from testcase_gen.storage import get_store
         cfg, key, cancel = self.cfg, j["internal_key"], self.cancels[j["job_id"]]
         j["state"] = "running"
         try:
@@ -154,7 +155,7 @@ class JobRegistry:
             set_step(j, "export")
             pipeline.export_results([r], cfg)
             try:
-                collect_questions([r], path=cfg.knowledge_dir / "decisions" / "questions.json")
+                collect_questions([r], path=cfg.knowledge_dir / "decisions" / "questions.json", store=get_store(cfg))
             except Exception:  # noqa: BLE001 - questions are a side output; never fail the run for them
                 pass
             data = store.load_testcases(cfg, key)

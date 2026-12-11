@@ -215,8 +215,7 @@
       "AUR-201-TC32",
       "AUR-201-TC46"
     ],
-    "default_label": "needs-confirmation",
-    "ask_team": "2026-12-10"
+    "default_label": "needs-confirmation"
   },
   {
     "id": "Q13",
@@ -265,8 +264,7 @@
     "cases_affected": [
       "AUR-201-TC55"
     ],
-    "default_label": "open-flag",
-    "ask_team": "2026-12-10"
+    "default_label": "open-flag"
   },
   {
     "id": "Q16",
@@ -410,8 +408,7 @@
       "AUR-201-TC02",
       "AUR-201-TC22"
     ],
-    "default_label": "needs-confirmation",
-    "ask_team": "2026-12-10"
+    "default_label": "needs-confirmation"
   },
   {
     "id": "Q25",
@@ -684,7 +681,8 @@
     "page": null,
     "text": "(Login A2): Is \"Continue with SSO\" shown in the test environment? If it is not, AC5 can only be tested for the \"not shown\" case. Also: a failed single sign-on returns to the Sign in page with no message. Is that intended?",
     "cases_affected": [],
-    "default_label": "needs-confirmation"
+    "default_label": "needs-confirmation",
+    "ask_team": "2026-12-10"
   },
   {
     "id": "Q43",

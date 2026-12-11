@@ -117,7 +117,11 @@ def load_config(path: str | Path | None = None, overrides: dict | None = None) -
 
 
 def config_hash(cfg: Section) -> str:
-    return hashlib.sha256(json.dumps(cfg.to_dict(), sort_keys=True).encode()).hexdigest()[:16]
+    """Hash of the settings that shape generation. `storage` only says where data is kept, so it is left
+    out: switching backends must not change the hash recorded in every case file."""
+    d = cfg.to_dict()
+    d.pop("storage", None)
+    return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:16]
 
 
 _ENV_LOADED = False

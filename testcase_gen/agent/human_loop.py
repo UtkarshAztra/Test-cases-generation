@@ -35,6 +35,11 @@ def _load(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
+def _db(store):
+    """The store when decisions live in a database; None = the files under knowledge/decisions/ (as always)."""
+    return store if store is not None and getattr(store, "kind", "files") != "files" else None
+
+
 def _get(r, key, default=None):
     return getattr(r, key, None) if not isinstance(r, dict) else r.get(key, default)
 
@@ -90,10 +95,12 @@ def _candidates(story_results: list, run_results: list | None) -> list[dict]:
     return cands
 
 
-def collect_questions(story_results: list, run_results: list | None = None, path: Path | None = None) -> list[dict]:
+def collect_questions(story_results: list, run_results: list | None = None, path: Path | None = None,
+                      store=None) -> list[dict]:
+    db = _db(store)
     path = Path(path or _dec_dir(None) / "questions.json")
     with _LOCK:
-        existing = _load(path, [])
+        existing = db.questions() if db else _load(path, [])
         by_ref = {(q["story"], q.get("source_ref", "")): q for q in existing if q.get("source_ref")}
         by_text = {(q["story"], _norm(q["text"])): q for q in existing}
         top = max([int(q["id"][1:]) for q in existing] + [0])
@@ -115,6 +122,9 @@ def collect_questions(story_results: list, run_results: list | None = None, path
             errs = schemas.validate("question", q)
             if errs:
                 raise ValueError(f"invalid question {q.get('id')}: {errs}")
+        if db:
+            db.save_questions(existing)
+            return existing
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(existing, indent=2, ensure_ascii=False), encoding="utf-8")
         path.with_suffix(".md").write_text(render_questions_md(existing), encoding="utf-8")
@@ -170,24 +180,26 @@ def render_decisions_md(decisions: list[dict]) -> str:
     return render_md(decisions)
 
 
-def record_decision(question_id: str, answer_path: Path, kn_root=None) -> dict:
+def record_decision(question_id: str, answer_path: Path, kn_root=None, store=None) -> dict:
     """The `decide` command: parse a person's answer file and record it."""
-    return record_answer(question_id, parse_answer(Path(answer_path).read_text(encoding="utf-8")), kn_root)
+    return record_answer(question_id, parse_answer(Path(answer_path).read_text(encoding="utf-8")), kn_root,
+                         store=store)
 
 
-def record_answer(question_id: str, ans: dict, kn_root=None, also=()) -> dict:
+def record_answer(question_id: str, ans: dict, kn_root=None, also=(), store=None) -> dict:
     """Record a parsed answer (see `parse_answer`) as a decision and mark the question answered.
 
     `also`: ids of repeats of the same question; they are marked answered by the same decision."""
     d_dir = _dec_dir(kn_root)
+    db = _db(store)
     with _LOCK:
-        qs = _load(d_dir / "questions.json", [])
+        qs = db.questions() if db else _load(d_dir / "questions.json", [])
         q = next((x for x in qs if x["id"] == question_id), None)
         if q is None:
             raise KeyError(question_id)
         if q["status"] == "answered":
             raise AlreadyAnswered(f"{question_id} is already answered by {q.get('decision')}")
-        decisions = _load(d_dir / "decisions.json", [])
+        decisions = db.decisions() if db else _load(d_dir / "decisions.json", [])
         top = max([int(d["id"].split("-")[1]) for d in decisions] + [0])
         stories = sorted({q["story"]} | {c.rsplit("-TC", 1)[0] for c in ans["cases_affected"]["removed"]
                                          + ans["cases_affected"]["changed"]
@@ -203,6 +215,10 @@ def record_answer(question_id: str, ans: dict, kn_root=None, also=()) -> dict:
         for x in qs:
             if x["id"] in set(also) and x["id"] != question_id and x["status"] == "open":
                 x["status"], x["decision"] = "answered", dec["id"]
+        if db:
+            db.save_decisions(decisions)
+            db.save_questions(qs)
+            return dec
         (d_dir / "decisions.json").write_text(json.dumps(decisions, indent=2, ensure_ascii=False), encoding="utf-8")
         (d_dir / "decisions.md").write_text(render_decisions_md(decisions), encoding="utf-8")
         (d_dir / "questions.json").write_text(json.dumps(qs, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -210,11 +226,12 @@ def record_answer(question_id: str, ans: dict, kn_root=None, also=()) -> dict:
     return dec
 
 
-def mark_ask_team(ids, on: bool, kn_root=None) -> list[dict]:
+def mark_ask_team(ids, on: bool, kn_root=None, store=None) -> list[dict]:
     """Mark (or unmark) open questions as "ask the team later". Status stays open."""
     d_dir = _dec_dir(kn_root)
+    db = _db(store)
     with _LOCK:
-        qs = _load(d_dir / "questions.json", [])
+        qs = db.questions() if db else _load(d_dir / "questions.json", [])
         by_id = {q["id"]: q for q in qs}
         missing = [i for i in ids if i not in by_id]
         if missing:
@@ -232,6 +249,9 @@ def mark_ask_team(ids, on: bool, kn_root=None) -> list[dict]:
             if errs:
                 raise ValueError(f"invalid question {i}: {errs}")
             changed.append(q)
+        if db:
+            db.save_questions(qs)
+            return changed
         (d_dir / "questions.json").write_text(json.dumps(qs, indent=2, ensure_ascii=False), encoding="utf-8")
         (d_dir / "questions.md").write_text(render_questions_md(qs), encoding="utf-8")
     return changed
@@ -251,10 +271,13 @@ def affected_stories(decisions: list[dict]) -> list[str]:
 
 def pending_decisions(cfg) -> dict[str, list[dict]]:
     """{story: [decisions not yet in that story's last output decisions_applied]} for generated stories."""
-    decisions = _load(_dec_dir(cfg.knowledge_dir) / "decisions.json", [])
+    from testcase_gen.storage import get_store
+    db = _db(get_store(cfg))
+    decisions = db.decisions() if db else _load(_dec_dir(cfg.knowledge_dir) / "decisions.json", [])
     out = {}
-    for p in sorted(Path(cfg.out_dir).glob("*/*-testcases.json")):
-        d = json.loads(p.read_text(encoding="utf-8"))
+    docs = db.case_files() if db else (json.loads(p.read_text(encoding="utf-8"))
+                                       for p in sorted(Path(cfg.out_dir).glob("*/*-testcases.json")))
+    for d in docs:
         applied = set(d.get("decisions_applied") or [])
         pend = [x for x in decisions if d["story"] in affected_stories([x]) and x["id"] not in applied]
         if pend:

@@ -6,6 +6,7 @@ written only by an approved commit with the push switches on.
 """
 from __future__ import annotations
 
+import json
 import logging
 from datetime import date
 from pathlib import Path
@@ -19,6 +20,7 @@ from testcase_gen.agent import human_loop as HL
 from testcase_gen.agent import rules
 from testcase_gen.agent.knowledge import Knowledge
 from testcase_gen.agent.trace import redact
+from testcase_gen.storage import StorageError, backend, get_store
 
 from . import cases as K
 from . import dashboard as D
@@ -46,6 +48,33 @@ def _has_secret(cfg, name: str) -> bool:
         return False
 
 
+def _render_file(cfg, ik: str, name: str) -> Path | None:
+    """postgres mode: build one download from the saved case file into a temp folder (never under out/)."""
+    import tempfile
+    from testcase_gen.agent import export
+    from testcase_gen.agent.result import StoryResult
+    data = S.load_testcases(cfg, ik)
+    if not data:
+        return None
+    d = Path(tempfile.mkdtemp(prefix="tcgen-export-"))
+    if name == "json":
+        p = d / FILES["json"].format(k=ik)
+        p.write_text(json.dumps({k: v for k, v in data.items() if k != "ui"}, ensure_ascii=False, indent=2),
+                     encoding="utf-8")
+        return p
+    r = StoryResult.from_testcase_file(data)
+    if name == "review":
+        from testcase_gen.storage import get_store
+        st = get_store(cfg)
+        saved = st.out_file(f"{ik}/{FILES['review'].format(k=ik)}") if hasattr(st, "out_file") else None
+        if saved is not None:  # the report written at generate time (as files mode serves it)
+            p = d / FILES["review"].format(k=ik)
+            p.write_bytes(saved)
+            return p
+        return export.write_review(r, d)
+    return export.write_xlsx([r], d / FILES["xlsx"].format(k=ik))
+
+
 def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=None, jira_exists="auto") -> FastAPI:
     C.register_all_secrets(cfg)
     app = FastAPI(title="TestCase-Gen UI", docs_url=None, redoc_url=None, openapi_url=None)
@@ -61,6 +90,11 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
     @app.exception_handler(ApiError)
     async def api_error(_: Request, e: ApiError):
         return JSONResponse(e.body(), status_code=e.http)
+
+    @app.exception_handler(StorageError)
+    async def storage_error(_: Request, e: StorageError):
+        err = ApiError("STORAGE_DOWN", e.message, 503, retry=True)
+        return JSONResponse(err.body(), status_code=503)
 
     @app.exception_handler(Exception)
     async def internal(_: Request, e: Exception):
@@ -122,7 +156,7 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
                 "removed_committed": removed_committed(row, cs)}
 
     def open_questions(ik: str, key: str) -> list[dict]:
-        return [q for q in Knowledge(cfg.knowledge_dir).questions()
+        return [q for q in Knowledge(cfg.knowledge_dir, store=get_store(cfg)).questions()
                 if q.get("status") == "open" and q.get("story") in (ik, key)]
 
     def dashboard_rows() -> tuple[list[dict], bool, str | None]:
@@ -131,11 +165,16 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
         if cached and cached.get("stories") is not None:
             return cached["stories"], True, None
         rows = []
-        out = Path(cfg.out_dir)
-        for d in sorted(out.iterdir()) if out.is_dir() else []:
-            if d.is_dir() and S.KEY_RE.match(d.name) and (d / f"{d.name}-testcases.json").is_file():
-                rows.append({"key": ST.jira_key(cfg, d.name), "internal_key": d.name, "summary": "", "jira_status": "",
-                             "jira_type": "", "jira_updated": None, "story": None, "input_stop": None, "warnings": []})
+        if backend(cfg) != "files":
+            saved = sorted({d.get("story") for d in get_store(cfg).case_files() if S.KEY_RE.match(str(d.get("story")))})
+        else:
+            out = Path(cfg.out_dir)
+            saved = [d.name for d in sorted(out.iterdir()) if out.is_dir()
+                     and d.is_dir() and S.KEY_RE.match(d.name) and (d / f"{d.name}-testcases.json").is_file()] \
+                if out.is_dir() else []
+        for name in saved:
+            rows.append({"key": ST.jira_key(cfg, name), "internal_key": name, "summary": "", "jira_status": "",
+                         "jira_type": "", "jira_updated": None, "story": None, "input_stop": None, "warnings": []})
         return rows, False, "Story list not loaded from Jira yet; showing stories with saved cases."
 
     def not_busy(ik):
@@ -216,7 +255,7 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
         rows = chat_rows()
         saved = {r["internal_key"]: (S.load_testcases(cfg, r["internal_key"]) or {}).get("test_cases") or []
                  for r in rows if r.get("internal_key")}
-        return QV.entries(Knowledge(cfg.knowledge_dir).questions(), rows, saved), rows, saved
+        return QV.entries(Knowledge(cfg.knowledge_dir, store=get_store(cfg)).questions(), rows, saved), rows, saved
 
     def chat_view(selected: str | None) -> dict:
         blocks = chat_blocks()[0]
@@ -243,8 +282,9 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
         path = cfg.knowledge_dir / "decisions" / "questions.json"
         HL.collect_questions([{"story": b["internal_key"], "cases": saved.get(b["internal_key"]) or [], "open_flags": [],
                                "questions": [{"text": oq["text"], "source": "story", "source_ref": e["source_ref"],
-                                              "default_label": "needs-confirmation"}]}], path=path)
-        q = next((q for q in Knowledge(cfg.knowledge_dir).questions()
+                                              "default_label": "needs-confirmation"}]}], path=path,
+                             store=get_store(cfg))
+        q = next((q for q in Knowledge(cfg.knowledge_dir, store=get_store(cfg)).questions()
                   if q.get("story") == b["internal_key"] and q.get("source_ref") == e["source_ref"]), None)
         if q is None:
             raise ApiError("QUESTION_NOT_FOUND", "This question could not be stored.", 500)
@@ -262,14 +302,14 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
             raise ApiError("BAD_REQUEST", "Type an answer of 1 to 1000 characters (Why: up to 1000).", 400)
         b, e, rows, saved = chat_entry(body.get("id"))
         ids = chat_ensure_stored(b, e, rows, saved)
-        stored = {q["id"]: q for q in Knowledge(cfg.knowledge_dir).questions()}
+        stored = {q["id"]: q for q in Knowledge(cfg.knowledge_dir, store=get_store(cfg)).questions()}
         text = stored[ids[0]]["text"]
         ans = {"decided": f"{text} Answer: {answer}"[:1000],
                "why": why or "Answered by the Testing Lead in the TestCase-Gen UI.", "would_change_it": None,
                "date": date.today().isoformat(),
                "cases_affected": {"removed": [], "changed": list(e["cases"]), "labelled": {}}}
         try:
-            dec = HL.record_answer(ids[0], ans, kn_root=cfg.knowledge_dir, also=ids[1:])
+            dec = HL.record_answer(ids[0], ans, kn_root=cfg.knowledge_dir, also=ids[1:], store=get_store(cfg))
         except HL.AlreadyAnswered as err:
             raise ApiError("ALREADY_ANSWERED", str(err), 409) from None
         internal = HL.affected_stories([dec])
@@ -281,7 +321,7 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
     def questions_ask_team(body: dict = Body(...)):
         b, e, rows, saved = chat_entry(body.get("id"))
         ids = chat_ensure_stored(b, e, rows, saved)
-        HL.mark_ask_team(ids, bool(body.get("on")), kn_root=cfg.knowledge_dir)
+        HL.mark_ask_team(ids, bool(body.get("on")), kn_root=cfg.knowledge_dir, store=get_store(cfg))
         return {"counts": chat_view(body.get("selected"))["counts"]}
 
     @app.get("/api/questions/team-text")
@@ -362,7 +402,7 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
         if not isinstance(incoming, list):
             raise ApiError("BAD_REQUEST", "test_cases must be a list.", 400)
         merged, _gone = K.merge(ik, data["test_cases"], incoming, body.get("deleted") or [],
-                                story=row.get("story"), settings=settings, kn_root=cfg.knowledge_dir)
+                                story=row.get("story"), settings=settings, kn_root=cfg.knowledge_dir, store=get_store(cfg))
         pr = K.problems(merged, settings)
         if pr:
             raise ApiError("INVALID_CASES", f"{len(pr)} problem(s) to fix before saving.", 422, fields=pr)
@@ -417,8 +457,11 @@ def create_app(cfg, *, jira_client=None, qmetry_client=None, adapter_factory=Non
         ik = row["internal_key"]
         if name not in FILES:
             raise ApiError("FILE_NOT_FOUND", "File not found.", 404)
-        p = S.story_dir(cfg, ik) / FILES[name].format(k=ik)
-        if not p.is_file():
+        if backend(cfg) != "files":
+            p = _render_file(cfg, ik, name)
+        else:
+            p = S.story_dir(cfg, ik) / FILES[name].format(k=ik)
+        if p is None or not p.is_file():
             raise ApiError("FILE_NOT_FOUND", "File not found.", 404)
         return FileResponse(p, filename=p.name)
 

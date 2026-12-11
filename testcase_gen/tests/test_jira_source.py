@@ -255,6 +255,7 @@ def test_shipped_defaults_are_jira_and_qmetry():
     shipped = yaml.safe_load((PKG / "config" / "agent.yaml").read_text(encoding="utf-8"))
     assert shipped["input"]["source"] == "jira" and shipped["output"]["target"] == "qmetry"
     assert shipped["jira"]["project_key"] == "KAN"
+    assert shipped["storage"]["backend"] == "postgres"          # shipped default since 2026-12-11
     assert shipped["jira"]["jql"] == "project = KAN AND labels = aurora ORDER BY key"
 
 

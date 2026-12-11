@@ -38,6 +38,12 @@ def content_version(test_cases: list[dict]) -> str:
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:12]
 
 
+def _db(cfg):
+    """The database store in storage.backend = postgres; None in files mode (the code below, unchanged)."""
+    from testcase_gen.storage import backend, get_store
+    return get_store(cfg) if backend(cfg) != "files" else None
+
+
 def story_dir(cfg, key: str) -> Path:
     return Path(cfg.out_dir) / check_key(key)
 
@@ -47,6 +53,14 @@ def testcases_path(cfg, key: str) -> Path:
 
 
 def load_testcases(cfg, key: str) -> dict | None:
+    db = _db(cfg)
+    if db is not None:
+        d = db.load_case_file(check_key(key))
+        if d is None:
+            return None
+        d.setdefault("ui", {})
+        d["ui"]["version"] = content_version(d.get("test_cases") or [])
+        return d
     p = testcases_path(cfg, key)
     if not p.exists():
         return None
@@ -65,6 +79,10 @@ def save_testcases(cfg, key: str, data: dict, source: str, *, history: bool = Tr
     if errs:
         raise ApiError("INVALID_CASES", "The test case file is not valid.", 422,
                        fields=[{"case": None, "path": "", "message": e} for e in errs[:10]])
+    db = _db(cfg)
+    if db is not None:  # earlier versions are kept as rows; history=False replaces the newest one
+        db.save_case_file(check_key(key), data, source, history=history)
+        return version
     p = testcases_path(cfg, key)
     if history and p.exists():
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
@@ -80,6 +98,9 @@ def jobs_path(cfg) -> Path:
 
 
 def load_job_states(cfg) -> dict:
+    db = _db(cfg)
+    if db is not None:
+        return db.ui_state("jobs") or {}
     p = jobs_path(cfg)
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
@@ -89,6 +110,10 @@ def save_job_state(cfg, job: dict) -> None:
     keep = {k: job[k] for k in ("job_id", "kind", "key", "internal_key", "state", "error", "started_at", "ended_at")
             if k in job}
     states[job["internal_key"]] = keep
+    db = _db(cfg)
+    if db is not None:
+        db.save_ui_state("jobs", states)
+        return
     write_atomic(jobs_path(cfg), json.dumps(states, ensure_ascii=False, indent=1))
 
 
@@ -99,6 +124,9 @@ def load_step(cfg, key: str, name: str):
     """One saved generate step (out/<key>/steps/<name>.json), or None if missing/bad. Read-only."""
     if not isinstance(name, str) or not STEP_NAME.match(name):
         return None
+    db = _db(cfg)
+    if db is not None:
+        return db.load_step(check_key(key), name)
     p = story_dir(cfg, key) / "steps" / f"{name}.json"
     try:
         return json.loads(p.read_text(encoding="utf-8"))
@@ -108,6 +136,9 @@ def load_step(cfg, key: str, name: str):
 
 def load_steps(cfg, key: str) -> dict:
     """The steps the review summary needs: the UI map, the cases written, and every review / fix round."""
+    db = _db(cfg)
+    if db is not None:
+        return db.load_steps(check_key(key))
     d = story_dir(cfg, key) / "steps"
     names = ["2-ui-map", "4-cases-written"]
     if d.is_dir():
@@ -129,6 +160,12 @@ def agent_baseline(cfg, key: str, data: dict) -> dict | None:
     data = data or {}
     if (data.get("ui") or {}).get("source", "agent") == "agent":
         return {c["id"]: c for c in data.get("test_cases") or [] if isinstance(c, dict) and c.get("id")}
+    db = _db(cfg)
+    if db is not None:  # earlier versions, newest first: the same rule as the history/ copies below
+        for old in db.history(check_key(key)):
+            if (old.get("ui") or {}).get("source") == "agent" and old.get("note") == data.get("note"):
+                return {c["id"]: c for c in old.get("test_cases") or [] if isinstance(c, dict) and c.get("id")}
+        return None
     h = story_dir(cfg, key) / "history"
     if not h.is_dir():
         return None
@@ -164,6 +201,9 @@ def _read_trace(p: Path) -> dict:
 def trace_runs(cfg, key: str) -> list[dict]:
     """One record per generate run (out/<key>/trace/<run_id>.jsonl), newest first, with only TRACE_KEEP
     fields per LLM call. Cached in memory by (size, mtime) so unchanged files are not re-read. Read-only."""
+    db = _db(cfg)
+    if db is not None:
+        return db.trace_runs(check_key(key))
     d = story_dir(cfg, key) / "trace"
     if not d.is_dir():
         return []

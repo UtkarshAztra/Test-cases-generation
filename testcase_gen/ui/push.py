@@ -25,6 +25,10 @@ def push_enabled(cfg) -> bool:
 def audit(cfg, internal_key: str, **fields) -> None:
     rec = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     rec.update({k: v for k, v in fields.items() if k in AUDIT_FIELDS})
+    from testcase_gen.storage import backend, get_store
+    if backend(cfg) != "files":
+        get_store(cfg).audit(internal_key, rec)
+        return
     p = cfg.out_dir / internal_key / "commit-log.jsonl"
     p.parent.mkdir(parents=True, exist_ok=True)
     with open(p, "a", encoding="utf-8") as f:

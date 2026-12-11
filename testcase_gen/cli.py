@@ -6,6 +6,11 @@ import sys
 from pathlib import Path
 
 
+
+def _store(cfg):
+    from testcase_gen.storage import get_store
+    return get_store(cfg)
+
 def _p(*a):
     print(*a, flush=True)
 
@@ -76,7 +81,7 @@ def _after_generate(results, cfg) -> None:
         from testcase_gen.agent.human_loop import collect_questions
     except ImportError:
         return
-    qs = collect_questions(results, path=cfg.knowledge_dir / "decisions" / "questions.json")
+    qs = collect_questions(results, path=cfg.knowledge_dir / "decisions" / "questions.json", store=_store(cfg))
     _p(f"  open questions: {sum(1 for q in qs if q['status'] == 'open')}")
 
 
@@ -217,7 +222,7 @@ def cmd_all(args, cfg) -> int:
 # ------------------------------------------------------------------ Part C
 def cmd_questions(args, cfg) -> int:
     from testcase_gen.agent.knowledge import Knowledge
-    qs = [q for q in Knowledge(cfg.knowledge_dir).questions() if q.get("status") == "open"]
+    qs = [q for q in Knowledge(cfg.knowledge_dir, store=_store(cfg)).questions() if q.get("status") == "open"]
     if not qs:
         _p("No open questions.")
     for q in qs:
@@ -230,7 +235,7 @@ def cmd_questions(args, cfg) -> int:
 def cmd_decide(args, cfg) -> int:
     from testcase_gen.agent.human_loop import AlreadyAnswered, affected_stories, record_decision
     try:
-        d = record_decision(args.id, Path(args.file), kn_root=cfg.knowledge_dir)
+        d = record_decision(args.id, Path(args.file), kn_root=cfg.knowledge_dir, store=_store(cfg))
     except AlreadyAnswered as e:
         _p(f"REFUSED: {e}")
         return 1
@@ -254,6 +259,12 @@ def cmd_compare(args, cfg) -> int:
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "::1")
 
 
+def cmd_db(args, cfg) -> int:
+    """Local Postgres (spec improvements/postgres-storage/05). See testcase_gen/storage/cli.py."""
+    from testcase_gen.storage import cli as dbcli
+    return dbcli.run(args, cfg)
+
+
 def cmd_ui(args, cfg) -> int:
     """Start the local web UI. Phase 1 is local only: any other host is refused."""
     ui = cfg.to_dict().get("ui") or {}
@@ -262,6 +273,13 @@ def cmd_ui(args, cfg) -> int:
     if host not in LOCAL_HOSTS:
         _p(f"REFUSED: the UI is local only (host must be one of {', '.join(LOCAL_HOSTS)}), not {host!r}.")
         return 1
+    from testcase_gen.storage import StorageError, backend
+    if backend(cfg) != "files":
+        try:
+            _store(cfg).check()
+        except StorageError as e:
+            _p(f"STOPPED: {e.message}")
+            return 2
     import uvicorn
     from testcase_gen.ui.server import create_app
     _p(f"TestCase-Gen UI on http://{'127.0.0.1' if host == 'localhost' else host}:{port}/  (Ctrl+C to stop)")

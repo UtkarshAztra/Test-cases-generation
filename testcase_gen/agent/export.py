@@ -89,9 +89,8 @@ def _tc(case_id: str) -> str:
 
 # ---------------------------------------------------------------- JSON
 
-def write_json(result: StoryResult, out_dir) -> Path:
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+def case_file_doc(result: StoryResult) -> dict:
+    """The <story>-testcases.json document, schema-checked (raises ValueError when not valid)."""
     data: dict = {
         "story": result.key,
         "story_summary": result.summary,
@@ -124,6 +123,13 @@ def write_json(result: StoryResult, out_dir) -> Path:
     errs = schemas.validate("test_case_file", data)
     if errs:
         raise ValueError(f"{result.key}: test case file is not schema-valid: {errs[:5]}")
+    return data
+
+
+def write_json(result: StoryResult, out_dir) -> Path:
+    data = case_file_doc(result)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{result.key}-testcases.json"
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)

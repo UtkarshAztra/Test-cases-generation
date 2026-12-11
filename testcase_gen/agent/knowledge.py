@@ -22,15 +22,25 @@ TYPE_LABELS = {
 TEST_DATA_HEADING = {"login": "Login page", "supply-protection": "Supply Protection page"}
 
 
-def knowledge_hash(root: str | Path = DEFAULT_ROOT) -> str:
+def knowledge_hash(root: str | Path = DEFAULT_ROOT, decisions_files: dict[str, bytes] | None = None) -> str:
+    """Hash of the generation inputs. `decisions_files` (decisions kept in the database): {relative path:
+    exact bytes} for decisions/decisions.json and decisions/decisions.md, used instead of those files on
+    disk at the same sort place, so the value equals the files-mode value for the same files."""
     h = hashlib.sha256()
     root = Path(root)
+    entries = []
     for p in sorted(x for x in root.rglob("*") if x.is_file()):
         rel = p.relative_to(root).as_posix()
         if rel.startswith("decisions/questions") or rel.startswith("decisions/id_registry"):
             continue  # Part C bookkeeping does not change generation inputs
+        if decisions_files is not None and rel.startswith("decisions/decisions"):
+            continue
+        entries.append((root / rel, rel, None))
+    for rel, body in (decisions_files or {}).items():
+        entries.append((root / rel, rel, body))
+    for path, rel, body in sorted(entries, key=lambda e: e[0]):
         h.update(rel.encode())
-        h.update(p.read_bytes())
+        h.update(path.read_bytes() if body is None else body)
     return h.hexdigest()[:16]
 
 
@@ -60,8 +70,11 @@ class PageDoc:
 
 
 class Knowledge:
-    def __init__(self, root: str | Path = DEFAULT_ROOT):
+    def __init__(self, root: str | Path = DEFAULT_ROOT, store=None):
+        """`store`: where decisions and questions live. None or a FileStore = the files under root/decisions
+        (as always); a database store = its rows (storage.backend = postgres)."""
         self.root = Path(root)
+        self.store = store if store is not None and store.kind != "files" else None
 
     # --- page docs -------------------------------------------------------
     def has_page(self, label: str) -> bool:
@@ -125,6 +138,8 @@ class Knowledge:
 
     # --- decisions --------------------------------------------------------
     def all_decisions(self) -> list[dict]:
+        if self.store is not None:
+            return self.store.decisions()
         p = self.root / "decisions" / "decisions.json"
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
 
@@ -138,6 +153,8 @@ class Knowledge:
         return out
 
     def questions(self) -> list[dict]:
+        if self.store is not None:
+            return self.store.questions()
         p = self.root / "decisions" / "questions.json"
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
 

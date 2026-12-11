@@ -55,12 +55,12 @@ def _clean_steps(steps) -> list[dict]:
 
 
 def merge(key: str, saved: list[dict], incoming: list[dict], deleted: list[str], *, story: dict | None,
-          settings: dict, kn_root) -> tuple[list[dict], list[str]]:
+          settings: dict, kn_root, store=None) -> tuple[list[dict], list[str]]:
     """Saved cases + edits -> new case list (incoming order). Returns (cases, ids actually deleted).
 
     Only EDITABLE fields come from the client. A case the server doesn't know gets a new ID and defaults."""
     by_id = {c["id"]: c for c in saved}
-    registry = load_registry(kn_root)
+    registry = load_registry(kn_root, store=store)
     reg_before = dict(registry)
     out, seen = [], set()
     for inc in incoming:
@@ -87,7 +87,7 @@ def merge(key: str, saved: list[dict], incoming: list[dict], deleted: list[str],
     if missing:   # a case the client forgot to send is kept, never dropped silently
         out += [by_id[cid] for cid in missing]
     if registry != reg_before:
-        save_registry(kn_root, registry)
+        save_registry(kn_root, registry, store=store)
     return out, gone
 
 

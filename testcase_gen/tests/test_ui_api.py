@@ -11,13 +11,32 @@ from testcase_gen.tests.ui_fake_server import World, set_env
 H = {"X-TCG-UI": "1"}
 
 
-@pytest.fixture
-def world(tmp_path, monkeypatch):
+@pytest.fixture(params=["files", "postgres", "pg-live"])
+def world(request, tmp_path, monkeypatch):
+    """Every API test runs on files, on the database-like MemoryStore, and on the real local Postgres
+    (PgStore in a throw-away namespace; skipped when `testcase-gen db up` has not been run)."""
+    live = None
+    if request.param == "pg-live":
+        from testcase_gen.tests.pg_live import live_store
+        live = live_store()
     set_env(monkeypatch.setenv)
-    w = World(tmp_path)
+    store = None
+    if request.param in ("postgres", "pg-live"):
+        import shutil
+        from testcase_gen.tests.conftest import PKG
+        from testcase_gen.tests.memory_store import MemoryStore
+        from testcase_gen.tests.ui_fake_server import use_store
+        store = live or MemoryStore()
+        shutil.copytree(PKG / "knowledge", tmp_path / "knowledge")
+        use_store(monkeypatch, store, tmp_path / "knowledge")
+    w = World(tmp_path, store=store)
+    w.pg = store is not None
     w.client = TestClient(w.app)
     yield w
     clear_secrets()
+    if live is not None:
+        from testcase_gen.tests.pg_live import drop
+        drop(live)
 
 
 def poll(c, path, timeout=60):
@@ -116,7 +135,7 @@ def test_save_round_trip_422_409_and_new_id(world):
                          headers=H)
     assert r.status_code == 200, r.text
     v2 = r.json()["version"]
-    assert v2 != tc["version"] and list((world.cfg.out_dir / "AUR-205" / "history").glob("*.json"))
+    assert v2 != tc["version"] and _history(world, "AUR-205")
     # stale version
     r = world.client.put("/api/stories/KAN-8/cases", json={"base_version": tc["version"], "test_cases": cases},
                          headers=H)
@@ -168,6 +187,49 @@ def test_full_commit_then_committed(world):
     pv2 = world.client.post("/api/stories/KAN-8/commit/preview", json={"version": _version(world.client)},
                             headers=H).json()
     assert pv2["counts"]["create"] == 0 and pv2["counts"]["update"] == 0
+
+
+def test_postgres_mode_writes_no_files(world):
+    """Spec 05 A4/A7 with fakes: list, generate, edit, downloads, preview and commit in postgres mode leave
+    out/ and knowledge/decisions/ untouched; everything lands in the store."""
+    if not world.pg:
+        pytest.skip("postgres mode only")
+    from testcase_gen.tests.helpers import no_writes_under
+    out, dec = world.cfg.out_dir, world.cfg.knowledge_dir / "decisions"
+    before = sorted((p.name, p.stat().st_mtime_ns) for p in dec.iterdir())
+    with no_writes_under(out, dec):
+        generate(world.client)
+        tc = world.client.get("/api/stories/KAN-8").json()["testcases"]
+        cases = tc["test_cases"]
+        cases[0]["summary"] = "Edited on Postgres"
+        assert world.client.put("/api/stories/KAN-8/cases", json={"base_version": tc["version"], "test_cases": cases},
+                                headers=H).status_code == 200
+        for name in ("json", "review", "xlsx"):
+            r = world.client.get(f"/api/stories/KAN-8/files/{name}")
+            assert r.status_code == 200 and len(r.content) > 100, name
+        pv = world.client.post("/api/stories/KAN-8/commit/preview", json={"version": _version(world.client)},
+                               headers=H).json()
+        r = world.client.post("/api/stories/KAN-8/commit", json={"code": pv["code"], "approve": True}, headers=H)
+        assert poll(world.client, f"/api/commits/{r.json()['commit_id']}")["state"] == "done"
+        assert world.client.get("/api/dashboard").status_code == 200
+    assert not out.exists()
+    assert before == sorted((p.name, p.stat().st_mtime_ns) for p in dec.iterdir())
+    s = world.store
+    if hasattr(s, "trace_rows"):                   # MemoryStore
+        sources, statuses, traced = [v["source"] for v in s.versions["AUR-205"]], \
+            [r["status"] for r in s.runs.values()], bool(s.trace_rows)
+        qmap, log = s.map, s.commit_log
+    else:                                          # PgStore: the same facts through its queries
+        sources, statuses = [v["source"] for v in s.versions("AUR-205")], [r["status"] for r in s.runs("AUR-205")]
+        traced, qmap, log = bool(s.trace_lines("AUR-205")), s.load_map({}), s.commit_log()
+        assert s.out_file("AUR-205/AUR-205-review.md")    # the report written at generate time
+    assert sources == ["agent", "edit"]
+    assert statuses in (["done"], ["issues"])
+    assert traced and s.load_step("AUR-205", "4-cases-written")
+    assert len(qmap["cases"]) == len(cases)
+    acts = [c["action"] for c in log]
+    assert acts[-2:] == ["approved", "push"] and log[-1]["result"] == "done" and "preview" in acts
+    assert s.ui_state("jobs")["AUR-205"]["state"] == "done" and s.ui_state("stories_cache")["stories"]
 
 
 def test_push_off_is_dry_run(tmp_path, monkeypatch):
@@ -251,8 +313,7 @@ def test_review_summary_after_save_marks_edited(world):
     assert all(x["state"] != "fail" or x["by"] != "reviewer" for x in rs["cases"][target]["rules"])
     assert rs["totals"]["edited_since_review"] == 1
     assert rs["banner"] is None
-    hist = list((world.cfg.out_dir / "AUR-205" / "history").glob("*-testcases.json"))
-    assert len(hist) == 1
+    assert len(_history(world, "AUR-205")) == 1
 
 
 def test_review_summary_coverage_updates_on_save(world):
@@ -389,7 +450,7 @@ def test_dashboard_no_trace_or_question_text(world):
     blob = json.dumps(j)
     for k in ('"messages"', '"response"', '"errors"', '"text"'):
         assert k not in blob
-    for q in Knowledge(world.cfg.knowledge_dir).questions():
+    for q in Knowledge(world.cfg.knowledge_dir, store=world.store).questions():
         if q.get("text") and len(q["text"]) > 20:
             assert q["text"] not in blob
     for run in j["runs"]:
@@ -400,16 +461,31 @@ def test_dashboard_no_trace_or_question_text(world):
 
 def test_dashboard_without_story_cache(world):
     generate(world.client)
-    (world.cfg.out_dir / "_ui" / "stories.json").unlink()
+    if world.pg:
+        world.store.delete_ui_state("stories_cache")
+    else:
+        (world.cfg.out_dir / "_ui" / "stories.json").unlink()
     j = _dash(world.client)
     assert j["from_cache"] is False and j["note"]
     assert [r["key"] for r in j["stories"]] == ["KAN-8"]
-    assert not (world.cfg.out_dir / "_ui" / "stories.json").exists()  # Jira was not asked for the list
+    if world.pg:
+        assert world.store.ui_state("stories_cache") is None  # Jira was not asked for the list
+    else:
+        assert not (world.cfg.out_dir / "_ui" / "stories.json").exists()  # Jira was not asked for the list
 
 
 def test_dashboard_story_error_isolated(world):
     generate(world.client)
-    (world.cfg.out_dir / "AUR-205" / "AUR-205-testcases.json").write_text("{not json", encoding="utf-8")
+    if world.pg:
+        real = world.store.load_case_file
+
+        def broken(story):
+            if story == "AUR-205":
+                raise ValueError("unreadable row")
+            return real(story)
+        world.store.load_case_file = broken
+    else:
+        (world.cfg.out_dir / "AUR-205" / "AUR-205-testcases.json").write_text("{not json", encoding="utf-8")
     j = _dash(world.client)
     rows = {r["key"]: r for r in j["stories"]}
     assert rows["KAN-8"]["error"] and rows["KAN-4"]["error"] is None
@@ -425,7 +501,16 @@ def _qview(c, sel="KAN-5"):
 
 
 def _kn(w, name):
+    if w.pg:
+        return {"questions.json": w.store.questions, "decisions.json": w.store.decisions}[name]()
     return json.loads((w.cfg.knowledge_dir / "decisions" / name).read_text(encoding="utf-8"))
+
+
+def _history(w, key):
+    """Earlier versions of the story's case file (files: history/ copies; postgres: older version rows)."""
+    if w.pg:
+        return w.store.history(key)
+    return list((w.cfg.out_dir / key / "history").glob("*-testcases.json"))
 
 
 def _real_mtime():
@@ -490,10 +575,13 @@ def test_ask_team_and_team_text(world):
     # start from no marks: the test copy of the real knowledge may carry marks made in the UI
     import json
     qp = world.cfg.knowledge_dir / "decisions" / "questions.json"
-    qs = json.loads(qp.read_text(encoding="utf-8"))
+    qs = world.store.questions() if world.pg else json.loads(qp.read_text(encoding="utf-8"))
     for q in qs:
         q.pop("ask_team", None)
-    qp.write_text(json.dumps(qs, indent=2, ensure_ascii=False), encoding="utf-8")
+    if world.pg:
+        world.store.save_questions(qs)
+    else:
+        qp.write_text(json.dumps(qs, indent=2, ensure_ascii=False), encoding="utf-8")
     v = _qview(world.client)
     e = v["stories"][0]["entries"][1]
     assert world.client.get("/api/questions/team-text").json()["n"] == 0
