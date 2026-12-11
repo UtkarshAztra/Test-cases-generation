@@ -60,7 +60,7 @@ def _cases_citing(cases: list[dict], ref: str, also: list[str] | None = None) ->
     return out
 
 
-def _candidates(story_results: list, run_results: list | None) -> list[dict]:
+def _candidates(story_results: list) -> list[dict]:
     cands = []
     for r in story_results:
         key = r.key if not isinstance(r, dict) else r["story"]
@@ -85,18 +85,10 @@ def _candidates(story_results: list, run_results: list | None) -> list[dict]:
                           "text": f"{f.get('flag', '')}: {f.get('detail', '')}".strip(": "),
                           "cases_affected": sorted(set(CASE_ID_RE.findall(f.get("detail", "")))),
                           "default_label": "open-flag"})
-    for rr in run_results or []:
-        if rr.get("result") == "Fail":
-            cands.append({"source": "test_run", "source_ref": rr["test_id"], "story": rr["story"], "page": None,
-                          "text": (f"{rr['test_id']} failed unexpectedly at step {rr.get('failed_at_step')}: "
-                                   f"expected {rr.get('expected')!r}, saw {rr.get('actual')!r}. "
-                                   "Is this a defect, or should the expected result change?"),
-                          "cases_affected": [rr["test_id"]], "default_label": "needs-confirmation"})
     return cands
 
 
-def collect_questions(story_results: list, run_results: list | None = None, path: Path | None = None,
-                      store=None) -> list[dict]:
+def collect_questions(story_results: list, path: Path | None = None, store=None) -> list[dict]:
     db = _db(store)
     path = Path(path or _dec_dir(None) / "questions.json")
     with _LOCK:
@@ -105,7 +97,7 @@ def collect_questions(story_results: list, run_results: list | None = None, path
         by_text = {(q["story"], _norm(q["text"])): q for q in existing}
         top = max([int(q["id"][1:]) for q in existing] + [0])
         today = date.today().isoformat()
-        for c in _candidates(story_results, run_results):
+        for c in _candidates(story_results):
             hit = by_ref.get((c["story"], c["source_ref"])) if c["source_ref"] else None
             hit = hit or by_text.get((c["story"], _norm(c["text"])))
             if hit:

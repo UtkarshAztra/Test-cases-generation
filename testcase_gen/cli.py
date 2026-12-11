@@ -103,8 +103,6 @@ def _qmetry_after_generate(results, cfg) -> None:
 def cmd_qmetry(args, cfg) -> int:
     from testcase_gen.agent import qmetry
     try:
-        if args.action == "results":
-            return _qmetry_results(args, cfg)
         plan = qmetry.preview(cfg, stories=args.story)
         _p(plan.render())
         if args.action == "preview" or not args.approve:
@@ -122,32 +120,6 @@ def cmd_qmetry(args, cfg) -> int:
         return 2
     _p(f"Pushed: {done['created']} created, {done['updated']} updated, {done['skipped']} unchanged. "
        f"Mapping: {done['map_file']}")
-    return 0
-
-
-def _qmetry_results(args, cfg) -> int:
-    from testcase_gen.agent import qmetry
-    if not args.run_dir:
-        _p("results needs --run-dir out/runs/<time>")
-        return 2
-    rows = json.loads((Path(args.run_dir) / "results.json").read_text(encoding="utf-8"))
-    rq = cfg.qmetry.get("results")
-    summary = (rq.get("cycle_summary") if rq else None) or "UI test run {run}"
-    summary = summary.format(product="Aurora", run=Path(args.run_dir).name)
-    rp = qmetry.plan_results(cfg, rows, qmetry.client_from_config(cfg))
-    counts: dict[str, int] = {}
-    for i in rp["items"]:
-        counts[i["result"]] = counts.get(i["result"], 0) + 1
-    _p(f"QMetry results preview: new Test Cycle '{summary}', {len(rp['items'])} case(s): "
-       + (", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "-"))
-    for p in rp["problems"]:
-        _p(f"  - {p['kind']}: {p['detail']} ({', '.join(p['cases'][:4])}) - fix: {p['fix']}")
-    _p(f"  Approval code: {rp['code']}")
-    if not (rq and rq.get("enabled", False)):
-        _p("Pushing results is off (qmetry.results.enabled: false).")
-    if not args.approve:
-        return 1 if rp["problems"] else 0
-    qmetry.push_results(cfg, rows, approve=args.approve, summary=summary, log=_p)
     return 0
 
 
@@ -194,29 +166,6 @@ def cmd_check(args, cfg) -> int:
         bad += len(issues)
     _p("OK" if not bad else "ISSUES")
     return 1 if bad else 0
-
-
-# ------------------------------------------------------------------ Part B
-def cmd_test(args, cfg) -> int:
-    from testcase_gen.runner.cli_test import run_test
-    return run_test(args, cfg)
-
-
-def cmd_run_qmetry(args, cfg) -> int:
-    from testcase_gen.runner.qmetry_run import run_cli
-    return run_cli(args, cfg)
-
-
-def cmd_all(args, cfg) -> int:
-    args.dry_run = False
-    args.assumptions_only = False
-    code, results = _generate_keys([args.story], args, cfg)
-    if code >= 2 or not results:
-        return code
-    args.all = False
-    args.include_irreversible = False
-    args.allow_lockout = False
-    return max(code, cmd_test(args, cfg))
 
 
 # ------------------------------------------------------------------ Part C

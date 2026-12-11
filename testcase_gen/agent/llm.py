@@ -21,7 +21,7 @@ from testcase_gen.agent.trace import NullTrace
 
 PROMPTS_DIR = Path(__file__).resolve().parents[1] / "prompts"
 USER_MARK = "---user---"
-PROMPT_FILE = {"reviewer": "review", "translator": "translate"}  # step name -> prompt file
+PROMPT_FILE = {"reviewer": "review"}  # step name -> prompt file
 
 
 class StepFailed(RuntimeError):

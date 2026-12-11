@@ -9,8 +9,6 @@ Flow (never pushes on its own):
      problem is left. Creates folders/labels only when missing; never creates duplicates:
      a case already pushed (mapping file, or found in its folder by its Test ID) is
      updated or skipped (`qmetry.on_existing`).
-  3. `push_results()` (off by default: `qmetry.results.enabled`) puts a test run's results
-     into a new QMetry Test Cycle.
 
 Secrets (QMETRY_BASE_URL, QMETRY_API_KEY and, for the story check, JIRA_*) come only from
 .env via `config.secret` and are registered with the redactor; no message includes them.
@@ -33,9 +31,6 @@ PAGE_SIZE = 100
 PRIORITY_SUGGEST = {"critical": ["Blocker", "Highest", "High"], "high": ["High", "Major"],
                     "medium": ["Medium", "Normal"], "low": ["Low", "Minor", "Lowest"]}
 STATUS_SUGGEST = {"new": ["To Do", "Open", "New", "Draft"]}
-RESULT_MAP_DEFAULT = {"Pass": "Pass", "Fail": "Fail", "Failed (known defect)": "Fail",
-                      "Failed (needs confirmation)": "Fail", "Blocked": "Blocked",
-                      "Skipped": "Not Executed", "Not finished": "Not Executed"}
 
 
 class QMetryError(RuntimeError):
@@ -98,9 +93,6 @@ class QMetryClient:
 
     def labels(self, pid):
         return self._req("GET", f"/projects/{pid}/labels") or []
-
-    def execution_results(self, pid):
-        return self._req("GET", f"/projects/{pid}/execution-results") or []
 
     def folders(self, pid) -> list[dict]:
         d = self._req("GET", f"/projects/{pid}/testcase-folders") or []
@@ -166,29 +158,6 @@ class QMetryClient:
         # QMetry's path really is ".../version/{no}/requirements/link" (singular "version").
         return self._req("POST", f"/testcases/{cid}/version/{no}/requirements/link",
                          body={"filter": {"jql": f"key = {jira_key}"}})
-
-    def create_cycle(self, body):
-        return self._req("POST", "/testcycles", body=body)
-
-    def link_cycle_cases(self, cycle_id, cases):
-        return self._req("POST", f"/testcycles/{cycle_id}/testcases", body={"testCases": cases})
-
-    def cycle_cases(self, cycle_id) -> list[dict]:
-        out, start = [], 0
-        while True:
-            d = self._req("POST", f"/testcycles/{cycle_id}/testcases/search",
-                          params={"startAt": start, "maxResults": PAGE_SIZE}, body={"filter": {}}) or {}
-            page = d.get("data") or []
-            out += page
-            start += len(page)
-            if not page or start >= int(d.get("total") or 0):
-                return out
-
-    def update_execution(self, cycle_id, exec_id, result_id, comment=None):
-        body = {"executionResultId": result_id}
-        if comment:
-            body["comment"] = comment
-        return self._req("PUT", f"/testcycles/{cycle_id}/testcase-executions/{exec_id}", body=body)
 
 
 def client_from_config(cfg, *, session=None, allow_writes: bool = False) -> QMetryClient:
@@ -642,65 +611,3 @@ def push(cfg, *, approve: str, stories: list[str] | None = None, client=None, ji
     save_map(cfg, mapping)
     return {**done, "map_file": str(map_path(cfg))}
 
-
-# ================================================================== test run results -> Test Cycle
-
-def plan_results(cfg, rows: list[dict], client) -> dict:
-    """Read-only: map run rows (run_result schema) to QMetry execution results."""
-    q = cfg.qmetry
-    rq = q.get("results")
-    rmap = {**RESULT_MAP_DEFAULT, **(rq.get("result_map").to_dict() if rq and rq.get("result_map") else {})}
-    avail = _name_index(client.execution_results(q.project_id))
-    known = load_map(cfg).get("cases") or {}
-    items, problems = [], []
-    for r in rows:
-        tid, res = r["test_id"], rmap.get(r["result"], r["result"])
-        if tid not in known:
-            _add_problem(problems, "not pushed", "case is not in QMetry yet", "push the test cases first", tid)
-            continue
-        if res.casefold() not in avail:
-            _add_problem(problems, "result", f"'{res}' is not a QMetry execution result "
-                         f"(QMetry has: {', '.join(v['name'] for v in avail.values())})",
-                         f"map it in qmetry.results.result_map: {{{r['result']}: <QMetry name>}}", tid)
-            continue
-        items.append({"test_id": tid, "qmetry": known[tid], "result": res,
-                      "result_id": avail[res.casefold()]["id"], "notes": r.get("notes") or ""})
-    code = hashlib.sha256(json.dumps([(i["test_id"], i["result"]) for i in items] + problems,
-                                     sort_keys=True).encode()).hexdigest()[:10]
-    return {"items": items, "problems": problems, "code": code}
-
-
-def push_results(cfg, rows: list[dict], *, approve: str, summary: str, client=None, log=print) -> dict:
-    """Create a Test Cycle, link the run's cases and set each execution result. Off unless qmetry.results.enabled."""
-    rq = cfg.qmetry.get("results")
-    if not (rq and rq.get("enabled", False)):
-        raise NotApproved("pushing run results is off (qmetry.results.enabled: false).")
-    if target(cfg) != "qmetry":
-        raise NotApproved("output.target is 'disk'. Set output.target: qmetry in agent.yaml to allow pushing.")
-    client = client or client_from_config(cfg, allow_writes=True)
-    rp = plan_results(cfg, rows, client)
-    if approve != rp["code"]:
-        raise NotApproved(f"approval code {approve!r} does not match the current results preview ({rp['code']}).")
-    if rp["problems"]:
-        raise NotApproved(f"{len(rp['problems'])} problem(s) left; fix them first.")
-    pid = cfg.qmetry.project_id
-    cyc = client.create_cycle({"projectId": pid, "summary": summary}) or {}
-    if not cyc.get("id"):
-        raise QMetryError("QMetry did not return an id for the new test cycle")
-    client.link_cycle_cases(cyc["id"], [{"id": i["qmetry"]["id"], "versionNo": i["qmetry"].get("versionNo", 1)}
-                                        for i in rp["items"]])
-    exec_by_case = {c.get("id"): c.get("testCaseExecutionId") for c in client.cycle_cases(cyc["id"])}
-    n = 0
-    for i in rp["items"]:
-        ex = exec_by_case.get(i["qmetry"]["id"])
-        if ex is None:
-            log(f"  {i['test_id']}: not found in the cycle, result not set")
-            continue
-        client.update_execution(cyc["id"], ex, i["result_id"], redact(i["notes"])[:1000] or None)
-        n += 1
-    mapping = load_map(cfg)
-    mapping.setdefault("cycles", []).append({"id": cyc["id"], "key": cyc.get("key"), "summary": summary,
-                                             "results": n, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")})
-    save_map(cfg, mapping)
-    log(f"  test cycle {cyc.get('key') or cyc['id']}: {n} result(s) set")
-    return {"cycle": cyc.get("key") or cyc["id"], "results": n}

@@ -43,15 +43,7 @@ RUN_LABELS = {
 
 DESCRIPTION_PARTS = ["Goal:", "Preconditions:", "Acceptance criteria covered:", "Assumptions:"]
 
-ALLOWED_VERBS = [
-    "goto", "click", "fill", "press", "select", "check", "uncheck", "wait_for_text", "expect_text",
-    "expect_visible", "expect_disabled", "note_value", "restore_value", "set_viewport", "throttle", "reload",
-]
-
 PRIORITIES = ["Critical", "High", "Medium", "Low"]
-
-RESULTS = ["Pass", "Fail", "Failed (known defect)", "Failed (needs confirmation)", "Blocked", "Skipped",
-           "Not finished"]
 
 QMETRY_HEADERS = [
     "Summary", "Description", "Priority", "Status", "Labels", "Owner", "Test Case Category",

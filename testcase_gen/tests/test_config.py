@@ -6,8 +6,6 @@ from testcase_gen.agent import config as C
 def test_defaults_load():
     cfg = C.load_config()
     assert cfg.review.max_rounds == 2
-    assert cfg.run.max_wrong_signins == 4
-    assert cfg.run.never_click == ["Approve"]
     assert cfg.knowledge_dir.name == "knowledge"
 
 

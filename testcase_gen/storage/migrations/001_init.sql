@@ -5,7 +5,7 @@
 CREATE TABLE runs (
   ns              text NOT NULL DEFAULT 'main',
   run_id          text NOT NULL,
-  kind            text NOT NULL CHECK (kind IN ('generate', 'eval', 'judge', 'quality', 'test_run', 'import')),
+  kind            text NOT NULL CHECK (kind IN ('generate', 'eval', 'judge', 'quality', 'import')),
   story           text,
   jira_key        text,
   status          text NOT NULL CHECK (status IN ('running', 'done', 'issues', 'failed', 'stopped')),
@@ -165,27 +165,6 @@ CREATE TABLE commit_log (
   record   json NOT NULL
 );
 CREATE INDEX commit_log_story ON commit_log (ns, story, ts);
-
--- Test-run results
-CREATE TABLE test_runs (
-  ns             text NOT NULL DEFAULT 'main',
-  run_id         text NOT NULL,
-  story          text,
-  meta           json,
-  plan           json,
-  artifacts_dir  text,
-  PRIMARY KEY (ns, run_id)
-);
-
-CREATE TABLE test_results (
-  ns       text NOT NULL DEFAULT 'main',
-  run_id   text NOT NULL,
-  case_id  text NOT NULL,
-  result   text,
-  notes    text,
-  data     json NOT NULL,
-  PRIMARY KEY (ns, run_id, case_id)
-);
 
 -- UI: job states and the story list cache
 CREATE TABLE ui_state (

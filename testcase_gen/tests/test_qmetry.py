@@ -30,7 +30,7 @@ class Resp:
 
 
 class FakeQMetry:
-    """Just enough of QTM4J Cloud for the agent: reference data, folders, labels, cases, steps, cycles."""
+    """Just enough of QTM4J Cloud for the agent: reference data, folders, labels, cases, steps."""
 
     def __init__(self, *, labels=(), folders=None, statuses=("To Do", "In Progress", "Done"),
                  priorities=("Blocker", "High", "Medium", "Low"), fail=None):
@@ -43,10 +43,7 @@ class FakeQMetry:
         self.labels = [{"id": 900 + i, "name": n} for i, n in enumerate(labels)]
         self.folders = folders if folders is not None else []
         self.cases: dict[str, dict] = {}
-        self.cycles: dict[str, dict] = {}
         self.fail = fail or {}
-        self.results = [{"id": 31, "name": "Pass", "isDefault": True}, {"id": 32, "name": "Fail", "isDefault": True},
-                        {"id": 33, "name": "Blocked", "isDefault": True}, {"id": 34, "name": "Not Executed", "isDefault": True}]
 
     def _id(self):
         self.n += 1
@@ -66,8 +63,7 @@ class FakeQMetry:
         m = re.fullmatch(r"/projects/(\d+)/(\S+)", path)
         if m and method == "GET":
             return Resp(200, {"priorities": self.priorities, "testcase-statuses": self.statuses, "labels": self.labels,
-                              "testcase-folders": {"total": len(self.folders), "data": self.folders},
-                              "execution-results": self.results}[m.group(2)])
+                              "testcase-folders": {"total": len(self.folders), "data": self.folders}}[m.group(2)])
         if m and method == "POST" and m.group(2) == "labels":
             lab = {"id": self._id(), "name": body["name"]}
             self.labels.append(lab)
@@ -116,21 +112,6 @@ class FakeQMetry:
             if rest == "/requirements/link":
                 c["links"].append(body["filter"]["jql"])
                 return Resp(200)
-        if path == "/testcycles" and method == "POST":
-            cy = f"cy{self._id()}"
-            self.cycles[cy] = {"summary": body["summary"], "cases": [], "results": {}}
-            return Resp(201, {"id": cy, "key": f"KAN-TR-{len(self.cycles)}"})
-        m = re.fullmatch(r"/testcycles/(\w+)/(testcases|testcases/search|testcase-executions/(\d+))", path)
-        if m:
-            cy = self.cycles[m.group(1)]
-            if m.group(2) == "testcases":
-                cy["cases"] += [t["id"] for t in body["testCases"]]
-                return Resp(200)
-            if m.group(2) == "testcases/search":
-                return Resp(200, {"total": len(cy["cases"]), "data": [
-                    {"id": t, "testCaseExecutionId": 5000 + i} for i, t in enumerate(cy["cases"])]})
-            cy["results"][int(m.group(3))] = body["executionResultId"]
-            return Resp(204)
         return Resp(404, {"message": f"fake: no route {method} {path}"})
 
     def _folder(self, fid, level=None):
@@ -198,7 +179,7 @@ def _setup(tmp_path, cases_by_story=None, **qm):
 def test_disk_target_fallback():
     cfg = C.load_config().with_overrides({"output": {"target": "disk"}})
     assert Q.target(cfg) == "disk"
-    assert cfg.qmetry.project_key == "KAN" and cfg.qmetry.results.enabled is False
+    assert cfg.qmetry.project_key == "KAN"
 
 
 def test_bad_target_rejected(tmp_path):
@@ -476,41 +457,6 @@ def test_failure_mid_push_keeps_map(tmp_path, env):
         Q.push(cfg, approve=code, client=_client(cfg, fake, True), jira_exists=None, log=lambda *a: None)
     m = json.loads((tmp_path / "out" / "qmetry-map.json").read_text(encoding="utf-8"))
     assert list(m["cases"]) == ["KAN-8-TC01"]
-
-
-# ------------------------------------------------------------------ run results -> test cycle
-
-def _rows():
-    return [{"test_id": "KAN-8-TC01", "story": "KAN-8", "result": "Pass"},
-            {"test_id": "KAN-8-TC02", "story": "KAN-8", "result": "Failed (known defect)", "notes": "Saw X"},
-            {"test_id": "KAN-4-TC01", "story": "KAN-4", "result": "Skipped"}]
-
-
-def test_results_off_by_default(tmp_path, env):
-    cfg = _setup(tmp_path)
-    fake = FakeQMetry()
-    with pytest.raises(Q.NotApproved, match="results.enabled"):
-        Q.push_results(cfg, _rows(), approve="x", summary="run", client=_client(cfg, fake, True))
-    assert fake.log == []
-
-
-def test_results_push_to_cycle(tmp_path, env):
-    cfg = _setup(tmp_path, results={"enabled": True})
-    fake = FakeQMetry()
-    _push(cfg, fake)
-    rp = Q.plan_results(cfg, _rows(), _client(cfg, fake))
-    assert rp["problems"] == [] and [i["result"] for i in rp["items"]] == ["Pass", "Fail", "Not Executed"]
-    out = Q.push_results(cfg, _rows(), approve=rp["code"], summary="Aurora UI test run 1",
-                         client=_client(cfg, fake, True), log=lambda *a: None)
-    assert out["results"] == 3
-    cy = next(iter(fake.cycles.values()))
-    assert cy["summary"] == "Aurora UI test run 1" and sorted(cy["results"].values()) == [31, 32, 34]
-
-
-def test_results_need_pushed_cases(tmp_path, env):
-    cfg = _setup(tmp_path, results={"enabled": True})
-    rp = Q.plan_results(cfg, _rows(), _client(cfg, FakeQMetry()))
-    assert rp["items"] == [] and rp["problems"][0]["kind"] == "not pushed"
 
 
 # ------------------------------------------------------------------ CLI

@@ -17,6 +17,3 @@ def test_generate_requires_target():
         build_parser().parse_args(["generate"])
 
 
-def test_parse_test_flags():
-    a = build_parser().parse_args(["test", "--story", "AUR-204", "--dry-run", "--include-irreversible"])
-    assert a.story == "AUR-204" and a.dry_run and a.include_irreversible and not a.allow_lockout

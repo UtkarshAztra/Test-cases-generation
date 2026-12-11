@@ -7,7 +7,6 @@ REPO = Path(__file__).resolve().parents[2]
 MY_DOCS = REPO / "My_docs"
 GOLD_DIR = MY_DOCS / "testcase-gen-agent" / "test-cases"
 PKG = REPO / "testcase_gen"
-FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 def pytest_collection_modifyitems(config, items):

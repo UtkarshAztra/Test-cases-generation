@@ -51,23 +51,21 @@ def test_not_stored_oq_and_cases():
 
 def test_same_text_merged_and_source_order():
     stored = [_q("Q40", text="Same  thing?"), _q("Q41", text="same thing?"),
-              _q("Q5", source="mapper", ref="page", text="Mapper q?"), _q("Q7", source="test_run", ref="TC1", text="Run q?"),
+              _q("Q5", source="mapper", ref="page", text="Mapper q?"),
               _q("Q9", source="story_oq", ref="AUR-202 OQ2", text="OQ q?")]
     e = _e(QV.entries(stored, [_row()]))
-    assert [x["source"] for x in e] == ["story_oq", "mapper", "test_run", "reviewer"]
+    assert [x["source"] for x in e] == ["story_oq", "mapper", "reviewer"]
     assert e[-1]["ids"] == ["Q40", "Q41"]
 
 
 def test_why_and_options():
     stored = [_q("Q1", source="story_oq", ref="AUR-202 OQ2", cases=["AUR-202-TC11"]),
               _q("Q2", source="reviewer", text="Rule issue: x"),
-              _q("Q3", source="test_run", ref="AUR-202-TC01", text="Failed?"),
               _q("Q4", source="mapper", ref="map", text="Unclear?", options=["A", "B"])]
     e = {x["id"]: x for x in _e(QV.entries(stored, [_row()]))}
     assert e["Q1"]["why"] == ("Open question written in the story (OQ2). Until answered, 1 case is labelled "
                               "needs-confirmation.") and e["Q1"]["options"] == []
     assert "Review details" in e["Q2"]["why"] and e["Q2"]["options"] == QV.OPTIONS["reviewer"]
-    assert e["Q3"]["options"] == QV.OPTIONS["test_run"] and "(AUR-202-TC01)" in e["Q3"]["why"]
     assert e["Q4"]["options"] == ["A", "B"]
 
 

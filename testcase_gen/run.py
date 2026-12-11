@@ -8,11 +8,11 @@ from __future__ import annotations
 import argparse
 import sys
 
-SUBCOMMANDS = ("generate", "check", "test", "all", "questions", "decide", "compare", "qmetry", "run-qmetry", "db")
+SUBCOMMANDS = ("generate", "check", "questions", "decide", "compare", "qmetry", "db")
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="testcase-gen", description="Generate, check and run Aurora UI test cases.")
+    ap = argparse.ArgumentParser(prog="testcase-gen", description="Generate and check Aurora UI test cases.")
     ap.add_argument("--config", default=None, help="path to agent.yaml (default: testcase_gen/config/agent.yaml)")
     ap.add_argument("--knowledge", default=None, help="override paths.knowledge (used by tests)")
     ap.add_argument("--out", default=None, help="override paths.out")
@@ -36,19 +36,6 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("check", help="rule checks on existing test-case JSON")
     c.add_argument("--dir", required=True)
 
-    t = sub.add_parser("test", help="Part B: run cases on the dev environment")
-    tx = t.add_mutually_exclusive_group(required=True)
-    tx.add_argument("--story")
-    tx.add_argument("--all", action="store_true")
-    t.add_argument("--dry-run", action="store_true")
-    t.add_argument("--include-irreversible", action="store_true")
-    t.add_argument("--allow-lockout", action="store_true")
-    t.add_argument("--cases", default=None, help="case JSON file/folder instead of out/<story> (e.g. Phase 0 gold)")
-    t.add_argument("--run-fields", default=None, help="JSON of extra run fields per case ID (gold input)")
-
-    a = sub.add_parser("all", help="generate then test one story")
-    a.add_argument("--story", required=True)
-
     sub.add_parser("questions", help="list open questions (Part C)")
 
     d = sub.add_parser("decide", help="record a decision for a question")
@@ -59,19 +46,10 @@ def build_parser() -> argparse.ArgumentParser:
     cp.add_argument("--gold", required=True)
     cp.add_argument("--step", choices=["page_model", "plan"], required=True)
 
-    qm = sub.add_parser("qmetry", help="QMetry output: preview (read-only), push after approval, run results")
-    qm.add_argument("action", choices=["preview", "push", "results"])
+    qm = sub.add_parser("qmetry", help="QMetry output: preview (read-only), push after approval")
+    qm.add_argument("action", choices=["preview", "push"])
     qm.add_argument("--story", action="append", default=None, help="story key (repeatable); default: all in --out")
     qm.add_argument("--approve", default=None, help="approval code shown by the preview")
-    qm.add_argument("--run-dir", default=None, help="results: run folder with results.json (out/runs/<time>)")
-    rq = sub.add_parser("run-qmetry", help="run a story's QMetry cases on the dev site; results stay local")
-    rq.add_argument("--story", required=True, help="Jira story key, e.g. KAN-4")
-    rq.add_argument("--folder", default=None, help="QMetry folder for the dry run, e.g. Aurora/Login")
-    rq.add_argument("--dry-run", action="store_true", help="build scripts and PLAN.md only; nothing runs")
-    rq.add_argument("--run-dir", default=None, help="live run: the dry-run folder out/runs/<story>/<time>")
-    rq.add_argument("--approve", default=None, help="live run: approval code printed by the dry run")
-    rq.add_argument("--slow-mo", type=int, default=500, help="milliseconds between browser actions (default 500)")
-    rq.add_argument("--headless", action="store_true", help="hide the browser (default: visible)")
     db = sub.add_parser("db", help="local Postgres: up, down, status, shell, backup, migrate, check, import, export")
     db.add_argument("action", choices=["up", "down", "status", "shell", "backup", "migrate", "check", "import",
                                        "export"])

@@ -21,7 +21,6 @@ def test_live_qmetry_preview_read_only(tmp_path):
     assert {p["name"] for p in client.priorities(pid)}, "no priorities returned"
     assert {s["name"] for s in client.statuses(pid)}, "no statuses returned"
     assert isinstance(client.labels(pid), list) and isinstance(client.folders(pid), list)
-    assert {r["name"] for r in client.execution_results(pid)} >= {"Pass", "Fail", "Blocked"}
 
     d = tmp_path / "out" / "KAN-8"
     d.mkdir(parents=True)

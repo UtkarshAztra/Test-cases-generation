@@ -11,16 +11,14 @@ import re
 from testcase_gen.agent.human_loop import _cases_citing, _norm
 from testcase_gen.agent.trace import redact
 
-SOURCE_ORDER = {"story_oq": 0, "mapper": 1, "test_run": 2, "reviewer": 3}
+SOURCE_ORDER = {"story_oq": 0, "mapper": 1, "reviewer": 2}
 WHY = {
     "story_oq": "Open question written in the story ({oq}).",
     "mapper": "The agent could not confirm this from the story or the page ({ref}).",
-    "test_run": "A test failed in a way the cases did not expect ({ref}).",
     "reviewer": "Left open by the reviewer after the last review round.",
 }
 OPTIONS = {
     "reviewer": ["Fix it on the next generate", "Keep the case as it is"],
-    "test_run": ["It is a defect (keep the expected result)", "Change the expected result"],
 }
 _OQ = re.compile(r"\bOQ\d+\b")
 _QN = re.compile(r"^Q(\d+)$")

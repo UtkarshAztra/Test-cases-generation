@@ -8,7 +8,7 @@ from testcase_gen.tests.conftest import MY_DOCS
 def test_constants():
     assert len(rules.UI_TYPES) == 14 and len(rules.FLAGGED_UI_TYPES) == 13
     assert "Usability" not in rules.FLAGGED_UI_TYPES
-    assert len(rules.ALLOWED_VERBS) == 16 and len(rules.QMETRY_HEADERS) == 14
+    assert len(rules.QMETRY_HEADERS) == 14
 
 
 def test_banned_words_match_common():

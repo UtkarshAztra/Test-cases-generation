@@ -25,8 +25,7 @@
       "enum": [
         "mapper",
         "story_oq",
-        "reviewer",
-        "test_run"
+        "reviewer"
       ]
     },
     "source_ref": {

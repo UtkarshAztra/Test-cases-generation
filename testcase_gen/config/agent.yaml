@@ -36,7 +36,6 @@ llm:
   databricks_profile: DEFAULT    # Databricks CLI profile; env DATABRICKS_CONFIG_PROFILE overrides
   steps:                          # per-step model override (null = llm.model)
     reviewer: {model: databricks-qwen35-122b-a10b}
-    translate: {model: null}
 
 review:
   max_rounds: 2
@@ -66,36 +65,11 @@ qmetry:                           # QTM4J Cloud; QMETRY_BASE_URL and QMETRY_API_
   on_existing: update             # update | skip, for cases already in QMetry
   map_file: qmetry-map.json       # under paths.out: our case id -> QMetry id/key/version
   timeout_s: 30
-  results:                        # test run results -> new QMetry Test Cycle
-    enabled: false
-    cycle_summary: "{product} UI test run {run}"
-    result_map: {}                # our result -> QMetry execution result; defaults in agent/qmetry.py
 
 excel:
   per_story: true
   combined: true
   combined_name: aurora-testcases.xlsx
-
-run:
-  browser: chromium
-  viewport: [1440, 900]
-  headless: true
-  allowed_hosts: []               # person fills in the dev host pattern(s)
-  max_wrong_signins: 4
-  never_click: ["Approve"]
-  blocked_requests: []            # person fills in the Approve endpoint pattern(s)
-  stop_on_restore_failure: true
-  screenshot_on_fail: true
-  mask_selectors: ["Email"]
-  step_timeout_ms: 15000
-  auto_recheck: 1
-  include_irreversible: false
-  slow_mo_ms: 0                   # pause between browser actions (run-qmetry sets 500 so a person can watch)
-  trace_cases: false              # save a redacted Playwright trace per case (run-qmetry turns it on)
-  manual_stop_result: Pass        # result of a case that stops at a manual step (run-qmetry: Not finished)
-  signin_timeout_ms: 45000        # reset sign-in after a wrong one: wait this long for Home (dev is slow)
-  page_load_timeout_ms: 45000     # after opening a page: wait for the spinner to go and the Sign in form
-  loading_text: "Loading Aurora"  # the app's loading spinner text
 
 trace:
   jsonl: true

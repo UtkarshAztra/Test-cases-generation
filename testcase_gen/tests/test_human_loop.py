@@ -42,10 +42,6 @@ def test_collect_questions_dedupe_and_ids(kroot):
     assert any(q["source"] == "story_oq" and q["cases_affected"] for q in qs)  # OQ cited by gold descriptions
     again = collect_questions([r], path=path)
     assert [q["id"] for q in again] == [q["id"] for q in qs]
-    run = [{"test_id": "AUR-201-TC10", "story": "AUR-201", "result": "Fail", "failed_at_step": 2,
-            "expected": "required", "actual": "Login failed"}]
-    third = collect_questions([r], run, path=path)
-    assert len(third) == len(qs) + 1 and third[-1]["source"] == "test_run"
     assert (kroot / "decisions" / "questions.md").exists()
 
 

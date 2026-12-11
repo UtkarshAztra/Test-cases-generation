@@ -23,7 +23,7 @@ MIGRATIONS = Path(__file__).resolve().parent / "migrations"
 TRACE_KEEP = ("step", "attempt", "ok", "latency_s", "input_tokens", "output_tokens", "ts", "replayed")
 DATA_TABLES = ("runs", "llm_calls", "run_events", "step_outputs", "case_file_versions", "questions", "decisions",
                "id_registry", "knowledge_files", "qmetry_map", "commit_log",
-               "test_runs", "test_results", "ui_state", "out_files")
+               "ui_state", "out_files")
 _STORES: dict[tuple, "PgStore"] = {}
 _STORES_LOCK = threading.Lock()
 

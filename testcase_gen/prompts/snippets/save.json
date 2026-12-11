@@ -1,7 +1,0 @@
-{
-  "use_when": "A step clicks \"Save (N)\". The button name starts with Save; the count changes, so match on \"Save\".",
-  "actions": [
-    {"do": "click", "role": "button", "name": "Save"},
-    {"do": "expect_text", "text": "Failed to save", "where": "page", "value": "absent"}
-  ]
-}
