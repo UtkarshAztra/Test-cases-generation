@@ -55,11 +55,9 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--id", required=True)
     d.add_argument("--file", required=True)
 
-    cp = sub.add_parser("compare", help="compare with the Phase 0 gold set")
+    cp = sub.add_parser("compare", help="step parity with Phase 0 (page model / plan); no LLM calls")
     cp.add_argument("--gold", required=True)
-    cp.add_argument("--repeats", type=int, default=3)
-    cp.add_argument("--step", choices=["page_model", "plan"], default=None)
-    cp.add_argument("--rescore", default=None, help="score an existing run dir without regenerating")
+    cp.add_argument("--step", choices=["page_model", "plan"], required=True)
 
     qm = sub.add_parser("qmetry", help="QMetry output: preview (read-only), push after approval, run results")
     qm.add_argument("action", choices=["preview", "push", "results"])

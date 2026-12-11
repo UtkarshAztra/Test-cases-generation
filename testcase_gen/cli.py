@@ -248,11 +248,8 @@ def cmd_decide(args, cfg) -> int:
 
 
 def cmd_compare(args, cfg) -> int:
-    if args.step:
-        from testcase_gen.eval.step_parity import run_step_parity
-        return run_step_parity(args, cfg)
-    from testcase_gen.eval.compare_gold import run_compare_cli
-    return run_compare_cli(args, cfg)
+    from testcase_gen.eval.step_parity import run_step_parity
+    return run_step_parity(args, cfg)
 
 
 # ------------------------------------------------------------------ UI

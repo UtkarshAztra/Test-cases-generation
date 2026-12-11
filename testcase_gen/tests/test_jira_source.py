@@ -325,20 +325,6 @@ def test_old_key_is_fetched_from_jira_but_keeps_its_name(monkeypatch, kan, cfg, 
     assert s["acceptance_criteria"] == f["acceptance_criteria"] and s["page_labels"] == f["page_labels"]
 
 
-def test_eval_maps_jira_keys_back_to_gold_keys(monkeypatch, cfg, tmp_path):
-    from testcase_gen.eval import compare_gold as cg
-    monkeypatch.setattr(pipeline, "story_keys", lambda c: ["KAN-4", "KAN-8", "KAN-99"])
-    monkeypatch.setattr(cg, "fresh_knowledge", lambda c, p: tmp_path / "k")
-    got = []
-    monkeypatch.setattr(pipeline, "generate", lambda key, c: got.append(key))
-    monkeypatch.setattr(pipeline, "export_results", lambda r, c: [])
-    try:
-        cg.generate_run(cfg, tmp_path / "run")
-    except Exception:
-        pass                                    # later steps need real results; only the keys matter here
-    assert got == ["AUR-201", "AUR-205", "KAN-99"]
-
-
 def test_cli_target_flag():
     from testcase_gen.agent import qmetry
     from testcase_gen.run import _cfg, build_parser

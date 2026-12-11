@@ -1,4 +1,4 @@
-"""Step 6: rule checker (code) + reviewer (LLM-as-judge), max `review.max_rounds` rounds."""
+"""Step 6: rule checker (code) + reviewer (LLM), max `review.max_rounds` rounds."""
 from __future__ import annotations
 
 from testcase_gen.agent import rules

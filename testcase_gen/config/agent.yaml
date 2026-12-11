@@ -36,7 +36,6 @@ llm:
   databricks_profile: DEFAULT    # Databricks CLI profile; env DATABRICKS_CONFIG_PROFILE overrides
   steps:                          # per-step model override (null = llm.model)
     reviewer: {model: databricks-qwen35-122b-a10b}
-    judge: {model: databricks-claude-opus-5-5}
     translate: {model: null}
 
 review:
