@@ -1,5 +1,5 @@
 -- TestCase-Gen storage schema v1 (spec .claude/specs/Phase1/improvements/postgres-storage/05, §4.2).
--- Every table has ns (namespace, default 'main'; eval trials use their own). Documents are `json` (keeps key
+-- Every table has ns (namespace, default 'main'; tests use their own). Documents are `json` (keeps key
 -- order and text exactly, so exports match the original files); small metadata is jsonb.
 
 CREATE TABLE runs (
@@ -166,35 +166,7 @@ CREATE TABLE commit_log (
 );
 CREATE INDEX commit_log_story ON commit_log (ns, story, ts);
 
--- Evals (gold overlap, quality score, trials) and test-run results
-CREATE TABLE eval_runs (
-  ns          text NOT NULL DEFAULT 'main',
-  eval_id     text NOT NULL,
-  kind        text NOT NULL CHECK (kind IN ('gold', 'quality', 'experiment', 'regression', 'step_parity')),
-  started_at  timestamptz NOT NULL DEFAULT now(),
-  ended_at    timestamptz,
-  model       text,
-  params      jsonb NOT NULL DEFAULT '{}'::jsonb,
-  summary     json,
-  PRIMARY KEY (ns, eval_id)
-);
-
-CREATE TABLE eval_trials (
-  ns             text NOT NULL DEFAULT 'main',
-  eval_id        text NOT NULL,
-  trial          text NOT NULL,
-  trial_ns       text,
-  gold_matched   integer,
-  gold_total     integer,
-  gold_overlap   numeric,
-  score          json,
-  verdicts       json,
-  leakage        jsonb,
-  quality        json,
-  quality_score  numeric,
-  PRIMARY KEY (ns, eval_id, trial)
-);
-
+-- Test-run results
 CREATE TABLE test_runs (
   ns             text NOT NULL DEFAULT 'main',
   run_id         text NOT NULL,
